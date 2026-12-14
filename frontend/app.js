@@ -108,6 +108,24 @@
     return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
+  function formatNumber(n) {
+    const num = Number(n || 0);
+    return Number.isFinite(num) ? num.toLocaleString("zh-CN") : "0";
+  }
+
+  function renderVisitorMetrics(v) {
+    const el = document.getElementById("footerVisitorStats");
+    if (!el) return;
+    if (!v || (Number(v.total_uv || 0) <= 0 && Number(v.total_pv || 0) <= 0)) {
+      el.classList.add("hidden");
+      return;
+    }
+    el.classList.remove("hidden");
+    el.innerHTML =
+      `<span class="footer-metrics-dot" aria-hidden="true"></span>` +
+      `<span>累计访客 <strong>${formatNumber(v.total_uv)}</strong> 人（今日 <strong>${formatNumber(v.today_uv)}</strong>）· 累计访问 <strong>${formatNumber(v.total_pv)}</strong> 次</span>`;
+  }
+
   function fmtSec(sec) {
     const s = Math.max(0, Math.floor(Number(sec) || 0));
     const h = Math.floor(s / 3600);
@@ -249,7 +267,7 @@
       try {
         const params = buildItemQueryParams();
         const qs = params.toString();
-        const res = await fetch(apiUrl(`api/v1/bootstrap?${qs}`), { cache: "no-store" });
+        const res = await fetch(apiUrl(`api/v1/bootstrap?${qs}&track=1`), { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           STATE.mode = "api";
@@ -263,7 +281,7 @@
           // 兼容旧后端：并行拉取 meta + stats
           const [metaRes, statsRes] = await Promise.all([
             fetch(apiUrl("api/v1/meta")),
-            fetch(apiUrl("api/v1/stats"), { cache: "no-store" }),
+            fetch(apiUrl("api/v1/stats?track=1"), { cache: "no-store" }),
           ]);
           if (!metaRes.ok || !statsRes.ok) throw new Error("API unavailable");
           STATE.mode = "api";
@@ -305,6 +323,7 @@
 
     renderToolbarFilters();
     renderBoards();
+    renderVisitorMetrics(STATE.stats?.visitors);
     syncFilterUI();
     if (bootstrappedItems) {
       syncUrlFromFilters();

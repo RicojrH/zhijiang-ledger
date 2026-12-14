@@ -5,17 +5,32 @@ from __future__ import annotations
 import os
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 
 from zhijiang_ledger.config import LedgerConfig
 from zhijiang_ledger.db import LedgerDB
 from zhijiang_ledger.live_corpus import LiveSubtitleOverlay
+from zhijiang_ledger.metrics import SiteMetricsDB
 from zhijiang_ledger.miner import fetch_subtitle_context
+
+from ..anti_scrape import extract_client_ip
 
 
 def build_public_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
     router = APIRouter(prefix="/api/v1", tags=["Public Read-Only API"])
     overlay = LiveSubtitleOverlay(db, cfg.corpus_db_path)
+    metrics_db = SiteMetricsDB(db.db_path.parent / "site_metrics.db")
+
+    def _get_visitors(request: Request, *, track: bool) -> Dict[str, int]:
+        try:
+            if track:
+                return metrics_db.record_visit(
+                    extract_client_ip(request),
+                    request.headers.get("user-agent", ""),
+                )
+            return metrics_db.get_summary()
+        except Exception:
+            return {"total_uv": 0, "total_pv": 0, "today_uv": 0, "today_pv": 0}
 
     def _build_meta() -> Dict[str, Any]:
         return {
@@ -78,11 +93,17 @@ def build_public_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
         return _build_meta()
 
     @router.get("/stats")
-    def get_stats() -> Dict[str, Any]:
-        return overlay.get_cached_public_stats()
+    def get_stats(
+        request: Request,
+        track: bool = Query(default=False, description="是否将本次请求计入页面访问统计"),
+    ) -> Dict[str, Any]:
+        stats = dict(overlay.get_cached_public_stats())
+        stats["visitors"] = _get_visitors(request, track=track)
+        return stats
 
     @router.get("/bootstrap")
     def get_bootstrap(
+        request: Request,
         member: Optional[str] = Query(default=None),
         category: Optional[str] = Query(default=None),
         status: Optional[str] = Query(default=None),
@@ -92,6 +113,7 @@ def build_public_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
         sort: str = Query(default="newest"),
         limit: int = Query(default=20, ge=1, le=200),
         offset: int = Query(default=0, ge=0),
+        track: bool = Query(default=False, description="是否将本次首屏加载计入页面访问统计"),
     ) -> Dict[str, Any]:
         """首屏聚合接口：一次请求返回 meta + stats + 首屏 items，减少串行 RTT."""
         page_data = _query_public_items(
@@ -105,9 +127,11 @@ def build_public_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
             limit=limit,
             offset=offset,
         )
+        stats = dict(overlay.get_cached_public_stats())
+        stats["visitors"] = _get_visitors(request, track=track)
         return {
             "meta": _build_meta(),
-            "stats": overlay.get_cached_public_stats(),
+            "stats": stats,
             **page_data,
         }
 

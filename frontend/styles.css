@@ -1201,6 +1201,25 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
 }
 .footer-inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 .footer-left { display: flex; flex-direction: column; gap: 5px; }
+.footer-metrics {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.footer-metrics-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.footer-metrics strong {
+  color: var(--ink);
+  font-weight: 600;
+}
 .footer-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 .footer-inner a { color: var(--ink-secondary); text-decoration: none; font-weight: 600; }
 .footer-inner a:hover { color: var(--accent-ink); text-decoration: underline; }
@@ -1251,5 +1270,6 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   .modal-card { padding: 18px 16px; }
   .info-row { flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; }
   .footer-inner { flex-direction: column; align-items: flex-start; }
+  .footer-metrics { flex-wrap: wrap; line-height: 1.5; }
   .site-footer { padding: 16px 14px calc(22px + env(safe-area-inset-bottom, 0px)); }
 }

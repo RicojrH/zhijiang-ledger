@@ -482,3 +482,63 @@ def test_one_click_incremental_does_not_drain_historical_pending(tmp_path: Path)
     ).json()
     assert manual["exported_candidates"] == initial_pending
 
+
+def test_visitor_metrics_tracking_and_bot_filter(tmp_path: Path) -> None:
+    """验证与《枝江数据库》一致的独立访客(UV)/访问量(PV)统计、防爬虫过滤及独立 site_metrics.db."""
+    corpus_path = tmp_path / "mock_corpus.db"
+    ledger_path = tmp_path / "ledger.db"
+    proj_root = tmp_path / "proj"
+    (proj_root / "frontend").mkdir(parents=True, exist_ok=True)
+    _create_mock_corpus(corpus_path)
+
+    base_cfg = load_config()
+    cfg = LedgerConfig(
+        project_root=proj_root,
+        corpus_db_path=corpus_path,
+        ledger_db_path=ledger_path,
+        exports_dir=tmp_path / "exports",
+        imports_dir=tmp_path / "imports",
+        enable_admin=False,
+        meta=base_cfg.meta,
+    )
+    LedgerDB(ledger_path)
+    pub_app = create_app(enable_admin=False, anti_scrape=False, serve_frontend=False, cfg=cfg)
+    client = TestClient(pub_app)
+
+    # 1. 不带 track=1 时只读不递增
+    r0 = client.get("/api/v1/stats", headers={"User-Agent": "Mozilla/5.0 Chrome/130.0"}).json()
+    assert r0["visitors"] == {"total_uv": 0, "total_pv": 0, "today_uv": 0, "today_pv": 0}
+
+    # 2. 访客 A 首次访问 bootstrap?track=1 -> UV=1, PV=1
+    ua_a = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15"
+    r1 = client.get(
+        "/api/v1/bootstrap?track=1",
+        headers={"X-Forwarded-For": "1.2.3.4", "User-Agent": ua_a},
+    ).json()
+    assert r1["stats"]["visitors"] == {"total_uv": 1, "total_pv": 1, "today_uv": 1, "today_pv": 1}
+
+    # 3. 同一访客 A 再次刷新 -> UV 仍为 1，PV 增至 2
+    r2 = client.get(
+        "/api/v1/bootstrap?track=1",
+        headers={"X-Forwarded-For": "1.2.3.4", "User-Agent": ua_a},
+    ).json()
+    assert r2["stats"]["visitors"] == {"total_uv": 1, "total_pv": 2, "today_uv": 1, "today_pv": 2}
+
+    # 4. 访客 B 访问 -> UV=2, PV=3
+    r3 = client.get(
+        "/api/v1/stats?track=1",
+        headers={"X-Forwarded-For": "5.6.7.8", "User-Agent": "Mozilla/5.0 Windows NT 10.0"},
+    ).json()
+    assert r3["visitors"] == {"total_uv": 2, "total_pv": 3, "today_uv": 2, "today_pv": 3}
+
+    # 5. 爬虫 UA 不计入统计
+    r4 = client.get(
+        "/api/v1/bootstrap?track=1",
+        headers={"X-Forwarded-For": "9.9.9.9", "User-Agent": "Googlebot/2.1"},
+    ).json()
+    assert r4["stats"]["visitors"] == {"total_uv": 2, "total_pv": 3, "today_uv": 2, "today_pv": 3}
+
+    # 6. 验证独立 site_metrics.db 文件创建在 ledger.db 同目录
+    assert (tmp_path / "site_metrics.db").exists()
+
+
