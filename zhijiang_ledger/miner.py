@@ -64,6 +64,8 @@ TRIGGER_RULES: Tuple[TriggerRule, ...] = (
     TriggerRule("立个flag", 95, "general", "tier1"),
     TriggerRule("画饼", 88, "general", "tier1"),
     TriggerRule("先记着", 88, "general", "tier1"),
+    TriggerRule("先记上", 84, "general", "tier1"),
+    TriggerRule("记一下", 78, "general", "tier1"),
     TriggerRule("记下来", 75, "general", "tier1"),
     TriggerRule("还债", 90, "general", "tier1"),        # 既可能提及旧账，也可能正在还债！
 

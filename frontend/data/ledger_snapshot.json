@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-14T11:16:20Z",
+  "generated_at": "2026-12-14T13:08:08Z",
   "meta": {
     "members": [
       {
@@ -191,21 +191,21 @@
     ]
   },
   "stats": {
-    "total_items": 158,
+    "total_items": 159,
     "status_counts": {
-      "owed": 67,
+      "owed": 68,
       "in_progress": 3,
       "fulfilled": 74,
       "partial": 6,
       "cancelled": 8
     },
     "category_counts": {
-      "song": 92,
+      "song": 93,
       "dance": 19,
       "stream_plan": 40,
       "other": 7
     },
-    "overall_fulfillment_rate": 48.7,
+    "overall_fulfillment_rate": 48.4,
     "member_board": [
       {
         "name": "嘉然",
@@ -229,13 +229,13 @@
       },
       {
         "name": "乃琳",
-        "total": 25,
-        "owed": 16,
+        "total": 26,
+        "owed": 17,
         "in_progress": 0,
         "fulfilled": 8,
         "partial": 0,
         "cancelled": 1,
-        "fulfillment_rate": 32.0
+        "fulfillment_rate": 30.8
       },
       {
         "name": "向晚",
@@ -339,6 +339,16 @@
         "work_title": "现代苦情歌回",
         "first_promised_date": "2025-01-15",
         "days_owed": 698
+      },
+      {
+        "id": 170,
+        "members": [
+          "乃琳"
+        ],
+        "category": "song",
+        "work_title": "言不由衷",
+        "first_promised_date": "2025-01-18",
+        "days_owed": 695
       },
       {
         "id": 39,
@@ -971,9 +981,9 @@
         "days_owed": 3
       }
     ],
-    "generated_at": "2026-12-14T11:16:20Z"
+    "generated_at": "2026-12-14T13:08:08Z"
   },
-  "total": 158,
+  "total": 159,
   "items": [
     {
       "id": 113,
@@ -27635,6 +27645,332 @@
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-14T05:47:57Z",
       "updated_at": "2026-12-14T07:45:46Z"
+    },
+    {
+      "id": 170,
+      "members": [
+        "乃琳"
+      ],
+      "members_key": "乃琳",
+      "category": "song",
+      "work_title": "言不由衷",
+      "work_aliases": [
+        "言不由衷（徐佳莹）"
+      ],
+      "status": "owed",
+      "promise_strength": "casual",
+      "first_promised_date": "2025-01-18",
+      "last_mentioned_date": "2025-11-16",
+      "fulfilled_date": "",
+      "days_owed": 695,
+      "days_to_fulfill": null,
+      "summary": "回顾歌单时提到徐佳莹《言不由衷》，乃琳答应“我先记上”列入备选演唱曲目；后续2025年11月直播中粉丝再次催账，她调侃“等他一周年的时候”。",
+      "note": "",
+      "tags": [
+        "徐佳莹",
+        "点歌"
+      ],
+      "source_type": "manual",
+      "confidence": 0.98,
+      "is_public": true,
+      "mention_count": 2,
+      "mentions": [
+        {
+          "id": 173,
+          "item_id": 170,
+          "candidate_id": null,
+          "mention_type": "origin",
+          "bvid": "BV1c4wNemEXV",
+          "page": 1,
+          "start_sec": 2944.9,
+          "end_sec": 2979.0,
+          "pub_date": "2025-01-18",
+          "up_name": "乃琳",
+          "speaker_name": "乃琳",
+          "video_title": "【直播回放】【3D】2024，我的__总结 2025年01月18日19点场",
+          "quote": "言不由衷痛痛的徐佳莹老师的歌，我先记上",
+          "context_snapshot": [
+            {
+              "t": 2902.1,
+              "speaker": "乃琳+嘉然",
+              "text": "趁早",
+              "is_hit": false
+            },
+            {
+              "t": 2907.5,
+              "speaker": "乃琳",
+              "text": "这首想听吗",
+              "is_hit": false
+            },
+            {
+              "t": 2913.3,
+              "speaker": "乃琳",
+              "text": "暗香好",
+              "is_hit": false
+            },
+            {
+              "t": 2914.2,
+              "speaker": "乃琳",
+              "text": "可以记一下",
+              "is_hit": false
+            },
+            {
+              "t": 2919.1,
+              "speaker": "乃琳",
+              "text": "要听好趁早",
+              "is_hit": false
+            },
+            {
+              "t": 2923.0,
+              "speaker": "乃琳",
+              "text": "还有什么泪桥",
+              "is_hit": false
+            },
+            {
+              "t": 2925.7,
+              "speaker": "乃琳",
+              "text": "你签了五个多月了",
+              "is_hit": false
+            },
+            {
+              "t": 2926.8,
+              "speaker": "乃琳",
+              "text": "我其实上次想唱的",
+              "is_hit": false
+            },
+            {
+              "t": 2928.5,
+              "speaker": "乃琳",
+              "text": "但是我没有找到版本很合适的伴奏",
+              "is_hit": false
+            },
+            {
+              "t": 2936.8,
+              "speaker": "乃琳+思诺",
+              "text": "错位时空没有版权",
+              "is_hit": false
+            },
+            {
+              "t": 2943.1,
+              "speaker": "乃琳",
+              "text": "他不懂也唱过了",
+              "is_hit": true
+            },
+            {
+              "t": 2944.9,
+              "speaker": "乃琳",
+              "text": "言不由衷痛痛的徐佳莹老师的歌",
+              "is_hit": true
+            },
+            {
+              "t": 2947.5,
+              "speaker": "乃琳",
+              "text": "我先记上",
+              "is_hit": true
+            },
+            {
+              "t": 2949.4,
+              "speaker": "乃琳",
+              "text": "最后我们会从额什么",
+              "is_hit": false
+            },
+            {
+              "t": 2952.1,
+              "speaker": "乃琳",
+              "text": "我们最后我会从这个记得",
+              "is_hit": false
+            },
+            {
+              "t": 2955.3,
+              "speaker": "乃琳",
+              "text": "这这个从字字句句到言不由衷当中",
+              "is_hit": false
+            },
+            {
+              "t": 2959.7,
+              "speaker": "乃琳",
+              "text": "选3~4首歌",
+              "is_hit": false
+            },
+            {
+              "t": 2964.5,
+              "speaker": "乃琳",
+              "text": "富士山下哦",
+              "is_hit": false
+            },
+            {
+              "t": 2970.7,
+              "speaker": "乃琳",
+              "text": "我感觉差不多了",
+              "is_hit": false
+            },
+            {
+              "t": 2974.0,
+              "speaker": "乃琳",
+              "text": "乃宝我过年回不了家了",
+              "is_hit": false
+            }
+          ],
+          "created_at": "2026-12-14T13:08:08Z",
+          "bili_url": "https://www.bilibili.com/video/BV1c4wNemEXV/?t=2942"
+        },
+        {
+          "id": 174,
+          "item_id": 170,
+          "candidate_id": null,
+          "mention_type": "remind",
+          "bvid": "BV1T9CXBuESw",
+          "page": 2,
+          "start_sec": 604.5,
+          "end_sec": 638.0,
+          "pub_date": "2025-11-16",
+          "up_name": "乃琳",
+          "speaker_name": "乃琳",
+          "video_title": "【直播回放】【突击】唱歌聊天咯~ 2025年11月16日14点场",
+          "quote": "您初见的言不由衷什么时候会唱？那就等他一周年的时候",
+          "context_snapshot": [
+            {
+              "t": 562.7,
+              "speaker": "乃琳",
+              "text": "♪ 藏风里 ♪",
+              "is_hit": false
+            },
+            {
+              "t": 566.2,
+              "speaker": "乃琳",
+              "text": "♪ 嗯香的咸鲜味真能唱 ♪",
+              "is_hit": false
+            },
+            {
+              "t": 573.0,
+              "speaker": "乃琳",
+              "text": "爱错吗",
+              "is_hit": false
+            },
+            {
+              "t": 573.5,
+              "speaker": "乃琳",
+              "text": "我听了单依纯老师跟那个王力宏老师版本的",
+              "is_hit": false
+            },
+            {
+              "t": 578.6,
+              "speaker": "乃琳",
+              "text": "爱错",
+              "is_hit": false
+            },
+            {
+              "t": 579.5,
+              "speaker": "乃琳",
+              "text": "太好听了",
+              "is_hit": false
+            },
+            {
+              "t": 580.2,
+              "speaker": "乃琳",
+              "text": "但是那个版本太难了",
+              "is_hit": false
+            },
+            {
+              "t": 582.3,
+              "speaker": "乃琳",
+              "text": "这无",
+              "is_hit": false
+            },
+            {
+              "t": 590.7,
+              "speaker": "乃琳",
+              "text": "不是讨厌抵触脑这些",
+              "is_hit": false
+            },
+            {
+              "t": 592.9,
+              "speaker": "乃琳",
+              "text": "而是对哥们和部分奶淇琳还是太超过了",
+              "is_hit": false
+            },
+            {
+              "t": 596.5,
+              "speaker": "乃琳",
+              "text": "好的好的好的",
+              "is_hit": false
+            },
+            {
+              "t": 597.7,
+              "speaker": "乃琳",
+              "text": "这不是来了吗",
+              "is_hit": false
+            },
+            {
+              "t": 600.9,
+              "speaker": "乃琳",
+              "text": "男朋友去上学了",
+              "is_hit": false
+            },
+            {
+              "t": 602.0,
+              "speaker": "乃琳",
+              "text": "先说拜拜",
+              "is_hit": true
+            },
+            {
+              "t": 602.8,
+              "speaker": "乃琳",
+              "text": "Bbo",
+              "is_hit": true
+            },
+            {
+              "t": 604.5,
+              "speaker": "乃琳",
+              "text": "您初见的言不由衷",
+              "is_hit": true
+            },
+            {
+              "t": 606.4,
+              "speaker": "乃琳",
+              "text": "什么时候会唱",
+              "is_hit": true
+            },
+            {
+              "t": 608.5,
+              "speaker": "乃琳",
+              "text": "那就等他一周年的时候",
+              "is_hit": false
+            },
+            {
+              "t": 610.8,
+              "speaker": "乃琳",
+              "text": "失去sorry才感觉寂寞",
+              "is_hit": false
+            },
+            {
+              "t": 618.1,
+              "speaker": "其他/原声",
+              "text": "♪ 我整个冬天被封的痛 ♪",
+              "is_hit": false
+            },
+            {
+              "t": 624.1,
+              "speaker": "其他/原声",
+              "text": "♪ 没人能说梦 ♪",
+              "is_hit": false
+            },
+            {
+              "t": 628.2,
+              "speaker": "乃琳",
+              "text": "♪ 我从来没想过我会这样做 ♪",
+              "is_hit": false
+            }
+          ],
+          "created_at": "2026-12-14T13:08:08Z",
+          "bili_url": "https://www.bilibili.com/video/BV1T9CXBuESw/?p=2&t=602"
+        }
+      ],
+      "fulfillments": [],
+      "verified_fulfillment_count": 0,
+      "unverified_fulfillment_count": 0,
+      "created_at": "2026-12-14T13:08:08Z",
+      "updated_at": "2026-12-14T13:08:08Z"
     },
     {
       "id": 40,
