@@ -352,6 +352,48 @@
       </div>
 
       <div class="panel">
+        <div class="row-between">
+          <div>
+            <h3>Gemini 网页端 AI 复审（去误报 · 语义合并 · 标题纠错）</h3>
+            <p class="sub-desc" style="margin-bottom:0">一键打包待审或已公开账目（附库内查重索引与字幕上下文），粘贴给 Gemini 网页端后将 JSON 结论粘回即可批量通过 / 忽略 / 合并。</p>
+          </div>
+          <div class="row">
+            <select id="aiRevScope">
+              <option value="pending_review">仅待审核 (pending_review)</option>
+              <option value="public">已公开全库巡检 (public)</option>
+              <option value="all_active">待审 + 已公开</option>
+            </select>
+            <select id="aiRevMember">
+              <option value="">全部成员</option>
+              <option value="嘉然">嘉然</option>
+              <option value="贝拉">贝拉</option>
+              <option value="乃琳">乃琳</option>
+              <option value="向晚">向晚</option>
+              <option value="心宜">心宜</option>
+              <option value="思诺">思诺</option>
+              <option value="全员">全员</option>
+            </select>
+            <label style="font-size:12.5px;color:var(--muted);">最多
+              <input id="aiRevLimit" type="number" min="1" max="100" value="40" style="width:62px;margin-left:4px;" /> 条
+            </label>
+            <button type="button" class="btn" id="copyAiRevPackBtn">复制 AI 审核包给 Gemini</button>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <textarea id="aiRevPasteBox" class="code-area" rows="7" placeholder="把 Gemini 网页端返回的 AI 复审 JSON 数组粘贴在这里（支持 approve / reject / merge / keep）..."></textarea>
+          <div class="row-between" style="margin-top:8px;">
+            <label style="font-size:12.5px;cursor:pointer;"><input id="aiRevSnap" type="checkbox" checked /> 应用后自动刷新静态快照</label>
+            <div class="row">
+              <button type="button" class="btn sec" id="dryAiRevBtn">预览审核结果 (Dry Run)</button>
+              <button type="button" class="btn green" id="applyAiRevBtn">一键应用 Gemini 审核结论</button>
+              <button type="button" class="btn sec" id="clearAiRevBtn">清空</button>
+            </div>
+          </div>
+          <pre id="aiRevLog" class="log-box hidden"></pre>
+        </div>
+      </div>
+
+      <div class="panel">
         <div class="row">
           <input id="qInput" type="search" placeholder="搜歌名 / 记账原因 / 原话 / BV 号..." style="flex:1;min-width:240px;" />
           <select id="memberFilter">
@@ -1054,6 +1096,42 @@
 
     document.getElementById("dryAutoBtn").addEventListener("click", () => runAutoReview(true));
     document.getElementById("runAutoBtn").addEventListener("click", () => runAutoReview(false));
+
+    document.getElementById("copyAiRevPackBtn").addEventListener("click", async () => {
+      const p = new URLSearchParams();
+      p.set("scope", document.getElementById("aiRevScope").value);
+      const m = document.getElementById("aiRevMember").value;
+      if (m) p.set("member", m);
+      p.set("limit", String(Number(document.getElementById("aiRevLimit").value || 40)));
+      const d = await api(`api/v1/admin/gemini/review-pack?${p.toString()}`);
+      if (!d.count) return toast("当前筛选范围下没有需要复审的账目");
+      await navigator.clipboard.writeText(d.text);
+      toast(`已复制 ${d.count} 条（共匹配 ${d.total_matching} 条，${(d.char_count / 1000).toFixed(1)}k 字符）`);
+    });
+
+    async function runAiReviewApply(dryRun) {
+      const raw = document.getElementById("aiRevPasteBox").value.trim();
+      if (!raw) return toast("请先粘贴 Gemini 网页端返回的 JSON 审核结论");
+      const res = await api("api/v1/admin/gemini/apply-review", {
+        method: "POST",
+        body: JSON.stringify({
+          raw_text: raw,
+          dry_run: dryRun,
+          refresh_static: document.getElementById("aiRevSnap").checked,
+        }),
+      });
+      const log = document.getElementById("aiRevLog");
+      log.textContent = JSON.stringify(res, null, 2);
+      log.classList.remove("hidden");
+      toast(`${dryRun ? "[预览]" : "[完成]"} 通过 ${res.approved_count} · 合并 ${res.merged_count} · 忽略 ${res.rejected_count} · 留审 ${res.kept_count}`);
+      if (!dryRun) await Promise.all([refreshOverview(), loadItems()]);
+    }
+    document.getElementById("dryAiRevBtn").addEventListener("click", () => runAiReviewApply(true));
+    document.getElementById("applyAiRevBtn").addEventListener("click", () => runAiReviewApply(false));
+    document.getElementById("clearAiRevBtn").addEventListener("click", () => {
+      document.getElementById("aiRevPasteBox").value = "";
+      document.getElementById("aiRevLog").classList.add("hidden");
+    });
     document.getElementById("pPending").addEventListener("click", () => {
       document.querySelector('.tab-btn[data-tab="review"]').click();
       document.querySelector('#statusChips .chip[data-st="pending_review"]').click();

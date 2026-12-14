@@ -542,3 +542,87 @@ def test_visitor_metrics_tracking_and_bot_filter(tmp_path: Path) -> None:
     assert (tmp_path / "site_metrics.db").exists()
 
 
+def test_gemini_web_ai_review_workflow(tmp_path: Path) -> None:
+    """验证 Gemini 网页端 AI 复审工作流：打包审核提示词、Dry Run 预览、approve/reject/merge/keep."""
+    corpus_path = tmp_path / "mock_corpus.db"
+    ledger_path = tmp_path / "ledger.db"
+    proj_root = tmp_path / "proj"
+    (proj_root / "frontend" / "data").mkdir(parents=True, exist_ok=True)
+    _create_mock_corpus(corpus_path)
+
+    base_cfg = load_config()
+    cfg = LedgerConfig(
+        project_root=proj_root,
+        corpus_db_path=corpus_path,
+        ledger_db_path=ledger_path,
+        exports_dir=tmp_path / "exports",
+        imports_dir=tmp_path / "imports",
+        enable_admin=True,
+        meta=base_cfg.meta,
+    )
+    db = LedgerDB(ledger_path)
+
+    # 已公开基准条目（用于测试 merge）
+    id_target, _ = db.create_or_merge_item(
+        members=["乃琳"], category="song", work_title="Lonely Christmas",
+        status="owed", summary="粉丝点歌粤语版", confidence=0.95,
+        mention={"bvid": "BV1PROMISE001", "page": 1, "start_sec": 1937.0, "pub_date": "2026-12-02", "quote": "可以先记账"},
+    )
+    # 4 条待审条目分别测 approve(纠错)、merge、reject、keep
+    id_app, _ = db.create_or_merge_item(
+        members=["嘉然"], category="dance", work_title="猫中度（错字）",
+        status="pending_review", confidence=0.80,
+        mention={"bvid": "BV1PROMISE001", "page": 1, "start_sec": 100.0, "pub_date": "2026-12-02", "quote": "下次跳猫中毒"},
+    )
+    id_mrg, _ = db.create_or_merge_item(
+        members=["乃琳"], category="song", work_title="粤语版孤单圣诞节",
+        status="pending_review", confidence=0.82,
+        mention={"bvid": "BV1REMIND0002", "page": 1, "start_sec": 500.0, "pub_date": "2026-12-05", "quote": "下次唱"},
+    )
+    id_rej, _ = db.create_or_merge_item(
+        members=["乃琳"], category="other", work_title="不准记账吐槽",
+        status="pending_review", confidence=0.60,
+        mention={"bvid": "BV1PROMISE001", "page": 1, "start_sec": 2400.0, "pub_date": "2026-12-02", "quote": "我不准你们记账啊"},
+    )
+    id_keep, _ = db.create_or_merge_item(
+        members=["思诺"], category="song", work_title="待补名称（粤语歌）",
+        status="pending_review", confidence=0.75,
+        mention={"bvid": "BV1PROMISE001", "page": 1, "start_sec": 300.0, "pub_date": "2026-12-02", "quote": "下次唱这首"},
+    )
+
+    app = create_app(enable_admin=True, anti_scrape=False, serve_frontend=False, cfg=cfg)
+    client = TestClient(app)
+
+    pack = client.get("/api/v1/admin/gemini/review-pack?scope=pending_review&limit=40").json()
+    assert pack["count"] == 4
+    assert "Lonely Christmas" in pack["text"]
+    assert f"item_id: {id_app}" in pack["text"]
+
+    gemini_reply = f"""```json
+[
+  {{"item_id": {id_app}, "action": "approve", "work_title": "猫中毒", "reason": "纠正歌名错别字并公开"}},
+  {{"item_id": {id_mrg}, "action": "merge", "target_id": {id_target}, "reason": "与 Lonely Christmas 为同一首歌"}},
+  {{"item_id": {id_rej}, "action": "reject", "reason": "主播明确拒绝记账"}},
+  {{"item_id": {id_keep}, "action": "keep", "reason": "需要看原片确认歌名"}}
+]
+```"""
+    # 先 Dry Run 预览，不应改变数据库状态
+    dry = client.post("/api/v1/admin/gemini/apply-review", json={"raw_text": gemini_reply, "dry_run": True}).json()
+    assert dry["approved_count"] == 1 and dry["merged_count"] == 1 and dry["rejected_count"] == 1 and dry["kept_count"] == 1
+    assert db.get_item(id_app)["status"] == "pending_review"
+
+    # 正式应用
+    res = client.post("/api/v1/admin/gemini/apply-review", json={"raw_text": gemini_reply, "dry_run": False, "refresh_static": True}).json()
+    assert res["errors"] == []
+    assert db.get_item(id_app)["status"] == "owed"
+    assert db.get_item(id_app)["work_title"] == "猫中毒"
+    assert db.get_item(id_mrg) is None
+    assert db.get_item(id_target)["mention_count"] == 2
+    assert db.get_item(id_rej)["status"] == "rejected"
+    assert db.get_item(id_rej)["is_public"] is False
+    assert db.get_item(id_keep)["status"] == "pending_review"
+    assert "AI复审留审" in db.get_item(id_keep)["note"]
+    assert (proj_root / "frontend" / "data" / "ledger_snapshot.json").exists()
+
+
+

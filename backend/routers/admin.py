@@ -22,6 +22,8 @@ from zhijiang_ledger.db import LedgerDB
 from zhijiang_ledger.live_corpus import LiveSubtitleOverlay
 from zhijiang_ledger.gemini_bridge import (
     GEMINI_SYSTEM_PROMPT,
+    apply_gemini_review,
+    build_gemini_review_package,
     export_gemini_batches,
     format_candidates_for_gemini,
     import_gemini_response,
@@ -119,6 +121,12 @@ class ImportGeminiReq(BaseModel):
     auto_publish: bool = False
     run_auto_review: bool = True
     approve_min_conf: float = 0.85
+    refresh_static: bool = True
+
+
+class ApplyGeminiReviewReq(BaseModel):
+    raw_text: str
+    dry_run: bool = False
     refresh_static: bool = True
 
 
@@ -389,6 +397,30 @@ def build_admin_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
             out = cfg.project_root / "frontend" / "data" / "ledger_snapshot.json"
             snap = db.export_public_snapshot(out, cfg.meta)
             res["static_snapshot"] = {"total": snap["total"], "generated_at": snap["generated_at"]}
+        return res
+
+    @router.get("/gemini/review-pack")
+    def admin_get_gemini_review_pack(
+        scope: str = Query(default="pending_review", description="pending_review | public | all_active"),
+        member: Optional[str] = Query(default=None),
+        limit: int = Query(default=40, ge=1, le=100),
+    ) -> Dict[str, Any]:
+        return build_gemini_review_package(db, scope=scope, member=member, limit=limit)
+
+    @router.post("/gemini/apply-review")
+    def admin_apply_gemini_review(req: ApplyGeminiReviewReq) -> Dict[str, Any]:
+        try:
+            res = apply_gemini_review(db, req.raw_text, dry_run=req.dry_run)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if not req.dry_run:
+            res["backfill"] = backfill_missing_contexts(
+                db, cfg.corpus_db_path if cfg.corpus_db_path.exists() else None, dry_run=False
+            )
+            if req.refresh_static:
+                out = cfg.project_root / "frontend" / "data" / "ledger_snapshot.json"
+                snap = db.export_public_snapshot(out, cfg.meta)
+                res["static_snapshot"] = {"total": snap["total"], "generated_at": snap["generated_at"]}
         return res
 
     @router.get("/sync-overview")

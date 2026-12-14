@@ -416,3 +416,275 @@ def _find_matching_item_id(ledger_db: LedgerDB, members_key: str, norm_title: st
             (norm_title, members_key),
         ).fetchone()
     return int(row["id"]) if row else None
+
+
+GEMINI_REVIEW_PROMPT = """你是一位熟悉虚拟偶像团体 A-SOUL（嘉然、贝拉、乃琳、向晚）及枝江成员（心宜、思诺）直播语境的「枝江记账本」终审主编。
+
+我将给你：
+1. 【库内已有公开账目索引】（用于检查是否与现有账目语义重复、需要合并）；
+2. 【本批待复审账目】（每条含 `item_id`、成员、品类、当前状态、标题、记账原因、原话以及前后字幕上下文）。
+
+请你逐条复核，严格过滤误报、纠正错别字标题、合并重复项，并输出 JSON 数组。
+
+### 审核动作（`action`）四选一：
+- `"approve"`：确认是有效欠账（或保持现有有效状态），准予公开。若原标题有错别字/不够规范，或 `summary` 不够清晰，可一并给出修正后的 `work_title`、`summary`、`category`、`members`。
+- `"reject"`：确认为误报（如仅吐槽不记账、聊别人的作品、ASR 误听、完全找不到具体承诺事项），标为忽略不公开，并在 `reason` 写明原因。
+- `"merge"`：发现该条目与【库内已有公开账目索引】或本批中另一条 `target_id` 实际上是**同一件事**（例如名字写法不同、简繁/别名差异、后续催账被单开了条目），将其合并进 `target_id`。
+- `"keep"`：仅靠现有字幕上下文无法确定真假或歌名，保留待人工看原片核实，并在 `reason` 写明核实要点。
+
+### 严格输出格式（只输出一个 ```json 代码块，不要附加多余解释）：
+```json
+[
+  {
+    "item_id": 201,
+    "action": "approve",
+    "work_title": "Lonely Christmas",
+    "summary": "粉丝点歌粤语版《Lonely Christmas》，乃琳答应先记账。",
+    "reason": "承诺明确，歌名已规范"
+  },
+  {
+    "item_id": 202,
+    "action": "merge",
+    "target_id": 115,
+    "reason": "与已有条目 #115《Lonely Christmas》为同一首点歌"
+  },
+  {
+    "item_id": 203,
+    "action": "reject",
+    "reason": "主播明确拒绝记账且未答应任何具体曲目"
+  },
+  {
+    "item_id": 204,
+    "action": "keep",
+    "reason": "字幕未说出具体歌名，需点原片确认画面"
+  }
+]
+```
+"""
+
+
+def build_gemini_review_package(
+    ledger_db: LedgerDB,
+    *,
+    scope: str = "pending_review",
+    member: Optional[str] = None,
+    limit: int = 40,
+) -> Dict[str, Any]:
+    """将待审/已公开账目打包为可直接粘贴给 Gemini 网页端的 AI 复审提示词包."""
+    eff_scope = scope if scope in ("pending_review", "public", "all_active") else "pending_review"
+    members_filter = [member.strip()] if member and member.strip() else None
+
+    if eff_scope == "pending_review":
+        items, total_matching = ledger_db.query_items(
+            public_only=False,
+            statuses=["pending_review"],
+            members=members_filter,
+            sort="newest",
+            limit=limit,
+            offset=0,
+            include_context=True,
+        )
+    elif eff_scope == "public":
+        items, total_matching = ledger_db.query_items(
+            public_only=True,
+            members=members_filter,
+            sort="newest",
+            limit=limit,
+            offset=0,
+            include_context=True,
+        )
+    else:
+        items, total_matching = ledger_db.query_items(
+            public_only=False,
+            statuses=["pending_review", "owed", "in_progress", "fulfilled", "partial"],
+            members=members_filter,
+            sort="newest",
+            limit=limit,
+            offset=0,
+            include_context=True,
+        )
+
+    if not items:
+        return {
+            "scope": eff_scope,
+            "count": 0,
+            "total_matching": 0,
+            "text": "",
+            "char_count": 0,
+        }
+
+    # 构建已有公开账目轻量索引，方便 Gemini 识别语义重复并输出 merge target_id
+    existing_public, _ = ledger_db.query_items(
+        public_only=True,
+        members=members_filter,
+        sort="newest",
+        limit=400,
+        offset=0,
+        include_context=False,
+    )
+    review_ids = {int(it["id"]) for it in items}
+    index_lines: List[str] = []
+    for ex in existing_public:
+        ex_id = int(ex["id"])
+        if eff_scope != "pending_review" and ex_id in review_ids:
+            # 允许同批互相合并，仍保留在索引中
+            pass
+        m_str = "+".join(ex.get("members") or [])
+        index_lines.append(
+            f"- #{ex_id} | {m_str} | {ex.get('category')} | {ex.get('work_title')} | {ex.get('first_promised_date') or '-'}"
+        )
+
+    parts: List[str] = [GEMINI_REVIEW_PROMPT.strip()]
+    if index_lines:
+        parts.append("## 库内已有公开账目索引（用于查重合并）\n" + "\n".join(index_lines))
+
+    item_blocks: List[str] = ["## 本批待复审账目"]
+    for idx, it in enumerate(items, 1):
+        m_str = "+".join(it.get("members") or [])
+        lines = [
+            (
+                f"### 账目 #{idx} | item_id: {it['id']} | 状态: {it['status']} | "
+                f"成员: {m_str} | 品类: {it['category']} | 置信度: {it.get('confidence', 0):.2f} | "
+                f"日期: {it.get('first_promised_date') or '-'}"
+            ),
+            f"当前标题: {it.get('work_title', '')}",
+        ]
+        if it.get("summary"):
+            lines.append(f"记账原因: {it['summary']}")
+        if it.get("note"):
+            lines.append(f"当前备注: {it['note']}")
+        for mi, m in enumerate((it.get("mentions") or [])[:2], 1):
+            lines.append(
+                f"原话{mi} ({m.get('pub_date', '')} {m.get('bvid', '')}): “{m.get('quote', '')}”"
+            )
+            ctx = m.get("context_snapshot") or []
+            if ctx:
+                lines.append("字幕上下文:")
+                for c in ctx[:16]:
+                    prefix = ">>> " if c.get("is_hit") else "    "
+                    t_str = _fmt_sec(float(c.get("t", 0.0)))
+                    lines.append(f"{prefix}[{t_str}] {c.get('speaker', '')}: {c.get('text', '')}")
+        item_blocks.append("\n".join(lines))
+
+    parts.append("\n\n---\n\n".join(item_blocks))
+    full_text = "\n\n---\n\n".join(parts) + "\n"
+    return {
+        "scope": eff_scope,
+        "count": len(items),
+        "total_matching": total_matching,
+        "text": full_text,
+        "char_count": len(full_text),
+    }
+
+
+def apply_gemini_review(
+    ledger_db: LedgerDB,
+    raw_text: str,
+    *,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """解析 Gemini 网页端 AI 复审 JSON，批量执行通过、忽略、合并、留审与标题纠错."""
+    records = extract_json_records(raw_text)
+    if not records:
+        raise ValueError("未在输入文本中识别到有效的 JSON 审核数组。")
+
+    approved_count = 0
+    rejected_count = 0
+    merged_count = 0
+    kept_count = 0
+    errors: List[str] = []
+    actions: List[Dict[str, Any]] = []
+
+    for idx, rec in enumerate(records, 1):
+        raw_id = rec.get("item_id")
+        try:
+            item_id = int(raw_id)
+        except Exception:
+            errors.append(f"第 {idx} 条缺少有效 item_id（{raw_id!r}），已跳过")
+            continue
+
+        item = ledger_db.get_item(item_id, include_unverified_fulfillments=True)
+        if not item:
+            errors.append(f"第 {idx} 条 item_id={item_id} 不存在，已跳过")
+            continue
+
+        action = str(rec.get("action", "")).strip().lower()
+        if action not in ("approve", "reject", "merge", "keep"):
+            errors.append(f"item_id={item_id} 无效 action={action!r}（仅支持 approve/reject/merge/keep）")
+            continue
+
+        reason = str(rec.get("reason", "")).strip()
+        patch_fields: Dict[str, Any] = {}
+        if rec.get("work_title") and str(rec.get("work_title")).strip():
+            patch_fields["work_title"] = str(rec["work_title"]).strip()
+        if rec.get("summary") and str(rec.get("summary")).strip():
+            patch_fields["summary"] = str(rec["summary"]).strip()
+        if rec.get("category") and str(rec.get("category")).strip().lower() in VALID_CATEGORIES:
+            patch_fields["category"] = str(rec["category"]).strip().lower()
+        if rec.get("members"):
+            canon_m, _ = canonicalize_members(rec["members"])
+            if canon_m:
+                patch_fields["members"] = canon_m
+
+        if action == "approve":
+            if item["status"] in ("pending_review", "rejected"):
+                patch_fields["status"] = "owed"
+            patch_fields["is_public"] = True
+            if not dry_run:
+                ledger_db.update_item(item_id, patch_fields)
+            approved_count += 1
+            actions.append({"item_id": item_id, "action": "approve", "title": patch_fields.get("work_title", item["work_title"]), "reason": reason})
+
+        elif action == "reject":
+            patch_fields["status"] = "rejected"
+            patch_fields["is_public"] = False
+            if reason:
+                old_note = (item.get("note") or "").strip()
+                tag_note = f"[AI复审忽略] {reason}"
+                patch_fields["note"] = f"{old_note}；{tag_note}".strip("；") if old_note and tag_note not in old_note else (old_note or tag_note)
+            if not dry_run:
+                ledger_db.update_item(item_id, patch_fields)
+            rejected_count += 1
+            actions.append({"item_id": item_id, "action": "reject", "title": item["work_title"], "reason": reason})
+
+        elif action == "merge":
+            raw_tid = rec.get("target_id")
+            try:
+                target_id = int(raw_tid)
+            except Exception:
+                errors.append(f"item_id={item_id} action=merge 但缺少有效 target_id（{raw_tid!r}）")
+                continue
+            if target_id == item_id:
+                errors.append(f"item_id={item_id} target_id 不能指向自己")
+                continue
+            target_item = ledger_db.get_item(target_id, include_unverified_fulfillments=True)
+            if not target_item:
+                errors.append(f"item_id={item_id} 的合并目标 target_id={target_id} 不存在")
+                continue
+            if not dry_run:
+                if patch_fields:
+                    ledger_db.update_item(item_id, patch_fields)
+                ledger_db.merge_items(target_id, item_id)
+            merged_count += 1
+            actions.append({"item_id": item_id, "action": "merge", "target_id": target_id, "title": item["work_title"], "target_title": target_item["work_title"], "reason": reason})
+
+        elif action == "keep":
+            if reason:
+                old_note = (item.get("note") or "").strip()
+                tag_note = f"[AI复审留审] {reason}"
+                patch_fields["note"] = f"{old_note}；{tag_note}".strip("；") if old_note and tag_note not in old_note else (old_note or tag_note)
+            if patch_fields and not dry_run:
+                ledger_db.update_item(item_id, patch_fields)
+            kept_count += 1
+            actions.append({"item_id": item_id, "action": "keep", "title": item["work_title"], "reason": reason})
+
+    return {
+        "dry_run": dry_run,
+        "total_records": len(records),
+        "approved_count": approved_count,
+        "rejected_count": rejected_count,
+        "merged_count": merged_count,
+        "kept_count": kept_count,
+        "errors": errors,
+        "actions": actions,
+    }
