@@ -395,3 +395,90 @@ def test_bootstrap_live_subtitles_and_cloud_admin(tmp_path: Path) -> None:
     assert r_save.status_code == 200
     assert r_save.json()["cloud_host"] == "root@1.2.3.4"
     assert adm_client.get("/api/v1/admin/cloud/status").json()["running"] is False
+
+
+def test_one_click_incremental_does_not_drain_historical_pending(tmp_path: Path) -> None:
+    """回归测试：一键增量更新无新场次时绝不反复从历史待提取池抽空生成新批次；有新场次时也只打包新增候选."""
+    corpus_path = tmp_path / "mock_corpus.db"
+    ledger_path = tmp_path / "ledger.db"
+    exports_dir = tmp_path / "exports"
+    proj_root = tmp_path / "proj"
+    (proj_root / "frontend" / "data").mkdir(parents=True, exist_ok=True)
+    _create_mock_corpus(corpus_path)
+
+    base_cfg = load_config()
+    cfg = LedgerConfig(
+        project_root=proj_root,
+        corpus_db_path=corpus_path,
+        ledger_db_path=ledger_path,
+        exports_dir=exports_dir,
+        imports_dir=tmp_path / "imports",
+        enable_admin=True,
+        meta=base_cfg.meta,
+    )
+    db = LedgerDB(ledger_path)
+
+    # 先完成一次全量挖掘，留下历史 pending 候选（不导出，模拟历史积压池）
+    mres = mine_candidates(corpus_path, db, min_priority=70)
+    assert mres["inserted"] >= 3
+    _, initial_pending = db.list_candidates(status="pending", min_priority=75)
+    assert initial_pending >= 2
+
+    app = create_app(enable_admin=True, cfg=cfg)
+    client = TestClient(app)
+
+    # 连续点两次「一键增量更新」，此时语料库无新数据 -> 必须 0 新批次、历史积压数不变
+    for _ in range(2):
+        upd = client.post(
+            "/api/v1/admin/one-click-update",
+            json={"incremental": True, "min_priority": 70, "export_max_batches": 5},
+        ).json()
+        assert upd["ok"] is True
+        assert upd["mine"]["inserted"] == 0
+        assert upd["export_batches"]["exported_batches"] == []
+        assert upd["export_batches"]["exported_candidates"] == 0
+
+    _, pending_after_noop = db.list_candidates(status="pending", min_priority=75)
+    assert pending_after_noop == initial_pending
+    assert list(exports_dir.glob("batch_*.md")) == []
+
+    # 向语料库新增一场新日期直播（含 1 条高分欠账）
+    cconn = sqlite3.connect(str(corpus_path))
+    cconn.execute(
+        "INSERT INTO videos (bvid, page, up_name, title, part_title, pub_date, scene_type, is_visible, extra_meta) VALUES (?,?,?,?,?,?,?,?,?)",
+        ("BV1NEWLIVE004", 1, "嘉然", "2026-12-15 嘉然杂谈", "", "2026-12-15", "solo", 1, "{}"),
+    )
+    txt = "这首新歌我先记账下次肯定唱"
+    fts = tokenize_for_fts(txt)
+    cur = cconn.execute(
+        "INSERT INTO subtitles (up_name, bvid, page, pub_date, start_sec, end_sec, content, content_fts, speaker_name) VALUES (?,?,?,?,?,?,?,?,?)",
+        ("嘉然", "BV1NEWLIVE004", 1, "2026-12-15", 600.0, 605.0, txt, fts, "嘉然"),
+    )
+    cconn.execute("INSERT INTO subtitles_fts(rowid, content_fts) VALUES (?, ?)", (cur.lastrowid, fts))
+    cconn.commit()
+    cconn.close()
+
+    # 再点「一键增量更新」-> 只打包本次新增的 1 条候选，绝不夹带历史积压池
+    upd_new = client.post(
+        "/api/v1/admin/one-click-update",
+        json={"incremental": True, "min_priority": 70, "export_max_batches": 5},
+    ).json()
+    assert upd_new["mine"]["inserted"] == 1
+    assert len(upd_new["export_batches"]["exported_batches"]) == 1
+    assert upd_new["export_batches"]["exported_candidates"] == 1
+
+    # 紧接着再点一次「一键增量更新」-> 再次 0 新批次（幂等）
+    upd_again = client.post(
+        "/api/v1/admin/one-click-update",
+        json={"incremental": True, "min_priority": 70, "export_max_batches": 5},
+    ).json()
+    assert upd_again["mine"]["inserted"] == 0
+    assert upd_again["export_batches"]["exported_batches"] == []
+
+    # 而手动点击「再导出 5 个新批次」依然可以正常提取历史积压池
+    manual = client.post(
+        "/api/v1/admin/gemini/export-batches",
+        json={"batch_size": 25, "max_batches": 5, "min_priority": 75},
+    ).json()
+    assert manual["exported_candidates"] == initial_pending
+

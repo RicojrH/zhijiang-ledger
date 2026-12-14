@@ -126,6 +126,7 @@ def export_gemini_batches(
     category_hint: Optional[str] = None,
     member: Optional[str] = None,
     only_pending: bool = True,
+    after_id: Optional[int] = None,
 ) -> Dict[str, Any]:
     """从 candidates 表按优先级分批导出 Gemini 网页版即贴即用批次文件."""
     exports_dir.mkdir(parents=True, exist_ok=True)
@@ -136,6 +137,7 @@ def export_gemini_batches(
         min_priority=min_priority,
         category_hint=category_hint,
         member=member,
+        after_id=after_id,
         limit=need_count,
         offset=0,
     )

@@ -10,3 +10,4 @@ data/*.db-wal
 data/*.db-shm
 exports/
 imports/
+promo_video/

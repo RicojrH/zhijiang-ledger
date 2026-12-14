@@ -313,8 +313,11 @@ def run_one_click_update(
     corpus_ok = cfg.corpus_db_path.exists()
 
     # Step 1: 增量挖掘字幕库新场次
+    max_cand_id_before = ledger_db.get_max_candidate_id()
+    did_mine = False
     mine_res: Dict[str, Any] = {"skipped": True, "reason": "disabled or corpus unavailable"}
     if run_mine and corpus_ok:
+        did_mine = True
         effective_since = since_date or (_compute_incremental_since(ledger_db) if incremental else None)
         s0 = time.perf_counter()
         mine_res = mine_candidates(
@@ -400,29 +403,61 @@ def run_one_click_update(
             }
         )
 
-    # Step 4: 导出新批次供 Gemini 网页版提取
-    export_batch_res: Dict[str, Any] = {"exported_batches": [], "exported_candidates": 0}
+    # Step 4: 导出新批次供 Gemini 网页版提取（若本轮执行了挖掘，仅打包本轮新挖出的高分候选，绝不反复抽空历史积压池）
+    export_batch_res: Dict[str, Any] = {
+        "exported_batches": [],
+        "exported_candidates": 0,
+        "remaining_available": 0,
+    }
     if run_export_batches:
         s0 = time.perf_counter()
-        export_batch_res = export_gemini_batches(
-            ledger_db,
-            cfg.exports_dir,
-            batch_size=export_batch_size,
-            max_batches=export_max_batches,
-            min_priority=max(75, min_priority),
-            only_pending=True,
+        export_min_prio = max(75, min_priority)
+        _, backlog_pending_total = ledger_db.list_candidates(
+            status="pending",
+            min_priority=export_min_prio,
+            limit=1,
+            offset=0,
         )
+        if did_mine and int(mine_res.get("inserted", 0)) == 0:
+            export_batch_res = {
+                "exported_batches": [],
+                "exported_candidates": 0,
+                "remaining_available": backlog_pending_total,
+                "skipped_no_new_candidates": True,
+            }
+            summary_text = (
+                f"本次无新增候选，未生成新批次（历史待提取池尚有 {backlog_pending_total} 条，可在右侧按需点「再导出 5 个新批次」）"
+                if backlog_pending_total > 0
+                else "本次无新增候选，暂无待导出批次"
+            )
+        else:
+            export_batch_res = export_gemini_batches(
+                ledger_db,
+                cfg.exports_dir,
+                batch_size=export_batch_size,
+                max_batches=export_max_batches,
+                min_priority=export_min_prio,
+                only_pending=True,
+                after_id=max_cand_id_before if did_mine else None,
+            )
+            if export_batch_res.get("exported_batches"):
+                summary_text = (
+                    f"新导出 {len(export_batch_res['exported_batches'])} 批"
+                    f"（共 {export_batch_res.get('exported_candidates', 0)} 条本次新增高分候选）"
+                )
+            elif did_mine:
+                summary_text = (
+                    f"本次新增 {mine_res.get('inserted', 0)} 条候选，但均未达导出分数线（≥{export_min_prio}），未生成新批次"
+                )
+            else:
+                summary_text = "暂无新的高分待导出候选"
         steps.append(
             {
                 "step": "export_batches",
                 "label": "打包新候选为 Gemini 提示词批次",
                 "ok": True,
                 "elapsed_sec": round(time.perf_counter() - s0, 2),
-                "summary": (
-                    f"新导出 {len(export_batch_res.get('exported_batches', []))} 批（共 {export_batch_res.get('exported_candidates', 0)} 条）"
-                    if export_batch_res.get("exported_batches")
-                    else "暂无新的高分待导出候选"
-                ),
+                "summary": summary_text,
             }
         )
 

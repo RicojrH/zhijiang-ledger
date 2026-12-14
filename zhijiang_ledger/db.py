@@ -180,6 +180,11 @@ class LedgerDB:
                     skipped += 1
         return inserted, skipped
 
+    def get_max_candidate_id(self) -> int:
+        with self.connect() as conn:
+            row = conn.execute("SELECT COALESCE(MAX(id), 0) FROM candidates").fetchone()
+        return int(row[0]) if row else 0
+
     def list_candidates(
         self,
         *,
@@ -188,11 +193,15 @@ class LedgerDB:
         category_hint: Optional[str] = None,
         member: Optional[str] = None,
         batch_name: Optional[str] = None,
+        after_id: Optional[int] = None,
         limit: int = 50,
         offset: int = 0,
     ) -> Tuple[List[Dict[str, Any]], int]:
         where = ["priority_score >= ?"]
         params: List[Any] = [int(min_priority)]
+        if after_id is not None:
+            where.append("id > ?")
+            params.append(int(after_id))
         if status and status != "all":
             where.append("extract_status = ?")
             params.append(status)
