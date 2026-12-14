@@ -1,0 +1,232 @@
+"""枝江欠账本统一命令行入口."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import List, Optional
+
+from .auto_reviewer import auto_review_items
+from .config import load_config
+from .db import LedgerDB
+from .gemini_bridge import export_gemini_batches, import_gemini_response
+from .matcher import match_fulfillments_from_corpus
+from .miner import mine_candidates
+from .updater import audit_ledger_health, backfill_missing_contexts, run_one_click_update
+
+
+def cmd_init_db(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    print(f"[OK] 已初始化独立欠账库: {db.db_path}")
+
+
+def cmd_mine(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    tiers = [t.strip() for t in args.tiers.split(",") if t.strip()]
+    members = [m.strip() for m in args.members.split(",") if m.strip()] if args.members else None
+    print(f"[INFO] 正在以只读模式扫描《枝江数据库》: {cfg.corpus_db_path}")
+    res = mine_candidates(
+        cfg.corpus_db_path,
+        db,
+        since_date=args.since,
+        until_date=args.until,
+        members=members,
+        tiers=tiers,
+        min_priority=args.min_priority,
+        limit_episodes=args.limit,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+
+
+def cmd_export_gemini(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    res = export_gemini_batches(
+        db,
+        cfg.exports_dir,
+        batch_size=args.batch_size,
+        max_batches=args.max_batches,
+        min_priority=args.min_priority,
+        category_hint=args.category,
+        member=args.member,
+        only_pending=not args.include_exported,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+
+
+def cmd_import_gemini(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    target = Path(args.input)
+    files: List[Path] = []
+    if target.is_dir():
+        for ext in ("*.json", "*.txt", "*.md"):
+            files.extend(sorted(target.glob(ext)))
+    elif target.is_file():
+        files = [target]
+    else:
+        raise FileNotFoundError(f"找不到导入文件或目录: {target}")
+
+    if not files:
+        print(f"[WARN] 目录中未找到可导入文件: {target}")
+        return
+
+    for f in files:
+        raw = f.read_text(encoding="utf-8")
+        res = import_gemini_response(db, raw, source_name=f.name, auto_publish=args.auto_publish)
+        print(f"[IMPORTED] {f.name} -> {json.dumps(res, ensure_ascii=False)}")
+
+
+def cmd_match(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    res = match_fulfillments_from_corpus(cfg.corpus_db_path, db)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+
+
+def cmd_auto_review(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    res = auto_review_items(
+        db,
+        cfg.corpus_db_path,
+        approve_min_conf=args.min_conf,
+        reject_max_conf=args.reject_conf,
+        auto_match_fulfillments=not args.no_match,
+        dry_run=args.dry_run,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+
+
+def cmd_export_static(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    out = Path(args.output) if args.output else (cfg.project_root / "frontend" / "data" / "ledger_snapshot.json")
+    snap = db.export_public_snapshot(out, cfg.meta)
+    print(f"[OK] 已导出公开静态快照 ({snap['total']} 条公开欠账) -> {out}")
+
+
+def cmd_update_all(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    print(f"[START] 枝江记账本一键增量更新流水线（源库: {cfg.corpus_db_path}）")
+    res = run_one_click_update(
+        db,
+        cfg,
+        incremental=not args.full,
+        since_date=args.since,
+        min_priority=args.min_priority,
+        export_batch_size=args.batch_size,
+        export_max_batches=args.max_batches,
+        run_export_batches=not args.no_batches,
+        run_export_static=not args.no_static,
+    )
+    for st in res["steps"]:
+        mark = "OK" if st["ok"] else "WARN"
+        print(f"  [{mark}] {st['label']} ({st['elapsed_sec']}s): {st['summary']}")
+    health_text = "通过 (0 异常)" if res["health"]["healthy"] else f"{res['health']['issues_count']} 处待修"
+    print(f"[DONE] 全流程耗时 {res['total_elapsed_sec']}s，健康状态: {health_text}")
+
+
+def cmd_audit_health(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    if args.fix:
+        bf = backfill_missing_contexts(db, cfg.corpus_db_path if cfg.corpus_db_path.exists() else None, dry_run=False)
+        print("[FIX]", json.dumps(bf, ensure_ascii=False))
+    res = audit_ledger_health(db, cfg.corpus_db_path if cfg.corpus_db_path.exists() else None)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+
+
+def cmd_serve(args: argparse.Namespace) -> None:
+    import uvicorn
+
+    cfg = load_config()
+    host = args.host or cfg.host
+    port = args.port or cfg.port
+    app_target = "backend.app:public_app" if args.public_only else "backend.app:local_app"
+    print(f"[SERVE] 枝江记账本启动中 -> http://{host}:{port}/")
+    if not args.public_only:
+        print(f"[DEBUG] 本地后端运维台 -> http://{host}:{port}/debug")
+    uvicorn.run(app_target, host=host, port=port, reload=args.reload)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="zhijiang-ledger", description="枝江欠账本 CLI")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    sp = sub.add_parser("init-db", help="初始化独立的 ledger.db")
+    sp.set_defaults(func=cmd_init_db)
+
+    sp = sub.add_parser("mine", help="只读挖掘《枝江数据库》中的全品类欠账候选片段")
+    sp.add_argument("--since", default=None, help="起始日期 YYYY-MM-DD（用于增量挖掘）")
+    sp.add_argument("--until", default=None, help="截止日期 YYYY-MM-DD")
+    sp.add_argument("--members", default=None, help="限定成员，逗号分隔如 嘉然,乃琳")
+    sp.add_argument("--tiers", default="tier1,tier2,tier3", help="召回词层级，默认 tier1,tier2,tier3（可选加 tier4）")
+    sp.add_argument("--min-priority", type=int, default=70, help="最低优先级分数，默认 70")
+    sp.add_argument("--limit", type=int, default=0, help="最多写入候选数（0=不限）")
+    sp.set_defaults(func=cmd_mine)
+
+    sp = sub.add_parser("export-gemini", help="导出可直接粘贴到 Gemini 网页版的批次提示词文件")
+    sp.add_argument("--batch-size", type=int, default=25, help="每批候选片段数量，默认 25")
+    sp.add_argument("--max-batches", type=int, default=20, help="本次最多导出批次数，默认 20")
+    sp.add_argument("--min-priority", type=int, default=75, help="最低优先级门槛，默认 75")
+    sp.add_argument("--category", default=None, help="限定品类提示如 song/dance/game")
+    sp.add_argument("--member", default=None, help="限定成员如 乃琳")
+    sp.add_argument("--include-exported", action="store_true", help="包含已导出的候选")
+    sp.set_defaults(func=cmd_export_gemini)
+
+    sp = sub.add_parser("import-gemini", help="导入 Gemini 网页版返回的 JSON 文件或目录")
+    sp.add_argument("input", help="JSON/TXT/MD 文件路径，或存放多个返回文件的目录")
+    sp.add_argument("--auto-publish", action="store_true", help="导入后直接标记为 owed（默认进入 pending_review 待审队列）")
+    sp.set_defaults(func=cmd_import_gemini)
+
+    sp = sub.add_parser("match-fulfillments", help="在《枝江数据库》中只读检索疑似已还债成果线索")
+    sp.set_defaults(func=cmd_match)
+
+    sp = sub.add_parser("auto-review", help="纯代码自动审校（去重合并 + 高置信自动公开 + BV换源修正 + 自动匹配还债）")
+    sp.add_argument("--min-conf", type=float, default=0.85, help="自动通过公开的最低置信度，默认 0.85")
+    sp.add_argument("--reject-conf", type=float, default=0.55, help="自动忽略误报的最高置信度，默认 0.55")
+    sp.add_argument("--no-match", action="store_true", help="跳过自动还债线索检索")
+    sp.add_argument("--dry-run", action="store_true", help="仅预览审校结果，不写数据库")
+    sp.set_defaults(func=cmd_auto_review)
+
+    sp = sub.add_parser("export-static", help="导出纯静态 JSON 快照（可直接托管到 Cloudflare Pages / GitHub Pages）")
+    sp.add_argument("--output", default=None, help="输出文件路径，默认 frontend/data/ledger_snapshot.json")
+    sp.set_defaults(func=cmd_export_static)
+
+    sp = sub.add_parser("update-all", help="一键增量更新（增量挖掘 + 换源补上下文 + 自动审校与还债匹配 + 导出新批次 + 刷新快照 + 健康巡检）")
+    sp.add_argument("--full", action="store_true", help="全量重扫历史字幕（默认仅增量扫描新入库场次）")
+    sp.add_argument("--since", default=None, help="手动指定增量起始日期 YYYY-MM-DD")
+    sp.add_argument("--min-priority", type=int, default=70, help="最低候选优先级分数，默认 70")
+    sp.add_argument("--batch-size", type=int, default=25, help="每批导出候选数，默认 25")
+    sp.add_argument("--max-batches", type=int, default=5, help="本次最多新导出批次数，默认 5")
+    sp.add_argument("--no-batches", action="store_true", help="不自动打包新的 Gemini 批次文件")
+    sp.add_argument("--no-static", action="store_true", help="不刷新静态快照")
+    sp.set_defaults(func=cmd_update_all)
+
+    sp = sub.add_parser("audit-health", help="全库账目健康巡检（检查缺失原因/上下文/还债凭证/日期异常/重复）")
+    sp.add_argument("--fix", action="store_true", help="同时自动补全缺失上下文并修复忽略标记")
+    sp.set_defaults(func=cmd_audit_health)
+
+    sp = sub.add_parser("serve", help="启动本地 Web 服务（公开欠账站 + 本地审校工作台）")
+    sp.add_argument("--host", default=None)
+    sp.add_argument("--port", type=int, default=None)
+    sp.add_argument("--public-only", action="store_true", help="仅挂载公网只读接口，不开启 /admin")
+    sp.add_argument("--reload", action="store_true")
+    sp.set_defaults(func=cmd_serve)
+
+    return p
+
+
+def main(argv: Optional[List[str]] = None) -> None:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

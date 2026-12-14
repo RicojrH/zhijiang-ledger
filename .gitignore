@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.cloud_sync.env
+data/*.db
+data/*.db-wal
+data/*.db-shm
+exports/
+imports/

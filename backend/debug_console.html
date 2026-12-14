@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>枝江记账本 · 本地后端运维台</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+    }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+    .header-inner {
+      max-width: 1180px; margin: 0 auto; padding: 12px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .stat-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
+    .pill { padding: 4px 10px; border-radius: 999px; background: #f3f4f6; color: #374151; font-weight: 600; text-decoration: none; border: none; font-family: inherit; font-size: 12px; }
+    .pill.ok { background: var(--ok-soft); color: var(--ok); }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); cursor: pointer; }
+    .pill.danger { background: var(--danger-soft); color: var(--danger); cursor: pointer; }
+    .pill.link { background: var(--primary-soft); color: var(--primary); cursor: pointer; }
+    .tabs { max-width: 1180px; margin: 0 auto; padding: 0 20px; display: flex; gap: 4px; border-top: 1px solid #f3f4f6; }
+    .tab-btn {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      padding: 10px 16px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .container { max-width: 1180px; margin: 18px auto 56px; padding: 0 20px; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .panel h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+    .sub-desc { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    input[type="text"], input[type="search"], input[type="date"], input[type="number"], select, textarea {
+      padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 7px;
+      font-size: 13.5px; font-family: inherit; background: #fff; color: var(--text); outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    button.btn {
+      padding: 7px 14px; border-radius: 7px; border: 1px solid var(--primary);
+      background: var(--primary); color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    button.btn:hover { background: #1d4ed8; }
+    button.btn.lg { padding: 10px 20px; font-size: 14.5px; border-radius: 9px; }
+    button.btn.sec { background: #fff; color: #374151; border-color: #d1d5db; font-weight: 500; }
+    button.btn.sec:hover { background: #f9fafb; }
+    button.btn.green { background: var(--ok); border-color: var(--ok); color: #fff; }
+    button.btn.green:hover { background: #047857; }
+    button.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    button.btn.sm { padding: 4px 10px; font-size: 12.5px; }
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* 一键更新总控卡片 */
+    .hero-panel {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f6ff 100%);
+      border: 1px solid #bfdbfe;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+    .metric-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .metric-label { font-size: 12px; color: var(--muted); }
+    .metric-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .metric-val.ok { color: var(--ok); }
+    .metric-val.warn { color: var(--warn); }
+    .metric-val.danger { color: var(--danger); }
+    .metric-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .step-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .step-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; border-radius: 8px; background: #fff; border: 1px solid var(--border); font-size: 13px;
+    }
+    .step-badge { padding: 2px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; }
+    .step-badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .step-badge.warn { background: var(--warn-soft); color: var(--warn); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
+    .chip {
+      padding: 4px 11px; border-radius: 999px; border: 1px solid #d1d5db;
+      background: #fff; font-size: 13px; cursor: pointer; color: #374151;
+    }
+    .chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 13px 16px; margin-bottom: 10px;
+    }
+    .card-meta { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 7px; }
+    .badge { padding: 2px 8px; border-radius: 6px; font-weight: 600; font-size: 12px; }
+    .badge.member { background: var(--primary-soft); color: var(--primary); }
+    .badge.cat { background: var(--purple-soft); color: var(--purple); }
+    .badge.time { background: #f3f4f6; color: #111827; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .badge.st-pending_review { background: var(--warn-soft); color: var(--warn); }
+    .badge.st-owed { background: var(--danger-soft); color: var(--danger); }
+    .badge.st-in_progress { background: var(--warn-soft); color: var(--warn); }
+    .badge.st-fulfilled { background: var(--ok-soft); color: var(--ok); }
+    .badge.st-partial { background: var(--primary-soft); color: var(--primary); }
+    .badge.st-cancelled, .badge.st-rejected { background: #f3f4f6; color: var(--muted); }
+
+    .item-title { font-size: 16px; font-weight: 700; color: #0f172a; margin: 2px 0 4px; }
+    .item-summary { font-size: 13.5px; color: #374151; margin: 0 0 8px; }
+    .hold-tip {
+      margin: 0 0 8px; padding: 5px 10px; border-radius: 6px; font-size: 12.5px;
+      background: var(--warn-soft); color: var(--warn); border: 1px solid #fde68a;
+    }
+    .quote-row {
+      padding: 8px 11px; border-radius: 7px; background: #f8fafc; border-left: 3px solid #cbd5e1;
+      margin-bottom: 7px; font-size: 13.5px;
+    }
+    .quote-links {
+      margin-top: 5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      font-size: 12.5px; color: var(--muted);
+    }
+    .link-btn {
+      background: none; border: none; color: var(--primary); cursor: pointer;
+      padding: 0; font-size: 12.5px; font-weight: 600; text-decoration: none;
+    }
+    .link-btn:hover { text-decoration: underline; }
+    .link-btn.danger { color: var(--danger); }
+    .card-foot {
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .ctx-box {
+      margin-top: 6px; padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+      border-radius: 6px; font-size: 12.5px; max-height: 210px; overflow-y: auto;
+    }
+    .ctx-line { display: flex; gap: 8px; padding: 1.5px 0; }
+    .ctx-line.hit { font-weight: 700; color: var(--primary); }
+    .ctx-ts { color: var(--muted); font-family: monospace; min-width: 58px; }
+
+    .clue-bar {
+      margin-top: 8px; padding: 8px 10px; border-radius: 7px;
+      background: var(--warn-soft); border: 1px solid #fde68a; font-size: 13px;
+    }
+    .ful-bar {
+      margin-top: 8px; padding: 8px 10px; border-radius: 7px;
+      background: var(--ok-soft); border: 1px solid #a7f3d0; font-size: 13px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--border); }
+    th { background: #f9fafb; font-weight: 600; color: #374151; }
+    .log-box {
+      background: #0f172a; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; line-height: 1.55; padding: 11px 13px; border-radius: 8px;
+      max-height: 260px; overflow-y: auto; white-space: pre-wrap; margin-top: 10px;
+    }
+    .code-area {
+      width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.5; resize: vertical;
+    }
+    .hidden { display: none !important; }
+    .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.5);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      background: #fff; border-radius: 12px; width: 100%; max-width: 560px;
+      max-height: 88vh; overflow-y: auto; padding: 18px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 12.5px; font-weight: 600; color: #374151; }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 90;
+      background: #111827; color: #fff; padding: 9px 15px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>枝江记账本 · 本地后端运维台</h1>
+        <span>仅本地模式挂载（/debug）· 公网只读站不暴露</span>
+      </div>
+      <div class="stat-pills">
+        <span class="pill ok" id="pHealth">体检 —</span>
+        <span class="pill" id="pPublic">公开 —</span>
+        <button type="button" class="pill warn" id="pPending" title="点击切到待审列表">待审 —</button>
+        <span class="pill" id="pUnver">待确认线索 —</span>
+        <a class="pill link" href="./" target="_blank" rel="noopener noreferrer">打开公开记账本 ↗</a>
+      </div>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="update">一键更新与巡检</button>
+      <button type="button" class="tab-btn" data-tab="review">账目审校与管理</button>
+      <button type="button" class="tab-btn" data-tab="tools">手动记账与批次档案</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: 一键增量更新与巡检（日常维护核心入口） -->
+    <section id="tab-update">
+      <div class="panel hero-panel">
+        <div class="row-between" style="align-items:center;">
+          <div style="flex:1;min-width:280px;">
+            <h3>一键增量更新流水线</h3>
+            <p class="sub-desc" style="margin-bottom:0">
+              当《枝江数据库》入库新直播后，点一次按钮自动完成：<b>增量挖掘新场次 → BV 换源与上下文补齐 → 代码自动审校与还债扫描 → 打包新 Gemini 批次 → 刷新前端静态快照 → 全库健康体检</b>。
+            </p>
+          </div>
+          <div class="row" style="flex-shrink:0;">
+            <button type="button" class="btn lg green" id="oneClickBtn">执行一键增量更新</button>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-label">《枝江数据库》同步进度</div>
+            <div class="metric-val" id="mCorpus">—</div>
+            <div class="metric-sub" id="mCorpusSub">读取中…</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">待提取高分候选</div>
+            <div class="metric-val" id="mCand">—</div>
+            <div class="metric-sub" id="mCandSub">priority ≥ 75</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">待审 / 待确认还债</div>
+            <div class="metric-val" id="mTodo">—</div>
+            <div class="metric-sub" id="mTodoSub">点击上方胶囊直达</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">前端静态快照</div>
+            <div class="metric-val" id="mSnap">—</div>
+            <div class="metric-sub" id="mSnapSub">ledger_snapshot.json</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">账本健康巡检</div>
+            <div class="metric-val" id="mHealth">—</div>
+            <div class="metric-sub" id="mHealthSub">记账原因 / 上下文 / 还债凭证</div>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <div class="row" style="font-size:13px;color:#374151;">
+            <label style="cursor:pointer;"><input type="checkbox" id="optFullRescan" /> 全量重扫历史（默认仅增量扫新场次）</label>
+            <label style="cursor:pointer;"><input type="checkbox" id="optExportBatches" checked /> 自动打包新 Gemini 批次</label>
+            <label style="cursor:pointer;"><input type="checkbox" id="optExportStatic" checked /> 自动刷新静态快照</label>
+          </div>
+          <div class="row">
+            <button type="button" class="btn sec sm" id="copyLatestBatchBtn">复制最新待处理 Gemini 批次</button>
+            <button type="button" class="btn sec sm" id="quickStaticBtn">仅刷新静态快照</button>
+            <button type="button" class="btn sec sm" id="quickHealthBtn">重新体检并修复</button>
+          </div>
+        </div>
+
+        <ul id="updateStepsList" class="step-list hidden"></ul>
+        <pre id="healthDetailLog" class="log-box hidden"></pre>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>粘贴 Gemini 网页版回复 → 一键入库 + 审校 + 刷新快照</h3>
+          <p class="sub-desc">复制上方批次发给 Gemini 网页版，把回复整段粘进来即可（自动剥离解释文字与 <code>```json</code>），保存后自动完成审校、补齐上下文并更新静态快照。</p>
+          <div class="row" style="margin-bottom:10px;">
+            <input id="srcName" type="text" placeholder="批次标签（如 batch_011）" style="width:170px;" />
+            <label style="font-size:12.5px;cursor:pointer;"><input id="impAutoReview" type="checkbox" checked /> 自动代码审校</label>
+            <label style="font-size:12.5px;cursor:pointer;"><input id="impRefreshSnap" type="checkbox" checked /> 自动刷新快照</label>
+            <label style="font-size:12.5px;cursor:pointer;"><input id="impForcePub" type="checkbox" /> 全部直接公开</label>
+          </div>
+          <textarea id="pasteBox" class="code-area" rows="12" placeholder="把 Gemini 网页版返回的 JSON 粘贴在这里..."></textarea>
+          <div class="row" style="margin-top:10px;">
+            <button type="button" class="btn green" id="importBtn">一键解析并更新账本</button>
+            <button type="button" class="btn sec" id="clearPasteBtn">清空</button>
+            <button type="button" class="btn sec" id="copyPromptBtn">仅复制提示词</button>
+          </div>
+          <pre id="importLog" class="log-box hidden"></pre>
+        </div>
+
+        <div class="panel">
+          <h3>最近导出的 Gemini 批次</h3>
+          <p class="sub-desc">点右侧按钮直接复制整批提示词去 Gemini 网页版，导入后自动更新进度。</p>
+          <div style="max-height:360px;overflow-y:auto;">
+            <table>
+              <thead>
+                <tr><th>批次文件</th><th>已导入</th><th>日期范围</th><th>操作</th></tr>
+              </thead>
+              <tbody id="batchTbody"></tbody>
+            </table>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <button type="button" class="btn sec sm" id="exportBtn">再导出 5 个新批次</button>
+            <span style="font-size:12px;color:var(--muted);">服务器同步脚本：<code>scripts\sync_ledger_to_cloud.ps1</code></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 账目审校与管理 -->
+    <section id="tab-review" class="hidden">
+      <div class="panel">
+        <div class="row-between">
+          <div>
+            <h3>纯代码自动审校（去重合并 · BV 换源修正 · 自动匹配还债）</h3>
+            <p class="sub-desc" style="margin-bottom:0">可随时手动复跑代码审校规则或先预览不写库。</p>
+          </div>
+          <div class="row">
+            <label style="font-size:12.5px;color:var(--muted);">最低置信度
+              <input id="autoConf" type="number" step="0.01" min="0.5" max="1.0" value="0.85" style="width:74px;margin-left:4px;" />
+            </label>
+            <button type="button" class="btn sec" id="dryAutoBtn">预览规则结果</button>
+            <button type="button" class="btn green" id="runAutoBtn">运行代码自动审校</button>
+          </div>
+        </div>
+        <pre id="autoLog" class="log-box hidden"></pre>
+      </div>
+
+      <div class="panel">
+        <div class="row">
+          <input id="qInput" type="search" placeholder="搜歌名 / 记账原因 / 原话 / BV 号..." style="flex:1;min-width:240px;" />
+          <select id="memberFilter">
+            <option value="">全部成员</option>
+            <option value="嘉然">嘉然</option>
+            <option value="贝拉">贝拉</option>
+            <option value="乃琳">乃琳</option>
+            <option value="向晚">向晚</option>
+            <option value="心宜">心宜</option>
+            <option value="思诺">思诺</option>
+            <option value="全员">全员</option>
+          </select>
+          <button type="button" class="btn" id="searchBtn">筛选</button>
+          <button type="button" class="btn green" id="batchApproveBtn">本页待审全通过</button>
+          <button type="button" class="btn sec" id="refreshBtn">刷新</button>
+        </div>
+        <div class="chips" id="statusChips">
+          <button type="button" class="chip" data-st="pending_review">待审核</button>
+          <button type="button" class="chip active" data-st="owed">已记账·欠着</button>
+          <button type="button" class="chip" data-st="in_progress">练习中</button>
+          <button type="button" class="chip" data-st="fulfilled">已还债</button>
+          <button type="button" class="chip" data-st="partial">部分还债</button>
+          <button type="button" class="chip" data-st="cancelled">已鸽</button>
+          <button type="button" class="chip" data-st="rejected">已忽略</button>
+          <button type="button" class="chip" data-st="">全部</button>
+        </div>
+      </div>
+
+      <div id="itemsList"></div>
+    </section>
+
+    <!-- TAB 3: 手动记账与单独工具 -->
+    <section id="tab-tools" class="hidden">
+      <div class="grid-2">
+        <div class="panel">
+          <h3>手动录入一笔欠账</h3>
+          <form id="createForm">
+            <div class="form-grid">
+              <label class="field">成员（逗号分隔）<input name="members" required placeholder="如 乃琳 或 嘉然,贝拉" /></label>
+              <label class="field">品类
+                <select name="category">
+                  <option value="song">歌曲演唱</option>
+                  <option value="dance">舞蹈翻跳</option>
+                  <option value="stream_plan">直播企划</option>
+                  <option value="other">其它约定</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-grid">
+              <label class="field">欠账事项 / 歌名 / 舞名 *<input name="work_title" required placeholder="如 Lonely Christmas" /></label>
+              <label class="field">状态
+                <select name="status">
+                  <option value="owed">已记账 · 欠着</option>
+                  <option value="in_progress">练习中</option>
+                  <option value="fulfilled">已还债</option>
+                  <option value="partial">部分还债</option>
+                  <option value="cancelled">已鸽</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-grid">
+              <label class="field">立账日期<input name="first_promised_date" type="date" /></label>
+              <label class="field">原片 BV 号（可选）<input name="bvid" placeholder="BV1xxxxxxxxx" /></label>
+            </div>
+            <div class="form-grid">
+              <label class="field">空降秒数（可选）<input name="start_sec" type="number" min="0" placeholder="如 1937" /></label>
+              <label class="field">标签（逗号分隔）<input name="tags" placeholder="可选" /></label>
+            </div>
+            <label class="field">主播原话 *<input name="quote" required placeholder="如 可以先记账" /></label>
+            <label class="field">记账原因（摘要）*<textarea name="summary" rows="2" required placeholder="简要说明立账经过与约定内容"></textarea></label>
+            <button type="submit" class="btn">录入欠账本</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>单独执行挖掘与还债扫描</h3>
+          <p class="sub-desc">日常推荐直接用第一页「一键增量更新」；如需指定日期区间重扫，可在此单独触发。</p>
+          <div class="row" style="margin-bottom:10px;">
+            <label style="font-size:12.5px;">起始日期 <input id="mineSince" type="date" /></label>
+            <label style="font-size:12.5px;">最低分 <input id="minePrio" type="number" value="70" style="width:70px;" /></label>
+            <button type="button" class="btn" id="mineBtn">只读挖掘</button>
+          </div>
+          <pre id="mineLog" class="log-box hidden"></pre>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+
+          <h3>仅检索「已还债」语料线索</h3>
+          <p class="sub-desc">只读检索《枝江数据库》中记账日期之后的标题与字幕命中。</p>
+          <button type="button" class="btn sec" id="matchBtn">检索还债线索</button>
+          <pre id="matchLog" class="log-box hidden"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 挂接成果弹窗 -->
+  <div id="fulModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h3 style="margin:0">挂接还债成果 <span id="fulTarget" style="font-weight:400;color:var(--muted);font-size:13px;"></span></h3>
+        <button type="button" class="btn sec sm" id="closeFul">关闭</button>
+      </div>
+      <form id="fulForm">
+        <input type="hidden" name="item_id" />
+        <div class="form-grid">
+          <label class="field">成果类型
+            <select name="fulfill_type">
+              <option value="official_video">正式投稿（翻唱/翻跳/Vlog）</option>
+              <option value="live_replay">直播回放现场</option>
+              <option value="clip">精选切片</option>
+              <option value="post">动态 / 其它</option>
+            </select>
+          </label>
+          <label class="field">空降秒数（整片留 0）<input name="start_sec" type="number" min="0" value="0" /></label>
+        </div>
+        <label class="field">B 站 BV 号或完整链接
+          <div class="row">
+            <input name="bvid" id="fulBvid" placeholder="BV1..." style="flex:1" />
+            <button type="button" class="btn sec sm" id="lookupBtn">自动拉取标题与日期</button>
+          </div>
+        </label>
+        <div class="form-grid">
+          <label class="field">成果标题 *<input name="title" id="fulTitle" required /></label>
+          <label class="field">发布日期 *<input name="pub_date" id="fulDate" type="date" required /></label>
+        </div>
+        <label class="field">备注（如 生日会完整版）<input name="note" /></label>
+        <label style="display:flex;align-items:center;gap:6px;margin-bottom:12px;font-size:13px;">
+          <input type="checkbox" name="mark_fulfilled" checked /> 同时将账单状态更新为「已还债」并刷新静态快照
+        </label>
+        <button type="submit" class="btn green">保存成果</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 编辑弹窗 -->
+  <div id="editModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h3 style="margin:0">编辑欠账详情</h3>
+        <button type="button" class="btn sec sm" id="closeEdit">关闭</button>
+      </div>
+      <form id="editForm">
+        <input type="hidden" name="item_id" />
+        <div class="form-grid">
+          <label class="field">成员（逗号分隔）<input name="members" required /></label>
+          <label class="field">品类
+            <select name="category">
+              <option value="song">歌曲演唱</option><option value="dance">舞蹈翻跳</option>
+              <option value="stream_plan">直播企划</option><option value="other">其它约定</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-grid">
+          <label class="field">事项/歌名/舞名<input name="work_title" required /></label>
+          <label class="field">状态
+            <select name="status">
+              <option value="pending_review">待审核</option><option value="owed">已记账·欠着</option>
+              <option value="in_progress">练习中</option><option value="fulfilled">已还债</option>
+              <option value="partial">部分还债</option><option value="cancelled">已鸽</option>
+              <option value="rejected">已忽略</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-grid">
+          <label class="field">承诺强度
+            <select name="promise_strength">
+              <option value="firm">郑重立 Flag</option><option value="casual">口头先记账</option><option value="tease">弹幕强行记账</option>
+            </select>
+          </label>
+          <label class="field">立账日期<input name="first_promised_date" type="date" /></label>
+        </div>
+        <label class="field">记账原因（摘要）<textarea name="summary" rows="2"></textarea></label>
+        <label class="field">备注 / 最新进度<textarea name="note" rows="2"></textarea></label>
+        <label class="field">标签（逗号分隔）<input name="tags" /></label>
+        <button type="submit" class="btn">保存修改</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const ST = { status: "owed", member: "", q: "", items: [], batches: [] };
+    const CAT = { song: "歌曲演唱", dance: "舞蹈翻跳", stream_plan: "直播企划", other: "其它约定" };
+    const ST_LABEL = { pending_review: "待审核", owed: "欠着", in_progress: "练习中", fulfilled: "已还债", partial: "部分还债", cancelled: "已鸽", rejected: "已忽略" };
+
+    function apiUrl(sub) {
+      const dir = location.pathname.replace(/\/(debug|admin)\/?$/, "/");
+      return (dir.endsWith("/") ? dir : dir + "/") + sub.replace(/^\/+/, "");
+    }
+    function corpusUrl(bvid) {
+      const base = (location.hostname === "127.0.0.1" || location.hostname === "localhost") && location.port === "8010"
+        ? `${location.protocol}//${location.hostname}:8000/` : "/";
+      return bvid ? `${base}?bvid=${encodeURIComponent(bvid)}` : base;
+    }
+    function buildBiliUrl(bvid, page, startSec, fallback) {
+      const bv = (bvid || "").trim();
+      if (!bv) return fallback || "";
+      const pg = Number(page || 1);
+      const sec = Math.max(0, Math.floor(Number(startSec || 0)));
+      const parts = [];
+      if (pg > 1) parts.push(`p=${pg}`);
+      if (sec > 0) parts.push(`t=${Math.max(0, sec - 2)}`);
+      return `https://www.bilibili.com/video/${bv}/${parts.length ? "?" + parts.join("&") : ""}`;
+    }
+    function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+    function fmtSec(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      const p = n => String(n).padStart(2, "0");
+      return h > 0 ? `${p(h)}:${p(m)}:${p(r)}` : `${p(m)}:${p(r)}`;
+    }
+    let toastT = null;
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.remove("hidden");
+      clearTimeout(toastT); toastT = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+    async function api(sub, opts = {}) {
+      const res = await fetch(apiUrl(sub), { headers: { "Content-Type": "application/json" }, ...opts });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      return data;
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["update", "review", "tools"].forEach(t => document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== btn.dataset.tab));
+        if (btn.dataset.tab === "review") loadItems();
+      });
+    });
+
+    async function refreshOverview() {
+      const [ov, st] = await Promise.all([api("api/v1/admin/sync-overview"), api("api/v1/admin/stats")]);
+      const adm = st.admin || {};
+      const health = ov.health || {};
+
+      // Header pills
+      const pHealth = document.getElementById("pHealth");
+      pHealth.textContent = health.healthy ? "体检通过 (0 异常)" : `体检发现 ${health.issues_count} 项`;
+      pHealth.className = `pill ${health.healthy ? "ok" : "danger"}`;
+      document.getElementById("pPublic").textContent = `公开 ${ov.public_total ?? 0}`;
+      document.getElementById("pPending").textContent = `待审 ${ov.pending_review_items ?? 0}`;
+      document.getElementById("pUnver").textContent = `待确认线索 ${ov.unverified_fulfillments ?? 0}`;
+
+      // Metric boxes
+      const mCorpus = document.getElementById("mCorpus");
+      mCorpus.textContent = ov.corpus_available ? (ov.unscanned_videos_count > 0 ? `+${ov.unscanned_videos_count} 新场` : "已同步") : "未连接";
+      mCorpus.className = `metric-val ${!ov.corpus_available ? "danger" : ov.unscanned_videos_count > 0 ? "warn" : "ok"}`;
+      document.getElementById("mCorpusSub").textContent = ov.corpus_available
+        ? `源库 ${ov.corpus_videos_total} 场 · 最新 ${ov.corpus_latest_date || "—"}`
+        : "未找到本地字幕库";
+
+      document.getElementById("mCand").textContent = ov.pending_high_candidates ?? 0;
+      document.getElementById("mCandSub").textContent = `已扫至 ${ov.ledger_latest_candidate_date || "—"}`;
+
+      const todoTotal = (ov.pending_review_items || 0) + (ov.unverified_fulfillments || 0);
+      const mTodo = document.getElementById("mTodo");
+      mTodo.textContent = `${ov.pending_review_items || 0} / ${ov.unverified_fulfillments || 0}`;
+      mTodo.className = `metric-val ${todoTotal > 0 ? "warn" : "ok"}`;
+
+      const mSnap = document.getElementById("mSnap");
+      mSnap.textContent = ov.snapshot_in_sync ? "已同步" : "待刷新";
+      mSnap.className = `metric-val ${ov.snapshot_in_sync ? "ok" : "warn"}`;
+      document.getElementById("mSnapSub").textContent = ov.snapshot_exists
+        ? `${ov.snapshot_total} 条 · ${(ov.snapshot_generated_at || "").slice(0, 16).replace("T", " ")}`
+        : "尚未生成";
+
+      const mHealth = document.getElementById("mHealth");
+      mHealth.textContent = health.healthy ? "0 异常" : `${health.issues_count} 项`;
+      mHealth.className = `metric-val ${health.healthy ? "ok" : "danger"}`;
+
+      // 智能切换账目管理默认状态：有待审则默认看待审，否则看欠着
+      if ((ov.pending_review_items || 0) > 0 && ST.status === "owed" && !ST.items.length) {
+        ST.status = "pending_review";
+        document.querySelectorAll("#statusChips .chip").forEach(b => b.classList.toggle("active", b.dataset.st === "pending_review"));
+      }
+
+      // Batches table
+      const batches = (adm.batches || []).slice().reverse();
+      ST.batches = batches;
+      const tbody = document.getElementById("batchTbody");
+      tbody.innerHTML = batches.length ? batches.map(b => `
+        <tr>
+          <td><b>${esc(b.batch_name)}</b></td>
+          <td>${b.imported}/${b.total}</td>
+          <td style="color:var(--muted);font-size:12px;">${esc(b.min_date)} ~ ${esc(b.max_date)}</td>
+          <td><button type="button" class="btn sm ${b.imported >= b.total ? "sec" : ""}" data-copy-batch="${esc(b.batch_name)}">复制给 Gemini</button></td>
+        </tr>`).join("") : `<tr><td colspan="4" class="empty">暂无导出批次</td></tr>`;
+
+      tbody.querySelectorAll("[data-copy-batch]").forEach(btn => {
+        btn.addEventListener("click", () => copyBatch(btn.dataset.copyBatch));
+      });
+    }
+
+    async function copyBatch(name) {
+      const d = await api(`api/v1/admin/gemini/batches/${encodeURIComponent(name)}`);
+      await navigator.clipboard.writeText(d.text);
+      document.getElementById("srcName").value = name.replace(/\.md$/, "");
+      toast(`已复制 ${name}（${d.char_count} 字），去 Gemini 网页版粘贴！`);
+    }
+
+    // 一键增量更新
+    document.getElementById("oneClickBtn").addEventListener("click", async (e) => {
+      const btn = e.target;
+      btn.disabled = true;
+      btn.textContent = "正在执行一键更新…";
+      const list = document.getElementById("updateStepsList");
+      list.classList.remove("hidden");
+      list.innerHTML = `<li class="step-row"><span>⏳ 正在只读扫描字幕库、自动审校、匹配还债并刷新静态快照…</span></li>`;
+      try {
+        const res = await api("api/v1/admin/one-click-update", {
+          method: "POST",
+          body: JSON.stringify({
+            incremental: !document.getElementById("optFullRescan").checked,
+            run_export_batches: document.getElementById("optExportBatches").checked,
+            run_export_static: document.getElementById("optExportStatic").checked,
+          }),
+        });
+        list.innerHTML = (res.steps || []).map(s => `
+          <li class="step-row">
+            <div><span class="step-badge ${s.ok ? "ok" : "warn"}">${s.ok ? "完成" : "注意"}</span> <b>${esc(s.label)}</b> — ${esc(s.summary)}</div>
+            <span style="color:var(--muted);font-family:monospace;font-size:12px;">${s.elapsed_sec}s</span>
+          </li>`).join("");
+        const hlog = document.getElementById("healthDetailLog");
+        if (res.health && !res.health.healthy) {
+          hlog.textContent = JSON.stringify(res.health, null, 2);
+          hlog.classList.remove("hidden");
+        } else {
+          hlog.classList.add("hidden");
+        }
+        toast(`一键更新完成（总耗时 ${res.total_elapsed_sec}s）`);
+        await refreshOverview();
+      } catch (err) {
+        list.innerHTML = `<li class="step-row" style="color:var(--danger)">更新失败：${esc(err.message)}</li>`;
+        toast("更新失败: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "执行一键增量更新";
+      }
+    });
+
+    document.getElementById("copyLatestBatchBtn").addEventListener("click", async () => {
+      const pendingBatch = ST.batches.find(b => b.imported < b.total) || ST.batches[0];
+      if (!pendingBatch) return toast("当前没有已导出的批次，请先点击一键更新");
+      await copyBatch(pendingBatch.batch_name);
+    });
+
+    document.getElementById("quickStaticBtn").addEventListener("click", async () => {
+      const res = await api("api/v1/admin/export-static", { method: "POST" });
+      toast(`静态快照已刷新（${res.total} 条公开账目）`);
+      await refreshOverview();
+    });
+
+    document.getElementById("quickHealthBtn").addEventListener("click", async () => {
+      const res = await api("api/v1/admin/health-audit?fix=true");
+      const hlog = document.getElementById("healthDetailLog");
+      hlog.textContent = JSON.stringify(res, null, 2);
+      hlog.classList.remove("hidden");
+      toast(res.healthy ? `体检通过：全部 ${res.total_public} 条公开账目 0 异常` : `发现 ${res.issues_count} 处异常，已输出详情`);
+      await refreshOverview();
+    });
+
+    async function loadItems() {
+      const p = new URLSearchParams();
+      if (ST.status) p.set("status", ST.status);
+      if (ST.member) p.set("member", ST.member);
+      if (ST.q.trim()) p.set("q", ST.q.trim());
+      p.set("limit", "100");
+      const data = await api(`api/v1/admin/items?${p.toString()}`);
+      ST.items = data.items || [];
+      renderItems();
+    }
+
+    function renderItems() {
+      const el = document.getElementById("itemsList");
+      if (!ST.items.length) { el.innerHTML = `<div class="panel empty">当前筛选条件下暂无记录</div>`; return; }
+
+      el.innerHTML = ST.items.map(it => {
+        const mentions = it.mentions || [];
+        const ctxLines = (mentions[0]?.context_snapshot || []).map(l => `
+          <div class="ctx-line ${l.is_hit ? "hit" : ""}">
+            <span class="ctx-ts">${fmtSec(l.t)}</span>
+            <span style="min-width:48px;color:var(--primary)">${esc(l.speaker)}</span>
+            <span>${esc(l.text)}</span>
+          </div>`).join("");
+
+        const mentionsHtml = mentions.map(m => {
+          const url = buildBiliUrl(m.bvid, m.page, m.start_sec, m.bili_url);
+          return `<div class="quote-row">
+            <div>“${esc(m.quote)}”</div>
+            <div class="quote-links">
+              <span>${esc(m.pub_date)} · ${esc(m.up_name)}直播间 · ${esc(m.bvid)}${m.page > 1 ? ` P${m.page}` : ""} @ ${fmtSec(m.start_sec)}</span>
+              ${url ? `<a class="link-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">▶ 空降 B 站原片 ↗</a>` : ""}
+              ${url ? `<button type="button" class="link-btn" data-copy="${esc(url)}">复制空降链接</button>` : ""}
+              ${m.bvid ? `<a class="link-btn" href="${esc(corpusUrl(m.bvid))}" target="_blank" rel="noopener noreferrer">字幕库查本场 ↗</a>` : ""}
+            </div>
+          </div>`;
+        }).join("");
+
+        const unver = (it.fulfillments || []).filter(f => !f.verified);
+        const ver = (it.fulfillments || []).filter(f => f.verified);
+
+        const unverHtml = unver.length ? `<div class="clue-bar">
+          <b>疑似还债线索（${unver.length}）</b>
+          ${unver.map(f => {
+            const u = buildBiliUrl(f.bvid, f.page, f.start_sec, f.bili_url);
+            return `<div class="row-between" style="margin-top:5px;">
+              <div><a class="link-btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(f.pub_date)} · ${esc(f.title || f.bvid)} (${fmtSec(f.start_sec)}) ↗</a> <span style="color:var(--muted);font-size:12px;">${esc(f.note)}</span></div>
+              <div class="row">
+                <button type="button" class="btn green sm" data-ver-ful="${f.id}">✓ 确认成果</button>
+                <button type="button" class="btn sec sm" data-del-ful="${f.id}">忽略</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>` : "";
+
+        const verHtml = ver.length ? `<div class="ful-bar">
+          <b>✓ 已确认成果（${ver.length}）</b>
+          ${ver.map(f => {
+            const u = buildBiliUrl(f.bvid, f.page, f.start_sec, f.bili_url);
+            return `<div class="row-between" style="margin-top:4px;">
+              <a class="link-btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(f.pub_date)} · ${esc(f.title || f.bvid)} ${f.note ? `(${esc(f.note)})` : ""} ↗</a>
+              <button type="button" class="link-btn danger" data-del-ful="${f.id}">删除</button>
+            </div>`;
+          }).join("")}
+        </div>` : "";
+
+        return `<div class="card">
+          <div class="card-meta">
+            <span class="badge time">#${it.id}</span>
+            ${(it.members || []).map(m => `<span class="badge member">${esc(m)}</span>`).join("")}
+            <span class="badge cat">${esc(CAT[it.category] || it.category)}</span>
+            <span class="badge st-${esc(it.status)}">${esc(ST_LABEL[it.status] || it.status)}</span>
+            <span>${esc(it.first_promised_date || "")}</span>
+            ${it.confidence ? `<span>置信度 ${(it.confidence * 100).toFixed(0)}%</span>` : ""}
+          </div>
+          <div class="item-title">${esc(it.work_title)}</div>
+          ${(it.note || "").includes("留审原因") ? `<div class="hold-tip">${esc(it.note)}</div>` : ""}
+          ${it.summary ? `<p class="item-summary"><b>记账原因：</b>${esc(it.summary)}</p>` : ""}
+          ${mentionsHtml}
+          ${ctxLines ? `<details><summary class="link-btn">查看前后字幕上下文</summary><div class="ctx-box">${ctxLines}</div></details>` : ""}
+          ${unverHtml}
+          ${verHtml}
+          <div class="card-foot">
+            <div class="row">
+              ${it.status === "pending_review" ? `<button type="button" class="btn green sm" data-qst="${it.id}:owed">✓ 通过公开</button>` : ""}
+              ${it.status !== "in_progress" ? `<button type="button" class="btn sec sm" data-qst="${it.id}:in_progress">练习中</button>` : ""}
+              ${it.status !== "cancelled" ? `<button type="button" class="btn sec sm" data-qst="${it.id}:cancelled">已鸽</button>` : ""}
+              ${it.status !== "rejected" ? `<button type="button" class="btn sec sm" data-qst="${it.id}:rejected">忽略误报</button>` : ""}
+            </div>
+            <div class="row">
+              <button type="button" class="link-btn" data-edit="${it.id}">编辑</button>
+              <button type="button" class="link-btn" data-add-ful="${it.id}">+ 挂接成果</button>
+              <button type="button" class="link-btn" data-merge="${it.id}">合并</button>
+              <button type="button" class="link-btn danger" data-del="${it.id}">删除</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+
+      el.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(b.dataset.copy); toast("已复制 B 站空降链接");
+      }));
+      el.querySelectorAll("[data-qst]").forEach(b => b.addEventListener("click", async () => {
+        const [id, st] = b.dataset.qst.split(":");
+        await api(`api/v1/admin/items/${id}`, { method: "PATCH", body: JSON.stringify({ status: st, is_public: st !== "rejected" }) });
+        toast(`#${id} 已更新为 ${ST_LABEL[st]}`);
+        await Promise.all([refreshOverview(), loadItems()]);
+      }));
+      el.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => {
+        const it = ST.items.find(x => x.id === Number(b.dataset.edit));
+        const f = document.getElementById("editForm");
+        f.elements.item_id.value = it.id;
+        f.elements.members.value = (it.members || []).join(",");
+        f.elements.category.value = it.category;
+        f.elements.work_title.value = it.work_title;
+        f.elements.status.value = it.status;
+        f.elements.promise_strength.value = it.promise_strength || "casual";
+        f.elements.first_promised_date.value = it.first_promised_date || "";
+        f.elements.summary.value = it.summary || "";
+        f.elements.note.value = it.note || "";
+        f.elements.tags.value = (it.tags || []).join(",");
+        document.getElementById("editModal").classList.remove("hidden");
+      }));
+      el.querySelectorAll("[data-add-ful]").forEach(b => b.addEventListener("click", () => {
+        const it = ST.items.find(x => x.id === Number(b.dataset.addFul));
+        const f = document.getElementById("fulForm"); f.reset();
+        f.elements.item_id.value = it.id;
+        document.getElementById("fulTarget").textContent = `#${it.id} ${it.work_title}`;
+        document.getElementById("fulModal").classList.remove("hidden");
+      }));
+      el.querySelectorAll("[data-ver-ful]").forEach(b => b.addEventListener("click", async () => {
+        await api(`api/v1/admin/fulfillments/${b.dataset.verFul}/verify?verified=true&auto_mark_fulfilled=true`, { method: "POST" });
+        toast("已确认还债成果并标为已还债");
+        await Promise.all([refreshOverview(), loadItems()]);
+      }));
+      el.querySelectorAll("[data-del-ful]").forEach(b => b.addEventListener("click", async () => {
+        await api(`api/v1/admin/fulfillments/${b.dataset.delFul}`, { method: "DELETE" });
+        toast("已移除成果"); await Promise.all([refreshOverview(), loadItems()]);
+      }));
+      el.querySelectorAll("[data-merge]").forEach(b => b.addEventListener("click", async () => {
+        const src = Number(b.dataset.merge);
+        const dst = Number(prompt(`将 #${src} 合并到哪个目标账单 ID？`) || 0);
+        if (!dst || dst === src) return;
+        await api(`api/v1/admin/items/${dst}/merge`, { method: "POST", body: JSON.stringify({ source_id: src }) });
+        toast(`已合并 #${src} -> #${dst}`); await Promise.all([refreshOverview(), loadItems()]);
+      }));
+      el.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", async () => {
+        const id = Number(b.dataset.del);
+        if (!confirm(`确定彻底删除 #${id}？`)) return;
+        await api(`api/v1/admin/items/${id}`, { method: "DELETE" });
+        toast(`已删除 #${id}`); await Promise.all([refreshOverview(), loadItems()]);
+      }));
+    }
+
+    async function runAutoReview(dryRun) {
+      const res = await api("api/v1/admin/auto-review", {
+        method: "POST",
+        body: JSON.stringify({ approve_min_conf: Number(document.getElementById("autoConf").value || 0.85), auto_match_fulfillments: true, dry_run: dryRun }),
+      });
+      const log = document.getElementById("autoLog");
+      log.textContent = JSON.stringify(res, null, 2);
+      log.classList.remove("hidden");
+      toast(`${dryRun ? "[预览]" : "[完成]"} 自动公开 ${res.auto_approved_count} 条，合并 ${res.auto_merged_count} 条，留审 ${res.kept_for_human_count} 条`);
+      if (!dryRun) await Promise.all([refreshOverview(), loadItems()]);
+    }
+
+    document.getElementById("dryAutoBtn").addEventListener("click", () => runAutoReview(true));
+    document.getElementById("runAutoBtn").addEventListener("click", () => runAutoReview(false));
+    document.getElementById("pPending").addEventListener("click", () => {
+      document.querySelector('.tab-btn[data-tab="review"]').click();
+      document.querySelector('#statusChips .chip[data-st="pending_review"]').click();
+    });
+    document.querySelectorAll("#statusChips .chip").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#statusChips .chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); ST.status = btn.dataset.st; loadItems();
+    }));
+    document.getElementById("searchBtn").addEventListener("click", () => {
+      ST.q = document.getElementById("qInput").value;
+      ST.member = document.getElementById("memberFilter").value;
+      loadItems();
+    });
+    document.getElementById("qInput").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("searchBtn").click(); });
+    document.getElementById("memberFilter").addEventListener("change", () => document.getElementById("searchBtn").click());
+    document.getElementById("refreshBtn").addEventListener("click", () => { refreshOverview(); loadItems(); });
+    document.getElementById("batchApproveBtn").addEventListener("click", async () => {
+      const ids = ST.items.filter(x => x.status === "pending_review").map(x => x.id);
+      if (!ids.length) return toast("本页没有待审条目");
+      if (!confirm(`确认将本页 ${ids.length} 条全部公开为「欠着」？`)) return;
+      await api("api/v1/admin/items/batch-status", { method: "POST", body: JSON.stringify({ item_ids: ids, status: "owed" }) });
+      toast(`已批量公开 ${ids.length} 条`); await Promise.all([refreshOverview(), loadItems()]);
+    });
+
+    document.getElementById("mineBtn").addEventListener("click", async (e) => {
+      e.target.disabled = true; e.target.textContent = "挖掘中...";
+      try {
+        const res = await api("api/v1/admin/mine", {
+          method: "POST",
+          body: JSON.stringify({ since_date: document.getElementById("mineSince").value || null, min_priority: Number(document.getElementById("minePrio").value || 70) }),
+        });
+        const log = document.getElementById("mineLog"); log.textContent = JSON.stringify(res, null, 2); log.classList.remove("hidden");
+        toast(`挖掘完成，新增 ${res.inserted} 个候选`); await refreshOverview();
+      } finally { e.target.disabled = false; e.target.textContent = "只读挖掘"; }
+    });
+    document.getElementById("exportBtn").addEventListener("click", async () => {
+      const res = await api("api/v1/admin/gemini/export-batches", { method: "POST", body: JSON.stringify({ batch_size: 25, max_batches: 5, min_priority: 75 }) });
+      toast(`已导出 ${res.exported_batches.length} 批（共 ${res.exported_candidates} 条）`); await refreshOverview();
+    });
+    document.getElementById("copyPromptBtn").addEventListener("click", async () => {
+      const d = await api("api/v1/admin/gemini/prompt"); await navigator.clipboard.writeText(d.prompt); toast("已复制系统提示词");
+    });
+    document.getElementById("importBtn").addEventListener("click", async (e) => {
+      const raw = document.getElementById("pasteBox").value.trim();
+      if (!raw) return toast("请先粘贴 Gemini 回复");
+      e.target.disabled = true;
+      try {
+        const res = await api("api/v1/admin/gemini/import", {
+          method: "POST",
+          body: JSON.stringify({
+            raw_text: raw,
+            source_name: document.getElementById("srcName").value.trim() || "web_paste",
+            auto_publish: document.getElementById("impForcePub").checked,
+            run_auto_review: document.getElementById("impAutoReview").checked,
+            refresh_static: document.getElementById("impRefreshSnap").checked,
+            approve_min_conf: Number(document.getElementById("autoConf").value || 0.85),
+          }),
+        });
+        const log = document.getElementById("importLog"); log.textContent = JSON.stringify(res, null, 2); log.classList.remove("hidden");
+        document.getElementById("pasteBox").value = "";
+        toast(`导入完成：新建 ${res.created_items}，合并 ${res.merged_items}${res.static_snapshot ? "，快照已刷新" : ""}`);
+        await refreshOverview();
+      } catch (err) { toast("导入失败: " + err.message); }
+      finally { e.target.disabled = false; }
+    });
+    document.getElementById("clearPasteBtn").addEventListener("click", () => { document.getElementById("pasteBox").value = ""; });
+
+    document.getElementById("createForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const bvid = String(fd.get("bvid") || "").trim();
+      const quote = String(fd.get("quote") || "").trim();
+      const body = {
+        members: String(fd.get("members") || ""),
+        category: String(fd.get("category") || "other"),
+        work_title: String(fd.get("work_title") || "").trim(),
+        status: String(fd.get("status") || "owed"),
+        first_promised_date: String(fd.get("first_promised_date") || ""),
+        summary: String(fd.get("summary") || "").trim(),
+        tags: String(fd.get("tags") || "").split(/[,，]/).map(s => s.trim()).filter(Boolean),
+        mention: (bvid || quote) ? {
+          mention_type: "origin",
+          bvid,
+          start_sec: Number(fd.get("start_sec") || 0),
+          pub_date: String(fd.get("first_promised_date") || ""),
+          quote,
+        } : null,
+      };
+      const res = await api("api/v1/admin/items", { method: "POST", body: JSON.stringify(body) });
+      toast(`已录入 #${res.id} ${body.work_title}`);
+      e.target.reset();
+      await refreshOverview();
+    });
+
+    document.getElementById("matchBtn").addEventListener("click", async (e) => {
+      e.target.disabled = true; e.target.textContent = "检索中...";
+      try {
+        const res = await api("api/v1/admin/match-fulfillments", { method: "POST" });
+        const log = document.getElementById("matchLog"); log.textContent = JSON.stringify(res, null, 2); log.classList.remove("hidden");
+        toast(`扫描 ${res.checked_items} 条，新增疑似还债线索 ${res.corpus_clues_added} 条`);
+        await refreshOverview();
+      } finally { e.target.disabled = false; e.target.textContent = "检索还债线索"; }
+    });
+
+    // Fulfill modal
+    document.getElementById("closeFul").addEventListener("click", () => document.getElementById("fulModal").classList.add("hidden"));
+    document.getElementById("lookupBtn").addEventListener("click", async () => {
+      const q = document.getElementById("fulBvid").value.trim();
+      if (!q) return toast("请先输入 BV 号或链接");
+      try {
+        const d = await api(`api/v1/admin/lookup-bvid?q=${encodeURIComponent(q)}`);
+        document.getElementById("fulBvid").value = d.bvid;
+        document.getElementById("fulTitle").value = d.title;
+        if (d.pub_date) document.getElementById("fulDate").value = d.pub_date;
+        toast(`已拉取：${d.title}`);
+      } catch (err) { toast("拉取失败: " + err.message); }
+    });
+    document.getElementById("fulForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const id = Number(fd.get("item_id"));
+      const markFul = fd.get("mark_fulfilled") === "on";
+      await api(`api/v1/admin/items/${id}/fulfillments`, {
+        method: "POST",
+        body: JSON.stringify({
+          fulfill_type: fd.get("fulfill_type"),
+          bvid: String(fd.get("bvid") || "").trim(),
+          start_sec: Number(fd.get("start_sec") || 0),
+          title: String(fd.get("title") || "").trim(),
+          pub_date: String(fd.get("pub_date") || ""),
+          note: String(fd.get("note") || "").trim(),
+          verified: true,
+          mark_fulfilled: markFul,
+        }),
+      });
+      if (markFul) await api("api/v1/admin/export-static", { method: "POST" }).catch(() => {});
+      document.getElementById("fulModal").classList.add("hidden");
+      toast("还债成果已保存" + (markFul ? "，静态快照已同步刷新" : ""));
+      await Promise.all([refreshOverview(), loadItems()]);
+    });
+
+    // Edit modal
+    document.getElementById("closeEdit").addEventListener("click", () => document.getElementById("editModal").classList.add("hidden"));
+    document.getElementById("editForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const id = Number(fd.get("item_id"));
+      const st = String(fd.get("status"));
+      await api(`api/v1/admin/items/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          members: String(fd.get("members") || ""),
+          category: String(fd.get("category") || "other"),
+          work_title: String(fd.get("work_title") || "").trim(),
+          status: st,
+          is_public: st !== "rejected",
+          promise_strength: String(fd.get("promise_strength") || "casual"),
+          first_promised_date: String(fd.get("first_promised_date") || ""),
+          summary: String(fd.get("summary") || "").trim(),
+          note: String(fd.get("note") || "").trim(),
+          tags: String(fd.get("tags") || "").split(/[,，]/).map(s => s.trim()).filter(Boolean),
+        }),
+      });
+      document.getElementById("editModal").classList.add("hidden");
+      toast(`#${id} 修改已保存`);
+      await Promise.all([refreshOverview(), loadItems()]);
+    });
+
+    refreshOverview();
+  </script>
+</body>
+</html>

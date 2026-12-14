@@ -1,0 +1,480 @@
+"""枝江记账本「一键增量更新 & 全库健康巡检」统一流水线.
+
+供本地后端运维台（/debug -> POST /api/v1/admin/one-click-update）、
+CLI（python run.py update-all / audit-health）以及双保险批处理脚本（一键更新枝江记账本.bat）共同调用。
+
+安全约束：
+- 对《枝江数据库》始终严格只读（mode=ro + PRAGMA query_only=ON）；
+- 所有写操作仅发生在独立的 ledger.db 与 frontend/data/ledger_snapshot.json。
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from .auto_reviewer import _title_similarity, auto_review_items, resolve_bvid_redirects
+from .config import PUBLIC_STATUSES, LedgerConfig
+from .db import LedgerDB, now_iso
+from .gemini_bridge import export_gemini_batches
+from .matcher import match_fulfillments_from_corpus
+from .miner import fetch_subtitle_context, mine_candidates, open_corpus_readonly
+
+
+def backfill_missing_contexts(
+    ledger_db: LedgerDB,
+    corpus_db_path: Optional[Path],
+    *,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """补齐缺失的字幕上下文快照，并修正 rejected 条目的公开标记."""
+    repaired_rejected = 0
+    with ledger_db.connect() as conn:
+        if not dry_run:
+            cur = conn.execute(
+                "UPDATE ledger_items SET is_public = 0, updated_at = ? WHERE status = 'rejected' AND is_public = 1",
+                (now_iso(),),
+            )
+            repaired_rejected = int(cur.rowcount)
+        else:
+            repaired_rejected = int(
+                conn.execute(
+                    "SELECT COUNT(*) FROM ledger_items WHERE status = 'rejected' AND is_public = 1"
+                ).fetchone()[0]
+            )
+
+    checked_mentions = 0
+    backfilled_mentions = 0
+    if corpus_db_path and corpus_db_path.exists():
+        with ledger_db.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT id, bvid, page, start_sec, context_snapshot
+                FROM ledger_mentions
+                WHERE bvid != '' AND (context_snapshot IS NULL OR context_snapshot = '' OR context_snapshot = '[]')
+                """
+            ).fetchall()
+        checked_mentions = len(rows)
+        if rows and not dry_run:
+            with ledger_db.connect() as conn:
+                for r in rows:
+                    ctx = fetch_subtitle_context(
+                        corpus_db_path,
+                        r["bvid"],
+                        int(r["page"] or 1),
+                        float(r["start_sec"] or 0.0),
+                    )
+                    if ctx:
+                        conn.execute(
+                            "UPDATE ledger_mentions SET context_snapshot = ? WHERE id = ?",
+                            (json.dumps(ctx, ensure_ascii=False), int(r["id"])),
+                        )
+                        backfilled_mentions += 1
+
+    return {
+        "checked_mentions": checked_mentions,
+        "backfilled_mentions": backfilled_mentions,
+        "repaired_rejected_flags": repaired_rejected,
+    }
+
+
+def audit_ledger_health(
+    ledger_db: LedgerDB,
+    corpus_db_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """对所有公开账目执行完整性体检：确保每条账目有记账原因、原话凭证、上下文与合法还债记录."""
+    pub_items, total_public = ledger_db.query_items(public_only=True, limit=5000)
+
+    missing_mentions: List[Dict[str, Any]] = []
+    missing_summary: List[Dict[str, Any]] = []
+    missing_context: List[Dict[str, Any]] = []
+    fulfilled_without_proof: List[Dict[str, Any]] = []
+    date_anomalies: List[Dict[str, Any]] = []
+    possible_duplicates: List[Dict[str, Any]] = []
+
+    by_member: Dict[str, List[Dict[str, Any]]] = {}
+
+    for it in pub_items:
+        iid = int(it["id"])
+        title = it.get("work_title") or ""
+        members_key = it.get("members_key") or ""
+        mentions = it.get("mentions") or []
+        fulfillments = [f for f in (it.get("fulfillments") or []) if f.get("verified")]
+
+        if not mentions:
+            missing_mentions.append({"id": iid, "members": members_key, "title": title})
+        else:
+            for m in mentions:
+                if not (m.get("context_snapshot") or []):
+                    missing_context.append(
+                        {"id": iid, "mention_id": m.get("id"), "bvid": m.get("bvid"), "title": title}
+                    )
+
+        if not (it.get("summary") or "").strip():
+            missing_summary.append({"id": iid, "members": members_key, "title": title})
+
+        if it.get("status") in ("fulfilled", "partial") and not fulfillments:
+            fulfilled_without_proof.append(
+                {"id": iid, "status": it.get("status"), "members": members_key, "title": title}
+            )
+
+        pdate = (it.get("first_promised_date") or "")[:10]
+        for f in fulfillments:
+            fdate = (f.get("pub_date") or "")[:10]
+            if pdate and fdate and fdate < pdate:
+                date_anomalies.append(
+                    {
+                        "id": iid,
+                        "title": title,
+                        "promised_date": pdate,
+                        "fulfill_date": fdate,
+                        "bvid": f.get("bvid"),
+                    }
+                )
+
+        by_member.setdefault(members_key, []).append(it)
+
+    for mkey, group in by_member.items():
+        for i in range(len(group)):
+            for j in range(i + 1, len(group)):
+                a, b = group[i], group[j]
+                sim = _title_similarity(a.get("work_title", ""), b.get("work_title", ""))
+                if sim >= 0.90:
+                    possible_duplicates.append(
+                        {
+                            "members": mkey,
+                            "a": {"id": a["id"], "title": a["work_title"], "status": a["status"]},
+                            "b": {"id": b["id"], "title": b["work_title"], "status": b["status"]},
+                            "similarity": round(sim, 3),
+                        }
+                    )
+
+    with ledger_db.connect() as conn:
+        rejected_still_public = int(
+            conn.execute(
+                "SELECT COUNT(*) FROM ledger_items WHERE status = 'rejected' AND is_public = 1"
+            ).fetchone()[0]
+        )
+
+    issues_count = (
+        len(missing_mentions)
+        + len(missing_summary)
+        + len(missing_context)
+        + len(fulfilled_without_proof)
+        + len(date_anomalies)
+        + len(possible_duplicates)
+        + rejected_still_public
+    )
+
+    return {
+        "healthy": issues_count == 0,
+        "total_public": total_public,
+        "issues_count": issues_count,
+        "summary": {
+            "missing_mentions": len(missing_mentions),
+            "missing_summary": len(missing_summary),
+            "missing_context": len(missing_context),
+            "fulfilled_without_proof": len(fulfilled_without_proof),
+            "date_anomalies": len(date_anomalies),
+            "possible_duplicates": len(possible_duplicates),
+            "rejected_still_public": rejected_still_public,
+        },
+        "details": {
+            "missing_mentions": missing_mentions[:20],
+            "missing_summary": missing_summary[:20],
+            "missing_context": missing_context[:20],
+            "fulfilled_without_proof": fulfilled_without_proof[:20],
+            "date_anomalies": date_anomalies[:20],
+            "possible_duplicates": possible_duplicates[:20],
+        },
+        "checked_at": now_iso(),
+    }
+
+
+def get_sync_overview(
+    ledger_db: LedgerDB,
+    cfg: LedgerConfig,
+) -> Dict[str, Any]:
+    """返回《枝江数据库》与《枝江记账本》之间的实时同步状态与健康指标（供 /debug 首屏展示）."""
+    corpus_available = cfg.corpus_db_path.exists()
+    corpus_videos_total = 0
+    corpus_latest_date = ""
+    unscanned_videos_count = 0
+
+    with ledger_db.connect() as conn:
+        row = conn.execute("SELECT MAX(pub_date) AS mx, COUNT(*) AS cnt FROM candidates").fetchone()
+        latest_cand_date = (row["mx"] or "") if row else ""
+        pending_high_cands = int(
+            conn.execute(
+                "SELECT COUNT(*) FROM candidates WHERE extract_status = 'pending' AND priority_score >= 75"
+            ).fetchone()[0]
+        )
+        pending_review_items = int(
+            conn.execute("SELECT COUNT(*) FROM ledger_items WHERE status = 'pending_review'").fetchone()[0]
+        )
+        unverified_fulfillments = int(
+            conn.execute("SELECT COUNT(*) FROM ledger_fulfillments WHERE verified = 0").fetchone()[0]
+        )
+        public_total = int(
+            conn.execute(
+                f"SELECT COUNT(*) FROM ledger_items WHERE is_public = 1 AND status IN ({','.join('?' for _ in PUBLIC_STATUSES)})",
+                list(PUBLIC_STATUSES),
+            ).fetchone()[0]
+        )
+
+    if corpus_available:
+        cconn = open_corpus_readonly(cfg.corpus_db_path)
+        try:
+            vrow = cconn.execute(
+                "SELECT COUNT(*) AS cnt, MAX(pub_date) AS mx FROM videos WHERE is_visible = 1"
+            ).fetchone()
+            corpus_videos_total = int(vrow["cnt"] or 0) if vrow else 0
+            corpus_latest_date = (vrow["mx"] or "") if vrow else ""
+            if latest_cand_date:
+                unscanned_videos_count = int(
+                    cconn.execute(
+                        "SELECT COUNT(*) FROM videos WHERE is_visible = 1 AND pub_date > ?",
+                        (latest_cand_date,),
+                    ).fetchone()[0]
+                )
+            else:
+                unscanned_videos_count = corpus_videos_total
+        finally:
+            cconn.close()
+
+    snapshot_path = cfg.project_root / "frontend" / "data" / "ledger_snapshot.json"
+    snapshot_exists = snapshot_path.exists()
+    snapshot_generated_at = ""
+    snapshot_total = 0
+    if snapshot_exists:
+        try:
+            snap = json.loads(snapshot_path.read_text(encoding="utf-8"))
+            snapshot_generated_at = snap.get("generated_at", "")
+            snapshot_total = int(snap.get("total", 0))
+        except Exception:
+            pass
+
+    health = audit_ledger_health(ledger_db, cfg.corpus_db_path)
+
+    return {
+        "corpus_available": corpus_available,
+        "corpus_db_path": str(cfg.corpus_db_path),
+        "corpus_videos_total": corpus_videos_total,
+        "corpus_latest_date": corpus_latest_date,
+        "ledger_latest_candidate_date": latest_cand_date,
+        "unscanned_videos_count": unscanned_videos_count,
+        "pending_high_candidates": pending_high_cands,
+        "pending_review_items": pending_review_items,
+        "unverified_fulfillments": unverified_fulfillments,
+        "public_total": public_total,
+        "snapshot_exists": snapshot_exists,
+        "snapshot_generated_at": snapshot_generated_at,
+        "snapshot_total": snapshot_total,
+        "snapshot_in_sync": snapshot_exists and snapshot_total == public_total,
+        "health": health,
+    }
+
+
+def _compute_incremental_since(ledger_db: LedgerDB, overlap_days: int = 3) -> Optional[str]:
+    with ledger_db.connect() as conn:
+        row = conn.execute("SELECT MAX(pub_date) AS mx FROM candidates").fetchone()
+    latest = (row["mx"] or "")[:10] if row else ""
+    if not latest or len(latest) < 10:
+        return None
+    try:
+        dt = date.fromisoformat(latest) - timedelta(days=max(0, int(overlap_days)))
+        return dt.isoformat()
+    except Exception:
+        return latest
+
+
+def run_one_click_update(
+    ledger_db: LedgerDB,
+    cfg: LedgerConfig,
+    *,
+    incremental: bool = True,
+    since_date: Optional[str] = None,
+    min_priority: int = 70,
+    export_batch_size: int = 25,
+    export_max_batches: int = 5,
+    approve_min_conf: float = 0.85,
+    run_mine: bool = True,
+    run_match: bool = True,
+    run_auto_review: bool = True,
+    run_export_batches: bool = True,
+    run_export_static: bool = True,
+) -> Dict[str, Any]:
+    """一键增量更新总控流水线：挖掘新场次 -> 换源/上下文补齐 -> 还债匹配 & 自动审校 -> 导出新批次 -> 刷新静态快照 -> 健康巡检."""
+    t0 = time.perf_counter()
+    steps: List[Dict[str, Any]] = []
+    corpus_ok = cfg.corpus_db_path.exists()
+
+    # Step 1: 增量挖掘字幕库新场次
+    mine_res: Dict[str, Any] = {"skipped": True, "reason": "disabled or corpus unavailable"}
+    if run_mine and corpus_ok:
+        effective_since = since_date or (_compute_incremental_since(ledger_db) if incremental else None)
+        s0 = time.perf_counter()
+        mine_res = mine_candidates(
+            cfg.corpus_db_path,
+            ledger_db,
+            since_date=effective_since,
+            min_priority=min_priority,
+        )
+        mine_res["effective_since"] = effective_since or "full_history"
+        steps.append(
+            {
+                "step": "mine",
+                "label": "增量挖掘字幕库新场次",
+                "ok": True,
+                "elapsed_sec": round(time.perf_counter() - s0, 2),
+                "summary": f"范围 {mine_res['effective_since']} 起，新增候选 {mine_res.get('inserted', 0)} 条（跳过已有 {mine_res.get('skipped_existing', 0)} 条）",
+            }
+        )
+    else:
+        steps.append(
+            {
+                "step": "mine",
+                "label": "增量挖掘字幕库新场次",
+                "ok": corpus_ok or (not run_mine),
+                "elapsed_sec": 0.0,
+                "summary": "跳过（未检测到本地《枝江数据库》或已关闭）",
+            }
+        )
+
+    # Step 2: 换源重定向修复 + 缺失上下文补全
+    s0 = time.perf_counter()
+    redirect_res = (
+        resolve_bvid_redirects(cfg.corpus_db_path, ledger_db, dry_run=False)
+        if corpus_ok
+        else {"checked": 0, "redirected": 0, "missing_in_corpus": 0}
+    )
+    backfill_res = backfill_missing_contexts(ledger_db, cfg.corpus_db_path if corpus_ok else None, dry_run=False)
+    steps.append(
+        {
+            "step": "repair_context",
+            "label": "BV 换源校验与上下文补齐",
+            "ok": True,
+            "elapsed_sec": round(time.perf_counter() - s0, 2),
+            "summary": f"修正换源 {redirect_res.get('redirected', 0)} 条，补全上下文 {backfill_res.get('backfilled_mentions', 0)} 条，清理忽略标记 {backfill_res.get('repaired_rejected_flags', 0)} 条",
+        }
+    )
+
+    # Step 3: 自动代码审校 + 语料库还债线索扫描
+    review_res: Dict[str, Any] = {}
+    match_res: Dict[str, Any] = {}
+    s0 = time.perf_counter()
+    if run_auto_review:
+        review_res = auto_review_items(
+            ledger_db,
+            cfg.corpus_db_path if corpus_ok else None,
+            approve_min_conf=approve_min_conf,
+            auto_match_fulfillments=run_match and corpus_ok,
+            dry_run=False,
+        )
+        steps.append(
+            {
+                "step": "auto_review",
+                "label": "自动代码审校与还债线索扫描",
+                "ok": True,
+                "elapsed_sec": round(time.perf_counter() - s0, 2),
+                "summary": (
+                    f"自动公开 {review_res.get('auto_approved_count', 0)} 条，"
+                    f"自动合并 {review_res.get('auto_merged_count', 0)} 条，"
+                    f"留审 {review_res.get('kept_for_human_count', 0)} 条，"
+                    f"新增还债线索 {review_res.get('fulfillments', {}).get('corpus_clues_added', 0)} 条"
+                ),
+            }
+        )
+    elif run_match and corpus_ok:
+        match_res = match_fulfillments_from_corpus(cfg.corpus_db_path, ledger_db)
+        steps.append(
+            {
+                "step": "match",
+                "label": "扫描语料库还债线索",
+                "ok": True,
+                "elapsed_sec": round(time.perf_counter() - s0, 2),
+                "summary": f"扫描 {match_res.get('checked_items', 0)} 条，新增还债线索 {match_res.get('corpus_clues_added', 0)} 条",
+            }
+        )
+
+    # Step 4: 导出新批次供 Gemini 网页版提取
+    export_batch_res: Dict[str, Any] = {"exported_batches": [], "exported_candidates": 0}
+    if run_export_batches:
+        s0 = time.perf_counter()
+        export_batch_res = export_gemini_batches(
+            ledger_db,
+            cfg.exports_dir,
+            batch_size=export_batch_size,
+            max_batches=export_max_batches,
+            min_priority=max(75, min_priority),
+            only_pending=True,
+        )
+        steps.append(
+            {
+                "step": "export_batches",
+                "label": "打包新候选为 Gemini 提示词批次",
+                "ok": True,
+                "elapsed_sec": round(time.perf_counter() - s0, 2),
+                "summary": (
+                    f"新导出 {len(export_batch_res.get('exported_batches', []))} 批（共 {export_batch_res.get('exported_candidates', 0)} 条）"
+                    if export_batch_res.get("exported_batches")
+                    else "暂无新的高分待导出候选"
+                ),
+            }
+        )
+
+    # Step 5: 刷新公开静态 JSON 快照
+    static_res: Dict[str, Any] = {}
+    if run_export_static:
+        s0 = time.perf_counter()
+        out_path = cfg.project_root / "frontend" / "data" / "ledger_snapshot.json"
+        snap = ledger_db.export_public_snapshot(out_path, cfg.meta)
+        static_res = {
+            "path": str(out_path),
+            "total": snap["total"],
+            "generated_at": snap["generated_at"],
+        }
+        steps.append(
+            {
+                "step": "export_static",
+                "label": "刷新前端公开静态快照",
+                "ok": True,
+                "elapsed_sec": round(time.perf_counter() - s0, 2),
+                "summary": f"已写入 {snap['total']} 条公开账目 -> ledger_snapshot.json",
+            }
+        )
+
+    # Step 6: 全库健康体检
+    s0 = time.perf_counter()
+    health = audit_ledger_health(ledger_db, cfg.corpus_db_path if corpus_ok else None)
+    steps.append(
+        {
+            "step": "health_audit",
+            "label": "账本完整性健康巡检",
+            "ok": health["healthy"],
+            "elapsed_sec": round(time.perf_counter() - s0, 2),
+            "summary": (
+                f"全部 {health['total_public']} 条公开账目体检通过（0 异常）"
+                if health["healthy"]
+                else f"发现 {health['issues_count']} 处待修项，请在下方健康报告查看"
+            ),
+        }
+    )
+
+    return {
+        "ok": True,
+        "ran_at": now_iso(),
+        "total_elapsed_sec": round(time.perf_counter() - t0, 2),
+        "steps": steps,
+        "mine": mine_res,
+        "redirects": redirect_res,
+        "backfill": backfill_res,
+        "auto_review": review_res,
+        "match": match_res,
+        "export_batches": export_batch_res,
+        "static_snapshot": static_res,
+        "health": health,
+    }

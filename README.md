@@ -1,0 +1,68 @@
+# 枝江记账本 (Zhijiang Ledger)
+
+[枝江字幕检索 (zhijiang-database)](https://github.com/RicojrH/zhijiang-database) 的姊妹站——面向粉丝与二创作者的主播**「已记账 / 立 Flag」与还债成果档案馆**。
+
+- **线上访问**：`https://zjdb.mprlzy.top/ledger/`（与主站 `https://zjdb.mprlzy.top/` 同域名双向互通）
+- **数据来源与声明**：账目记录来源于 **AI 自动筛查（基于 LLM，结果可能存在误报或遗漏）** 与 **人工定期巡检**；每条公开记录均附记账原因、主播原话、B 站原片精确时间戳（`BV + 分P + 秒数`）及前后字幕上下文，所有已还债记录均附核实过的 B 站投稿/回放/切片直链，欢迎结合原片自行核对与反馈纠错。
+- **只读解耦**：本地挖掘与巡检仅以 SQLite `mode=ro` + `PRAGMA query_only = ON` 只读访问《枝江数据库》的 `zhijiang_subtitles.db`，绝不写入或影响主字幕库。
+- **四大精简品类**：`歌曲演唱`、`舞蹈翻跳`、`直播企划`、`其它约定`，支持多人合作约定、催账时间线、还债成果档案与成员主题色还账进度条。
+- **前后端分离 & 公网安全隔离**：云端挂载 `backend.app:public_app`（纯只读接口 + 限流反爬，不暴露 `/debug` 或任何管理接口）；本地挂载 `backend.app:local_app` 提供 `/debug` 一键增量更新与审校运维台。
+
+---
+
+## 快速开始
+
+### 1. 本地启动
+双击 `启动枝江记账本.bat`，或在终端执行：
+```powershell
+# 默认监听 http://127.0.0.1:8010（与枝江数据库 8000 端口隔离）
+python run.py serve
+```
+- **公开展示站**：`http://127.0.0.1:8010/`
+- **本地运维与审校台**：`http://127.0.0.1:8010/debug`
+
+### 2. 日常一键增量更新
+当《枝江数据库》入库新直播后，可在 `/debug` 首页点击 **「执行一键增量更新」**，或直接双击 `一键更新枝江记账本.bat` / 运行：
+```powershell
+python run.py update-all
+```
+流水线会自动依次执行：**增量挖掘字幕库新场次 → BV 换源与上下文补齐 → 代码自动审校与还债线索扫描 → 打包新 Gemini 批次 → 刷新前端静态快照 → 全库健康体检**。
+
+### 3. 一键同步上云
+```powershell
+# 同步 data/ledger.db 与静态快照并重启云端只读服务
+.\scripts\sync_ledger_to_cloud.ps1
+# 如同时修改了前后端代码，先 git push 后加 -IncludeCode
+.\scripts\sync_ledger_to_cloud.ps1 -IncludeCode
+```
+完整云端部署与同域名 `/ledger` 反代配置见 **[DEPLOY.md](DEPLOY.md)**。
+
+---
+
+## 目录结构
+
+```text
+zhijiang-ledger/
+├── config/members.json             # 6 位成员应援色、别称与 4 大品类定义
+├── zhijiang_ledger/
+│   ├── config.py                   # 路径与环境配置
+│   ├── schema.sql / db.py          # 独立 SQLite (data/ledger.db) 建库、去重归并、统计与静态导出
+│   ├── miner.py                    # 只读语料挖掘引擎（FTS5 召回 + 上下文窗口聚合）
+│   ├── gemini_bridge.py            # Gemini 网页版批次导出 + 容错 JSON 解析入库
+│   ├── matcher.py                  # 还债线索检索 + B 站 BV 元数据自动查询
+│   ├── auto_reviewer.py            # 纯代码自动审校与去重引擎
+│   ├── updater.py                  # 一键增量更新流水线与全库健康巡检
+│   └── cli.py                      # 统一命令行入口
+├── backend/
+│   ├── app.py                      # FastAPI（public_app 云端只读 / local_app 本地运维）
+│   ├── anti_scrape.py              # 公网限流与防恶意爬虫中间件
+│   ├── debug_console.html          # 本地后端运维台（仅本地模式挂载于 /debug）
+│   └── routers/{public,admin}.py   # 公网只读 API 与本地私有管理 API
+├── frontend/
+│   ├── index.html / styles.css / app.js / config.js / favicon.svg
+│   └── data/ledger_snapshot.json   # 公开静态快照（可纯静态降级）
+├── scripts/sync_ledger_to_cloud.ps1
+├── tests/test_ledger.py
+├── DEPLOY.md / Gemini网页版操作指南.md
+├── 启动枝江记账本.bat / 一键更新枝江记账本.bat
+```

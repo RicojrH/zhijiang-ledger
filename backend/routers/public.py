@@ -1,0 +1,100 @@
+"""公网只读 API（/api/v1/*）— 可安全部署对外开放，无写操作."""
+
+from __future__ import annotations
+
+import os
+from typing import Any, Dict, List, Optional
+
+from fastapi import APIRouter, HTTPException, Query
+
+from zhijiang_ledger.config import LedgerConfig
+from zhijiang_ledger.db import LedgerDB
+from zhijiang_ledger.miner import fetch_subtitle_context
+
+
+def build_public_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
+    router = APIRouter(prefix="/api/v1", tags=["Public Read-Only API"])
+
+    @router.get("/health")
+    def health() -> Dict[str, Any]:
+        return {
+            "status": "ok",
+            "corpus_available": cfg.corpus_db_path.exists(),
+            "admin_enabled": cfg.enable_admin,
+        }
+
+    @router.get("/meta")
+    def get_meta() -> Dict[str, Any]:
+        return {
+            **cfg.meta,
+            "site": {
+                "name": "枝江记账本",
+                "subtitle": "嘉然 · 贝拉 · 乃琳 · 向晚 · 心宜 · 思诺 全品类「已记账」立 Flag 档案馆",
+                "feedback_url": cfg.feedback_url,
+                "admin_enabled": cfg.enable_admin,
+                "corpus_site_url": os.getenv("LEDGER_CORPUS_SITE_URL", "").strip(),
+                "author_name": os.getenv("LEDGER_AUTHOR_NAME", "没品人类之一"),
+                "author_bilibili_url": os.getenv(
+                    "LEDGER_AUTHOR_BILI_URL", "https://space.bilibili.com/396896138"
+                ),
+                "github_url": os.getenv("LEDGER_GITHUB_URL", "https://github.com/RicojrH/zhijiang-ledger"),
+            },
+        }
+
+    @router.get("/stats")
+    def get_stats() -> Dict[str, Any]:
+        return db.get_stats(include_admin=False)
+
+    @router.get("/items")
+    def list_items(
+        member: Optional[str] = Query(default=None, description="成员多选，逗号分隔如 嘉然,乃琳"),
+        category: Optional[str] = Query(default=None, description="品类多选，逗号分隔如 song,dance"),
+        status: Optional[str] = Query(default=None, description="状态多选，逗号分隔如 owed,fulfilled"),
+        strength: Optional[str] = Query(default=None, description="承诺强度 firm|casual|tease"),
+        year: Optional[str] = Query(default=None, description="立账年份 YYYY"),
+        q: str = Query(default="", description="搜索歌名/事项/原话/BV号"),
+        sort: str = Query(default="newest", description="newest|oldest|most_mentioned|recently_fulfilled"),
+        limit: int = Query(default=30, ge=1, le=200),
+        offset: int = Query(default=0, ge=0),
+    ) -> Dict[str, Any]:
+        members = [x.strip() for x in member.split(",") if x.strip()] if member else None
+        categories = [x.strip() for x in category.split(",") if x.strip()] if category else None
+        statuses = [x.strip() for x in status.split(",") if x.strip()] if status else None
+        items, total = db.query_items(
+            public_only=True,
+            members=members,
+            categories=categories,
+            statuses=statuses,
+            strength=strength,
+            year=year,
+            q=q,
+            sort=sort,
+            limit=limit,
+            offset=offset,
+        )
+        return {"total": total, "limit": limit, "offset": offset, "items": items}
+
+    @router.get("/items/{item_id}")
+    def get_item(item_id: int) -> Dict[str, Any]:
+        item = db.get_item(item_id, include_unverified_fulfillments=False)
+        if not item or not item["is_public"] or item["status"] in ("pending_review", "rejected"):
+            raise HTTPException(status_code=404, detail="欠账条目不存在或未公开")
+        return item
+
+    @router.get("/context")
+    def get_live_context(
+        bvid: str = Query(..., min_length=6),
+        page: int = Query(default=1, ge=1),
+        t: float = Query(..., ge=0.0),
+        before: float = Query(default=45.0, ge=5.0, le=120.0),
+        after: float = Query(default=30.0, ge=5.0, le=120.0),
+    ) -> Dict[str, Any]:
+        """按需只读从《枝江数据库》实时拉取前后上下文（若无主库则优雅降级）."""
+        if not cfg.corpus_db_path.exists():
+            return {"available": False, "lines": []}
+        lines = fetch_subtitle_context(
+            cfg.corpus_db_path, bvid.strip(), page, t, before_sec=before, after_sec=after
+        )
+        return {"available": True, "bvid": bvid, "page": page, "center_sec": t, "lines": lines}
+
+    return router

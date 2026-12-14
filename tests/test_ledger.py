@@ -1,0 +1,312 @@
+"""枝江欠账本端到端自动化测试."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from backend.app import create_app
+from zhijiang_ledger.config import LedgerConfig, load_config
+from zhijiang_ledger.db import LedgerDB
+from zhijiang_ledger.gemini_bridge import export_gemini_batches, import_gemini_response
+from zhijiang_ledger.matcher import match_fulfillments_from_corpus
+from zhijiang_ledger.miner import mine_candidates, tokenize_for_fts
+
+
+def _create_mock_corpus(path: Path) -> None:
+    conn = sqlite3.connect(str(path))
+    conn.executescript(
+        """
+        CREATE TABLE videos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            bvid TEXT NOT NULL,
+            page INTEGER NOT NULL DEFAULT 1,
+            up_name TEXT NOT NULL,
+            title TEXT NOT NULL DEFAULT '',
+            part_title TEXT NOT NULL DEFAULT '',
+            pub_date TEXT NOT NULL,
+            scene_type TEXT NOT NULL DEFAULT 'solo',
+            is_visible INTEGER NOT NULL DEFAULT 1,
+            extra_meta TEXT NOT NULL DEFAULT '{}'
+        );
+        CREATE TABLE subtitles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            up_name TEXT NOT NULL,
+            bvid TEXT NOT NULL,
+            page INTEGER NOT NULL DEFAULT 1,
+            pub_date TEXT NOT NULL,
+            start_sec REAL NOT NULL,
+            end_sec REAL NOT NULL,
+            content TEXT NOT NULL,
+            content_fts TEXT NOT NULL DEFAULT '',
+            scene_type TEXT NOT NULL DEFAULT 'solo',
+            speaker_name TEXT NOT NULL DEFAULT '',
+            is_visible INTEGER NOT NULL DEFAULT 1
+        );
+        CREATE VIRTUAL TABLE subtitles_fts USING fts5(
+            content_fts, content='subtitles', content_rowid='id', tokenize='unicode61 remove_diacritics 0'
+        );
+        """
+    )
+    videos = [
+        ("BV1PROMISE001", 1, "乃琳", "2026-12-02 乃琳杂谈歌回", "", "2026-12-02", "solo", 1, "{}"),
+        ("BV1REMIND0002", 1, "乃琳", "2026-12-05 乃琳聊天回", "", "2026-12-05", "solo", 1, "{}"),
+        ("BV1FULFILL003", 1, "乃琳", "2026-12-10 乃琳歌回 粤语版Lonely Christmas", "", "2026-12-10", "solo", 1, "{}"),
+    ]
+    conn.executemany(
+        "INSERT INTO videos (bvid, page, up_name, title, part_title, pub_date, scene_type, is_visible, extra_meta) VALUES (?,?,?,?,?,?,?,?,?)",
+        videos,
+    )
+
+    subs = [
+        ("乃琳", "BV1PROMISE001", 1, "2026-12-02", 1910.0, 1914.0, "还有粤语版Lonely Christmas呢", "乃琳"),
+        ("乃琳", "BV1PROMISE001", 1, "2026-12-02", 1932.0, 1936.0, "同学我要Lonely Christmas", "乃琳"),
+        ("乃琳", "BV1PROMISE001", 1, "2026-12-02", 1937.0, 1940.0, "可以先记账", "乃琳"),
+        ("乃琳", "BV1PROMISE001", 1, "2026-12-02", 2400.0, 2403.0, "我不准你们记账啊", "乃琳"),
+        ("乃琳", "BV1REMIND0002", 1, "2026-12-05", 500.0, 505.0, "上次记账的Lonely Christmas我没忘下次唱", "乃琳"),
+        ("乃琳", "BV1FULFILL003", 1, "2026-12-10", 800.0, 805.0, "今天来还债啦唱Lonely Christmas", "乃琳"),
+    ]
+    for up, bv, pg, dt, s, e, txt, spk in subs:
+        fts = tokenize_for_fts(txt)
+        cur = conn.execute(
+            "INSERT INTO subtitles (up_name, bvid, page, pub_date, start_sec, end_sec, content, content_fts, speaker_name) VALUES (?,?,?,?,?,?,?,?,?)",
+            (up, bv, pg, dt, s, e, txt, fts, spk),
+        )
+        conn.execute("INSERT INTO subtitles_fts(rowid, content_fts) VALUES (?, ?)", (cur.lastrowid, fts))
+    conn.commit()
+    conn.close()
+
+
+def test_full_pipeline_and_api(tmp_path: Path) -> None:
+    corpus_path = tmp_path / "mock_corpus.db"
+    ledger_path = tmp_path / "ledger.db"
+    exports_dir = tmp_path / "exports"
+    _create_mock_corpus(corpus_path)
+
+    db = LedgerDB(ledger_path)
+
+    # 1. 只读挖掘
+    mres = mine_candidates(corpus_path, db, min_priority=70)
+    assert mres["inserted"] >= 3
+
+    # 2. 导出 Gemini 批次
+    eres = export_gemini_batches(db, exports_dir, batch_size=10, max_batches=5, min_priority=70)
+    assert eres["exported_candidates"] >= 3
+    batch_file = Path(eres["exported_batches"][0]["path"])
+    assert batch_file.exists()
+    content = batch_file.read_text(encoding="utf-8")
+    assert "Lonely Christmas" in content
+    assert "candidate_id" in content
+
+    cands, _ = db.list_candidates(status="exported", limit=10)
+    by_bv = {}
+    for c in cands:
+        by_bv.setdefault(c["bvid"], []).append(c)
+
+    c_origin = [c for c in by_bv["BV1PROMISE001"] if c["hit_start_sec"] < 2000][0]
+    c_noise = [c for c in by_bv["BV1PROMISE001"] if c["hit_start_sec"] > 2000][0]
+    c_remind = by_bv["BV1REMIND0002"][0]
+
+    # 3. 模拟 Gemini 网页版返回（带 markdown 围栏 + 解释文字 + 尾逗号 + 同歌名合并 + 过滤噪声）
+    fake_gemini_reply = f"""
+好的，以下是整理后的结果：
+
+```json
+[
+  {{
+    "candidate_id": {c_origin['id']},
+    "is_valid_promise": true,
+    "record_kind": "promise",
+    "members": ["乃宝"],
+    "category": "song",
+    "work_title": "Lonely Christmas",
+    "work_aliases": ["粤语版Lonely Christmas"],
+    "promise_strength": "casual",
+    "mention_type": "origin",
+    "quote": "同学我要Lonely Christmas，可以先记账",
+    "summary": "粉丝点歌粤语版《Lonely Christmas》，乃琳答应先记账。",
+    "tags": ["粤语版"],
+    "confidence": 0.96,
+  }},
+  {{
+    "candidate_id": {c_noise['id']},
+    "is_valid_promise": false,
+    "reason": "仅吐槽不准记账"
+  }},
+  {{
+    "candidate_id": {c_remind['id']},
+    "is_valid_promise": true,
+    "record_kind": "promise",
+    "members": ["乃琳"],
+    "category": "song",
+    "work_title": "lonely christmas",
+    "promise_strength": "firm",
+    "mention_type": "remind",
+    "quote": "上次记账的Lonely Christmas我没忘下次唱",
+    "summary": "后续直播再次确认没忘。",
+    "confidence": 0.93
+  }}
+]
+```
+希望能帮到你！
+"""
+    ires = import_gemini_response(db, fake_gemini_reply, source_name="test_batch")
+    assert ires["created_items"] == 1
+    assert ires["merged_items"] == 1
+    assert ires["rejected_count"] == 1
+
+    item_id = ires["touched_item_ids"][0]
+    item = db.get_item(item_id)
+    assert item is not None
+    assert item["members"] == ["乃琳"]
+    assert item["mention_count"] == 2
+    assert item["first_promised_date"] == "2026-12-02"
+    assert item["last_mentioned_date"] == "2026-12-05"
+
+    # 4. 自动匹配还债线索
+    match_res = match_fulfillments_from_corpus(corpus_path, db)
+    assert match_res["corpus_clues_added"] >= 1
+    item_after = db.get_item(item_id, include_unverified_fulfillments=True)
+    assert item_after["unverified_fulfillment_count"] >= 1
+
+    # 5. API 端到端测试（审批公开 -> 确认还债 -> 静态导出）
+    base_cfg = load_config()
+    cfg = LedgerConfig(
+        project_root=base_cfg.project_root,
+        corpus_db_path=corpus_path,
+        ledger_db_path=ledger_path,
+        exports_dir=exports_dir,
+        imports_dir=tmp_path / "imports",
+        enable_admin=True,
+        meta=base_cfg.meta,
+    )
+    app = create_app(enable_admin=True, cfg=cfg)
+    client = TestClient(app)
+
+    # 审校前公开接口不展示 pending_review
+    assert client.get("/api/v1/items").json()["total"] == 0
+
+    # 审校通过
+    r = client.patch(f"/api/v1/admin/items/{item_id}", json={"status": "owed"})
+    assert r.status_code == 200
+    assert client.get("/api/v1/items").json()["total"] == 1
+
+    # 确认自动匹配到的还债线索
+    fid = item_after["fulfillments"][0]["id"]
+    rv = client.post(f"/api/v1/admin/fulfillments/{fid}/verify?verified=true&auto_mark_fulfilled=true")
+    assert rv.status_code == 200
+
+    pub_item = client.get(f"/api/v1/items/{item_id}").json()
+    assert pub_item["status"] == "fulfilled"
+    assert len(pub_item["fulfillments"]) == 1
+    assert pub_item["days_to_fulfill"] == 8
+
+    # 静态快照导出
+    snap = db.export_public_snapshot(tmp_path / "snapshot.json", base_cfg.meta)
+    assert snap["total"] == 1
+    assert json.loads((tmp_path / "snapshot.json").read_text(encoding="utf-8"))["items"][0]["work_title"] == "Lonely Christmas"
+
+    # 6. 验证 public_app 严格隔离（无 /debug、无 /api/v1/admin/*）且公开前端无后台入口
+    pub_app = create_app(enable_admin=False, anti_scrape=False, cfg=cfg)
+    pub_client = TestClient(pub_app)
+    assert pub_client.get("/").status_code == 200
+    assert "/admin" not in pub_client.get("/").text
+    assert "/debug" not in pub_client.get("/").text
+    assert pub_client.get("/debug").status_code == 404
+    assert pub_client.get("/api/v1/admin/stats").status_code == 404
+
+    # 7. 验证纯代码自动审校引擎
+    from zhijiang_ledger.auto_reviewer import auto_review_items
+
+    id_high, _ = db.create_or_merge_item(
+        members=["嘉然"], category="dance", work_title="猫中毒翻跳",
+        status="pending_review", confidence=0.95,
+        mention={"bvid": "BV1PROMISE001", "page": 1, "start_sec": 100.0, "pub_date": "2026-12-01", "quote": "下次跳猫中毒"},
+    )
+    id_wait, _ = db.create_or_merge_item(
+        members=["思诺"], category="song", work_title="待补名称（某首粤语歌）",
+        status="pending_review", confidence=0.90,
+        mention={"bvid": "BV1PROMISE001", "page": 1, "start_sec": 200.0, "pub_date": "2026-12-01", "quote": "下次唱这首"},
+    )
+    ar = auto_review_items(db, corpus_path, auto_match_fulfillments=False, dry_run=False)
+    assert ar["auto_approved_count"] == 1
+    assert ar["kept_for_human_count"] == 1
+    assert db.get_item(id_high)["status"] == "owed"
+    assert db.get_item(id_wait)["status"] == "pending_review"
+    assert "留审原因" in db.get_item(id_wait)["note"]
+
+
+def test_one_click_update_and_health_audit(tmp_path: Path) -> None:
+    corpus_path = tmp_path / "mock_corpus.db"
+    ledger_path = tmp_path / "ledger.db"
+    exports_dir = tmp_path / "exports"
+    proj_root = tmp_path / "proj"
+    (proj_root / "frontend" / "data").mkdir(parents=True, exist_ok=True)
+    _create_mock_corpus(corpus_path)
+
+    base_cfg = load_config()
+    cfg = LedgerConfig(
+        project_root=proj_root,
+        corpus_db_path=corpus_path,
+        ledger_db_path=ledger_path,
+        exports_dir=exports_dir,
+        imports_dir=tmp_path / "imports",
+        enable_admin=True,
+        meta=base_cfg.meta,
+    )
+    app = create_app(enable_admin=True, cfg=cfg)
+    client = TestClient(app)
+
+    # 创建一条缺少上下文快照的公开账目 + 一条误公开的 rejected 账目
+    db = LedgerDB(ledger_path)
+    iid, _ = db.create_or_merge_item(
+        members=["乃琳"],
+        category="song",
+        work_title="Lonely Christmas",
+        status="owed",
+        summary="粉丝点歌粤语版《Lonely Christmas》，乃琳答应先记账。",
+        confidence=0.95,
+        mention={
+            "bvid": "BV1PROMISE001",
+            "page": 1,
+            "start_sec": 1937.0,
+            "pub_date": "2026-12-02",
+            "quote": "可以先记账",
+        },
+    )
+    bad_id, _ = db.create_or_merge_item(
+        members=["乃琳"],
+        category="other",
+        work_title="测试误报条目",
+        status="rejected",
+        summary="误报",
+        confidence=0.2,
+    )
+    assert bad_id > 0
+
+    # 1. sync-overview 正常返回
+    ov = client.get("/api/v1/admin/sync-overview").json()
+    assert ov["corpus_available"] is True
+    assert ov["corpus_videos_total"] == 3
+    assert ov["health"]["healthy"] is False  # 缺 context + rejected_still_public
+
+    # 2. 一键增量更新自动补齐上下文、修复 rejected 标记、挖掘新场次、导出批次并刷新静态快照
+    upd = client.post(
+        "/api/v1/admin/one-click-update",
+        json={"incremental": False, "min_priority": 70, "export_max_batches": 2},
+    ).json()
+    assert upd["ok"] is True
+    assert len(upd["steps"]) >= 5
+    assert upd["backfill"]["backfilled_mentions"] == 1
+    assert upd["backfill"]["repaired_rejected_flags"] >= 1
+    assert upd["health"]["healthy"] is True
+    assert (proj_root / "frontend" / "data" / "ledger_snapshot.json").exists()
+
+    # 3. 核查公开前端首页：结果区在总览榜之前，且绝对不含后台入口
+    index_html = (base_cfg.project_root / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert index_html.index('id="resultsSection"') < index_html.index('id="boardsSection"')
+    assert "/debug" not in index_html
+    assert "/admin" not in index_html

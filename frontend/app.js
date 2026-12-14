@@ -1,0 +1,928 @@
+/* 枝江记账本 — 清爽公开站交互逻辑（结果置顶、成员主题色进度条、URL 同步、零后台入口） */
+
+(function () {
+  const CFG = window.LEDGER_CONFIG || { API_BASE: "", STATIC_SNAPSHOT_URL: "./data/ledger_snapshot.json" };
+
+  function apiUrl(subPath) {
+    const clean = subPath.replace(/^\/+/, "");
+    const base = (CFG.API_BASE || "").trim().replace(/\/+$/, "");
+    if (base && base !== "static") return `${base}/${clean}`;
+    return `./${clean}`;
+  }
+
+  function resolveCorpusSiteUrl(metaSiteUrl) {
+    const explicit = (CFG.CORPUS_SITE_URL || metaSiteUrl || "").trim();
+    if (explicit) return explicit;
+    if ((location.hostname === "127.0.0.1" || location.hostname === "localhost") && location.port === "8010") {
+      return `${location.protocol}//${location.hostname}:8000/`;
+    }
+    return "/";
+  }
+
+  function buildCorpusSessionUrl(bvid) {
+    const base = resolveCorpusSiteUrl(STATE.meta?.site?.corpus_site_url);
+    if (!bvid) return base;
+    const sep = base.includes("?") ? "&" : "?";
+    return `${base}${sep}bvid=${encodeURIComponent(bvid)}`;
+  }
+
+  function buildBiliJump(bvid, page, startSec, fallbackUrl) {
+    const bv = (bvid || "").trim();
+    if (!bv) return { href: fallbackUrl || "", copyUrl: fallbackUrl || "" };
+    const pg = Number(page || 1);
+    const sec = Math.max(0, Math.floor(Number(startSec || 0)));
+    const qsParts = [];
+    if (pg > 1) qsParts.push(`p=${pg}`);
+    if (sec > 0) qsParts.push(`t=${Math.max(0, sec - 2)}`);
+    const qs = qsParts.length ? `?${qsParts.join("&")}` : "";
+    const desktopUrl = `https://www.bilibili.com/video/${bv}/${qs}`;
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+    return { href: isMobile ? `https://m.bilibili.com/video/${bv}${qs}` : desktopUrl, copyUrl: desktopUrl };
+  }
+
+  function buildItemShareUrl(itemId) {
+    const u = new URL(location.href);
+    u.searchParams.set("item", String(itemId));
+    return u.toString();
+  }
+
+  function smoothScrollToEl(el) {
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY - 72;
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  }
+
+  const STATE = {
+    mode: "api",
+    staticData: null,
+    meta: null,
+    stats: null,
+    items: [],
+    total: 0,
+    openItemId: null,
+    filters: {
+      member: "",
+      category: "",
+      status: "",
+      year: "",
+      q: "",
+      sort: "newest",
+      page: 1,
+      pageSize: 20,
+    },
+  };
+
+  const KNOWN_MEMBERS = new Set(["嘉然", "贝拉", "乃琳", "向晚", "心宜", "思诺", "全员"]);
+  const STATUS_LABEL = { owed: "欠着", in_progress: "练习中", fulfilled: "已还债", partial: "部分还债", cancelled: "已鸽" };
+  const FULFILL_TYPE_LABEL = { official_video: "正式投稿", live_replay: "直播现场", clip: "精选切片", post: "动态 / 其它" };
+  const MENTION_TYPE_LABEL = { origin: "首次记账", remind: "催账 / 重提", progress: "进度更新" };
+  const STRENGTH_LABEL = { firm: "郑重立 Flag", casual: "口头记账", tease: "弹幕记账" };
+  const SHORT_CAT = { song: "歌曲", dance: "舞蹈", stream_plan: "企划", other: "其它" };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+  }
+
+  async function copyText(text, successMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg || "已复制");
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast(successMsg || "已复制");
+    }
+  }
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function fmtSec(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return h > 0 ? `${pad(h)}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+  }
+
+  function catInfo(catId) {
+    return (STATE.meta?.categories || []).find((c) => c.id === catId) || { id: catId, label: catId };
+  }
+
+  function memberVars(name) {
+    const safe = KNOWN_MEMBERS.has(name) ? name : "全员";
+    return `--m-color:var(--c-${safe});--m-bg:var(--c-${safe}-bg);--m-ink:var(--c-${safe}-ink);`;
+  }
+
+  function applyDynamicAccent() {
+    const root = document.documentElement;
+    const m = STATE.filters.member;
+    if (m && KNOWN_MEMBERS.has(m)) {
+      root.style.setProperty("--accent", `var(--c-${m})`);
+      root.style.setProperty("--accent-bg", `var(--c-${m}-bg)`);
+      root.style.setProperty("--accent-ink", `var(--c-${m}-ink)`);
+    } else {
+      root.style.removeProperty("--accent");
+      root.style.removeProperty("--accent-bg");
+      root.style.removeProperty("--accent-ink");
+    }
+  }
+
+  function hydrateFiltersFromUrl() {
+    const sp = new URLSearchParams(location.search);
+    if (sp.get("member")) STATE.filters.member = sp.get("member").split(",")[0];
+    if (sp.get("category")) STATE.filters.category = sp.get("category").split(",")[0];
+    if (sp.get("status")) STATE.filters.status = sp.get("status").split(",")[0];
+    if (sp.get("year")) STATE.filters.year = sp.get("year");
+    if (sp.get("q")) STATE.filters.q = sp.get("q");
+    if (sp.get("sort")) STATE.filters.sort = sp.get("sort");
+    if (sp.get("page")) STATE.filters.page = Math.max(1, Number(sp.get("page")) || 1);
+    const item = Number(sp.get("item") || 0);
+    if (item > 0) STATE.openItemId = item;
+  }
+
+  function syncUrlFromFilters() {
+    const sp = new URLSearchParams();
+    const f = STATE.filters;
+    if (f.member) sp.set("member", f.member);
+    if (f.category) sp.set("category", f.category);
+    if (f.status) sp.set("status", f.status);
+    if (f.year) sp.set("year", f.year);
+    if (f.q.trim()) sp.set("q", f.q.trim());
+    if (f.sort && f.sort !== "newest") sp.set("sort", f.sort);
+    if (f.page > 1) sp.set("page", String(f.page));
+    if (STATE.openItemId) sp.set("item", String(STATE.openItemId));
+    const qs = sp.toString();
+    const next = qs ? `${location.pathname}?${qs}` : location.pathname;
+    history.replaceState(null, "", next);
+  }
+
+  function initTheme() {
+    const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    const labels = { auto: "跟随系统", light: "浅色", dark: "深色" };
+    const icons = {
+      auto: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>`,
+      light: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>`,
+      dark: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`,
+    };
+    function applyMode(mode) {
+      const valid = ["auto", "light", "dark"].includes(mode) ? mode : "auto";
+      const isDark = valid === "dark" || (valid === "auto" && mq && mq.matches);
+      document.documentElement.dataset.themeMode = valid;
+      document.documentElement.dataset.theme = isDark ? "dark" : "light";
+      document.getElementById("themeLabel").textContent = labels[valid];
+      document.getElementById("themeIcon").innerHTML = icons[valid];
+    }
+    let cur = localStorage.getItem("zj_theme") || "auto";
+    applyMode(cur);
+    if (mq && mq.addEventListener) {
+      mq.addEventListener("change", () => {
+        if ((localStorage.getItem("zj_theme") || "auto") === "auto") applyMode("auto");
+      });
+    }
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      const order = ["auto", "light", "dark"];
+      cur = order[(order.indexOf(document.documentElement.dataset.themeMode || "auto") + 1) % 3];
+      localStorage.setItem("zj_theme", cur);
+      applyMode(cur);
+    });
+  }
+
+  async function bootstrap() {
+    initTheme();
+    hydrateFiltersFromUrl();
+    bindControls();
+
+    if (CFG.API_BASE === "static") {
+      await loadStaticMode();
+    } else {
+      try {
+        const [metaRes, statsRes] = await Promise.all([
+          fetch(apiUrl("api/v1/meta"), { cache: "no-store" }),
+          fetch(apiUrl("api/v1/stats"), { cache: "no-store" }),
+        ]);
+        if (!metaRes.ok || !statsRes.ok) throw new Error("API unavailable");
+        STATE.mode = "api";
+        STATE.meta = await metaRes.json();
+        STATE.stats = await statsRes.json();
+      } catch {
+        await loadStaticMode();
+      }
+    }
+
+    const corpusUrl = resolveCorpusSiteUrl(STATE.meta?.site?.corpus_site_url);
+    document.getElementById("corpusSiteLink").href = corpusUrl;
+    document.getElementById("footerCorpusLink").href = corpusUrl;
+    const modalCorpus = document.getElementById("modalCorpusLink");
+    if (modalCorpus) modalCorpus.href = corpusUrl;
+    if (STATE.meta?.site?.author_bilibili_url) {
+      const authorUrl = STATE.meta.site.author_bilibili_url;
+      const authorName = STATE.meta.site.author_name || "没品人类之一";
+      const al = document.getElementById("footerAuthorLink");
+      if (al) { al.href = authorUrl; al.textContent = `@${authorName}`; }
+      const mal = document.getElementById("modalAuthorLink");
+      if (mal) { mal.href = authorUrl; mal.textContent = `B站 @${authorName}`; }
+    }
+    if (STATE.meta?.site?.github_url) {
+      const gh = STATE.meta.site.github_url;
+      const fgh = document.getElementById("footerGithubLink");
+      if (fgh) fgh.href = gh;
+      const mgh = document.getElementById("modalGithubLink");
+      if (mgh) { mgh.href = gh; mgh.textContent = gh.replace(/^https?:\/\//, ""); }
+    }
+
+    document.getElementById("searchInput").value = STATE.filters.q;
+    updateSearchAffordance();
+    document.getElementById("yearSelect").value = STATE.filters.year;
+    document.getElementById("sortSelect").value = STATE.filters.sort;
+
+    renderToolbarFilters();
+    renderBoards();
+    syncFilterUI();
+    await fetchAndRenderItems();
+
+    if (STATE.openItemId) {
+      openItemDetail(STATE.openItemId);
+    }
+  }
+
+  async function loadStaticMode() {
+    STATE.mode = "static";
+    try {
+      const res = await fetch(CFG.STATIC_SNAPSHOT_URL);
+      if (!res.ok) throw new Error();
+      const snap = await res.json();
+      STATE.staticData = snap;
+      STATE.meta = snap.meta || {};
+      STATE.stats = snap.stats || {};
+    } catch {
+      STATE.meta = { members: ["嘉然", "贝拉", "乃琳", "向晚", "心宜", "思诺"].map((n) => ({ name: n })), categories: [] };
+      STATE.stats = { total_items: 0, status_counts: {}, overall_fulfillment_rate: 0, member_board: [], oldest_owed: [] };
+      STATE.staticData = { items: [] };
+    }
+  }
+
+  function renderToolbarFilters() {
+    const sc = STATE.stats?.status_counts || {};
+    const total = STATE.stats?.total_items ?? 0;
+
+    // 1. 状态主标签（带实时数字）
+    const statusDefs = [
+      { id: "", label: "全部", count: total },
+      { id: "owed", label: "欠着", count: sc.owed || 0 },
+      { id: "in_progress", label: "练习中", count: sc.in_progress || 0 },
+      { id: "fulfilled", label: "已还债", count: sc.fulfilled || 0 },
+      { id: "partial", label: "部分还债", count: sc.partial || 0 },
+      { id: "cancelled", label: "已鸽", count: sc.cancelled || 0 },
+    ];
+    document.getElementById("statusTabs").innerHTML = statusDefs
+      .map(
+        (s) => `<button type="button" class="status-tab" role="tab" data-status="${s.id}">
+          <span>${esc(s.label)}</span><span class="tab-count">${s.count}</span>
+        </button>`
+      )
+      .join("");
+
+    // 2. 成员快捷切换
+    const members = (STATE.meta?.members || []).map((m) => m.name).concat(["全员"]);
+    document.getElementById("memberChips").innerHTML =
+      `<button type="button" class="member-pill" data-member="">全部成员</button>` +
+      members
+        .map(
+          (name) => `<button type="button" class="member-pill" data-member="${esc(name)}" style="${memberVars(name)}">
+            <span class="dot"></span><span>${esc(name)}</span>
+          </button>`
+        )
+        .join("");
+
+    // 3. 4大精简品类
+    const categories = STATE.meta?.categories || [];
+    document.getElementById("categoryChips").innerHTML =
+      `<button type="button" class="cat-pill" data-category="">全部</button>` +
+      categories
+        .map((c) => `<button type="button" class="cat-pill" data-category="${esc(c.id)}">${esc(SHORT_CAT[c.id] || c.label)}</button>`)
+        .join("");
+
+    document.querySelectorAll("[data-status]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        STATE.filters.status = btn.dataset.status;
+        STATE.filters.page = 1;
+        syncFilterUI();
+        fetchAndRenderItems();
+      });
+    });
+
+    document.querySelectorAll("[data-member]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.member;
+        STATE.filters.member = STATE.filters.member === val ? "" : val;
+        STATE.filters.page = 1;
+        syncFilterUI();
+        fetchAndRenderItems();
+      });
+    });
+
+    document.querySelectorAll("[data-category]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.category;
+        STATE.filters.category = STATE.filters.category === val ? "" : val;
+        STATE.filters.page = 1;
+        syncFilterUI();
+        fetchAndRenderItems();
+      });
+    });
+  }
+
+  function renderBoards() {
+    const st = STATE.stats || {};
+    const sc = st.status_counts || {};
+    const total = st.total_items ?? 0;
+    const rate = Number(st.overall_fulfillment_rate || 0);
+
+    document.getElementById("overallSummaryText").textContent =
+      `共收录 ${total} 笔公开账目 · ${STATE.mode === "static" ? "静态档案" : "实时账本"}`;
+    document.getElementById("overallRateText").textContent = `${rate.toFixed(1)}%`;
+    document.getElementById("overallRateBar").style.width = `${Math.min(100, rate)}%`;
+    document.getElementById("overallLegend").innerHTML = `
+      <span>已还债 <b>${sc.fulfilled || 0}</b></span>
+      <span>部分还债 <b>${sc.partial || 0}</b></span>
+      <span>欠着 <b>${sc.owed || 0}</b></span>
+      <span>练习中 <b>${sc.in_progress || 0}</b></span>
+      <span>已鸽 <b>${sc.cancelled || 0}</b></span>
+    `;
+
+    // 成员还账进度卡：每个人的主题色代表已还债，纯白色代表未还
+    const boardEl = document.getElementById("memberBoard");
+    boardEl.innerHTML = (st.member_board || [])
+      .map((m) => {
+        const tot = Math.max(1, m.total || 0);
+        const donePct = ((m.fulfilled || 0) / tot) * 100;
+        const partPct = ((m.partial || 0) / tot) * 100;
+        const active = STATE.filters.member === m.name ? "active" : "";
+
+        const parts = [];
+        parts.push(`已还 ${m.fulfilled || 0}`);
+        if (m.partial) parts.push(`部分 ${m.partial}`);
+        const stillOpen = (m.owed || 0) + (m.in_progress || 0);
+        if (stillOpen) parts.push(`尚欠 ${stillOpen}`);
+        if (m.cancelled) parts.push(`已鸽 ${m.cancelled}`);
+
+        return `
+          <button type="button" class="member-progress-card ${active}" data-board-member="${esc(m.name)}" style="${memberVars(m.name)}">
+            <div class="mp-head">
+              <span class="mp-identity">
+                <span class="dot"></span>
+                <span class="mp-name">${esc(m.name)}</span>
+              </span>
+              <span class="mp-pct">${Number(m.fulfillment_rate || 0).toFixed(0)}%</span>
+            </div>
+            <div class="progress-track" title="${esc(m.name)}：已还 ${m.fulfilled || 0} / 总计 ${m.total || 0}">
+              <div class="progress-fill is-done" style="width:${donePct.toFixed(2)}%"></div>
+              ${partPct > 0 ? `<div class="progress-fill is-partial" style="width:${partPct.toFixed(2)}%"></div>` : ""}
+            </div>
+            <div class="mp-foot">
+              <span>${parts.join(" · ")}</span>
+              <span>共 ${m.total || 0}</span>
+            </div>
+          </button>`;
+      })
+      .join("");
+
+    boardEl.querySelectorAll("[data-board-member]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const m = btn.dataset.boardMember;
+        STATE.filters.member = m;
+        STATE.filters.page = 1;
+        syncFilterUI();
+        fetchAndRenderItems();
+        smoothScrollToEl(document.getElementById("filterBar"));
+      });
+    });
+
+    // 陈年老账榜（展示全部仍在欠着的账目，可滚动浏览也可一键展开全部）
+    const oldestEl = document.getElementById("oldestList");
+    const oldestCountEl = document.getElementById("oldestCount");
+    const toggleOldestBtn = document.getElementById("toggleOldestBtn");
+    const oldest = st.oldest_owed || [];
+    if (oldestCountEl) oldestCountEl.textContent = oldest.length ? `共 ${oldest.length} 笔` : "";
+    if (!oldest.length) {
+      oldestEl.innerHTML = `<li class="empty-mini">暂无未还的陈年老账</li>`;
+      toggleOldestBtn?.classList.add("hidden");
+    } else {
+      toggleOldestBtn?.classList.remove("hidden");
+      if (toggleOldestBtn) {
+        toggleOldestBtn.textContent = oldestEl.classList.contains("is-expanded") ? "收起列表" : `展开全部 (${oldest.length})`;
+      }
+      oldestEl.innerHTML = oldest
+        .map(
+          (o, idx) => `
+          <li class="oldest-item" data-id="${o.id}" style="${memberVars(o.members?.[0] || "全员")}">
+            <div class="oldest-left">
+              <span class="rank-num ${idx < 3 ? "is-top" : ""}">${idx + 1}</span>
+              <span class="oldest-member">${esc((o.members || []).join("+"))}</span>
+              <span class="oldest-title" title="${esc(o.work_title)}">${esc(o.work_title)}</span>
+            </div>
+            <span class="oldest-meta-right">
+              <span class="oldest-date">${esc((o.first_promised_date || "").slice(0, 7))}</span>
+              <span class="oldest-days">${o.days_owed} 天</span>
+            </span>
+          </li>`
+        )
+        .join("");
+      oldestEl.querySelectorAll(".oldest-item").forEach((li) => {
+        li.addEventListener("click", () => openItemDetail(Number(li.dataset.id)));
+      });
+    }
+  }
+
+  function syncFilterUI() {
+    applyDynamicAccent();
+    document.querySelectorAll("[data-status]").forEach((b) => {
+      const isAct = b.dataset.status === STATE.filters.status;
+      b.classList.toggle("active", isAct);
+      b.setAttribute("aria-selected", String(isAct));
+    });
+    document.querySelectorAll("[data-member]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.member === STATE.filters.member);
+    });
+    document.querySelectorAll("[data-category]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.category === STATE.filters.category);
+    });
+    document.querySelectorAll("[data-board-member]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.boardMember === STATE.filters.member);
+    });
+    const hasAny = Boolean(
+      STATE.filters.member ||
+      STATE.filters.category ||
+      STATE.filters.status ||
+      STATE.filters.year ||
+      STATE.filters.q.trim()
+    );
+    document.getElementById("resetFiltersBtn").classList.toggle("hidden", !hasAny);
+    syncTimeOrderButton();
+  }
+
+  function syncTimeOrderButton() {
+    const btn = document.getElementById("timeOrderToggle");
+    if (!btn) return;
+    const s = STATE.filters.sort;
+    if (s === "oldest") btn.textContent = "按立账时间：从旧到新 ↑";
+    else if (s === "recently_fulfilled") btn.textContent = "按还债时间：最近还清 ↓";
+    else if (s === "most_mentioned") btn.textContent = "按催账次数排序（点切时间 ↓）";
+    else btn.textContent = "按立账时间：从新到旧 ↓";
+  }
+
+  function updateSearchAffordance() {
+    const val = document.getElementById("searchInput").value;
+    document.getElementById("clearSearchBtn").classList.toggle("hidden", !val);
+    document.getElementById("searchKbd").classList.toggle("hidden", Boolean(val));
+  }
+
+  function bindControls() {
+    const searchEl = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearSearchBtn");
+
+    let timer = null;
+    searchEl.addEventListener("input", () => {
+      STATE.filters.q = searchEl.value;
+      updateSearchAffordance();
+      STATE.filters.page = 1;
+      syncFilterUI();
+      clearTimeout(timer);
+      timer = setTimeout(fetchAndRenderItems, 200);
+    });
+    clearBtn.addEventListener("click", () => {
+      searchEl.value = "";
+      STATE.filters.q = "";
+      updateSearchAffordance();
+      STATE.filters.page = 1;
+      syncFilterUI();
+      fetchAndRenderItems();
+    });
+
+    const resetAll = () => {
+      STATE.filters.member = "";
+      STATE.filters.category = "";
+      STATE.filters.status = "";
+      STATE.filters.year = "";
+      STATE.filters.q = "";
+      STATE.filters.sort = "newest";
+      STATE.filters.page = 1;
+      searchEl.value = "";
+      updateSearchAffordance();
+      document.getElementById("yearSelect").value = "";
+      document.getElementById("sortSelect").value = "newest";
+      syncFilterUI();
+      fetchAndRenderItems();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    document.getElementById("resetFiltersBtn").addEventListener("click", resetAll);
+    document.getElementById("emptyResetBtn").addEventListener("click", resetAll);
+    document.getElementById("brandHome").addEventListener("click", resetAll);
+    document.getElementById("brandHome").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); resetAll(); }
+    });
+
+    document.getElementById("jumpBoardsBtn").addEventListener("click", () => {
+      smoothScrollToEl(document.getElementById("boardsSection"));
+    });
+    document.getElementById("backTopBtn").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      STATE.filters.sort = e.target.value;
+      STATE.filters.page = 1;
+      syncTimeOrderButton();
+      fetchAndRenderItems();
+    });
+    document.getElementById("timeOrderToggle").addEventListener("click", () => {
+      STATE.filters.sort = STATE.filters.sort === "newest" ? "oldest" : "newest";
+      document.getElementById("sortSelect").value = STATE.filters.sort;
+      STATE.filters.page = 1;
+      syncTimeOrderButton();
+      fetchAndRenderItems();
+    });
+    document.getElementById("toggleOldestBtn").addEventListener("click", (e) => {
+      const list = document.getElementById("oldestList");
+      const expanded = list.classList.toggle("is-expanded");
+      const total = (STATE.stats?.oldest_owed || []).length;
+      e.target.textContent = expanded ? "收起列表" : `展开全部 (${total})`;
+    });
+    document.getElementById("yearSelect").addEventListener("change", (e) => {
+      STATE.filters.year = e.target.value;
+      STATE.filters.page = 1;
+      syncFilterUI();
+      fetchAndRenderItems();
+    });
+
+    const modal = document.getElementById("detailModal");
+    const qaModal = document.getElementById("qaModal");
+    const aboutModal = document.getElementById("aboutModal");
+    const closeModal = () => {
+      modal.classList.add("hidden");
+      STATE.openItemId = null;
+      syncUrlFromFilters();
+    };
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+    document.getElementById("modalShareBtn").addEventListener("click", () => {
+      if (STATE.openItemId) copyText(buildItemShareUrl(STATE.openItemId), "已复制本条账目链接");
+    });
+
+    // Q&A 与关于作者弹窗（与《枝江字幕检索》同款交互）
+    document.getElementById("qaBtn")?.addEventListener("click", () => qaModal?.classList.remove("hidden"));
+    document.getElementById("closeQaModalBtn")?.addEventListener("click", () => qaModal?.classList.add("hidden"));
+    qaModal?.addEventListener("click", (e) => { if (e.target === qaModal) qaModal.classList.add("hidden"); });
+
+    const openAbout = (e) => {
+      if (e) e.preventDefault();
+      qaModal?.classList.add("hidden");
+      aboutModal?.classList.remove("hidden");
+    };
+    document.getElementById("aboutBtn")?.addEventListener("click", openAbout);
+    document.getElementById("footerAboutBtn")?.addEventListener("click", openAbout);
+    document.getElementById("qaToAboutBtn")?.addEventListener("click", openAbout);
+    document.getElementById("noticeFeedbackBtn")?.addEventListener("click", openAbout);
+    document.getElementById("closeAboutModalBtn")?.addEventListener("click", () => aboutModal?.classList.add("hidden"));
+    aboutModal?.addEventListener("click", (e) => { if (e.target === aboutModal) aboutModal.classList.add("hidden"); });
+    document.getElementById("copyEmailBtn")?.addEventListener("click", (e) => {
+      const email = e.currentTarget.dataset.copy || "ricohejr@gmail.com";
+      copyText(email, "已复制反馈邮箱");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (qaModal && !qaModal.classList.contains("hidden")) qaModal.classList.add("hidden");
+        else if (aboutModal && !aboutModal.classList.contains("hidden")) aboutModal.classList.add("hidden");
+        else if (!modal.classList.contains("hidden")) closeModal();
+        else if (document.activeElement === searchEl) searchEl.blur();
+      } else if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName || "")) {
+        e.preventDefault();
+        searchEl.focus();
+      }
+    });
+  }
+
+  async function fetchAndRenderItems() {
+    syncUrlFromFilters();
+    const f = STATE.filters;
+    const offset = (f.page - 1) * f.pageSize;
+
+    if (STATE.mode === "api") {
+      const params = new URLSearchParams();
+      if (f.member) params.set("member", f.member);
+      if (f.category) params.set("category", f.category);
+      if (f.status) params.set("status", f.status);
+      if (f.year) params.set("year", f.year);
+      if (f.q.trim()) params.set("q", f.q.trim());
+      params.set("sort", f.sort);
+      params.set("limit", String(f.pageSize));
+      params.set("offset", String(offset));
+      const res = await fetch(apiUrl(`api/v1/items?${params.toString()}`), { cache: "no-store" });
+      const data = await res.json();
+      STATE.items = data.items || [];
+      STATE.total = data.total || 0;
+    } else {
+      let list = [...(STATE.staticData?.items || [])];
+      if (f.member) list = list.filter((it) => (it.members || []).includes(f.member));
+      if (f.category) list = list.filter((it) => it.category === f.category);
+      if (f.status) list = list.filter((it) => it.status === f.status);
+      if (f.year) list = list.filter((it) => (it.first_promised_date || "").startsWith(f.year));
+      if (f.q.trim()) {
+        const kw = f.q.trim().toLowerCase();
+        list = list.filter((it) =>
+          [it.work_title, it.summary, it.note, ...(it.tags || []), ...(it.mentions || []).map((m) => m.quote + " " + m.bvid)]
+            .join(" ")
+            .toLowerCase()
+            .includes(kw)
+        );
+      }
+      if (f.sort === "oldest") list.sort((a, b) => (a.first_promised_date || "9999").localeCompare(b.first_promised_date || "9999"));
+      else if (f.sort === "most_mentioned") list.sort((a, b) => (b.mention_count || 0) - (a.mention_count || 0));
+      else if (f.sort === "recently_fulfilled") list.sort((a, b) => (b.fulfilled_date || "").localeCompare(a.fulfilled_date || ""));
+      else list.sort((a, b) => (b.first_promised_date || "").localeCompare(a.first_promised_date || ""));
+      STATE.total = list.length;
+      STATE.items = list.slice(offset, offset + f.pageSize);
+    }
+
+    renderItems();
+    renderPagination();
+  }
+
+  function formatStatusChip(it) {
+    const label = STATUS_LABEL[it.status] || it.status;
+    if (it.status === "fulfilled" && it.days_to_fulfill != null) {
+      return `${label} · ${it.days_to_fulfill} 天`;
+    }
+    if ((it.status === "owed" || it.status === "in_progress") && it.days_owed != null) {
+      return `${label} · ${it.days_owed} 天`;
+    }
+    return label;
+  }
+
+  function renderItemCard(it) {
+    const primary = it.members?.[0] || "全员";
+    const cat = catInfo(it.category);
+    const m0 = it.mentions?.[0];
+    const jump = m0 ? buildBiliJump(m0.bvid, m0.page, m0.start_sec, m0.bili_url) : null;
+    const verifiedFul = (it.fulfillments || []).filter((f) => f.verified);
+
+    const noteHtml =
+      it.status === "in_progress" && it.note
+        ? `<div class="note-strip is-progress"><b>进展：</b>${esc(it.note)}</div>`
+        : it.status === "cancelled" && it.note
+          ? `<div class="note-strip is-cancelled">${esc(it.note)}</div>`
+          : "";
+
+    const proofHtml = verifiedFul.length
+      ? `<div class="proof-list">
+           ${verifiedFul
+             .map((f) => {
+               const fj = buildBiliJump(f.bvid, f.page, f.start_sec, f.bili_url);
+               return `<a class="proof-row" href="${esc(fj.href || "#")}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
+                 <span class="proof-main">
+                   <span class="proof-check" aria-hidden="true">✓</span>
+                   <span class="proof-title">${esc(f.title || f.bvid)}</span>
+                   ${f.pub_date ? `<span class="proof-date">${esc(f.pub_date)}</span>` : ""}
+                 </span>
+                 <span class="proof-kind">${esc(FULFILL_TYPE_LABEL[f.fulfill_type] || "成果")} ↗</span>
+               </a>`;
+             })
+             .join("")}
+         </div>`
+      : "";
+
+    return `
+      <article class="ledger-card ${it.status === "cancelled" ? "is-cancelled" : ""}" style="--card-accent:var(--c-${KNOWN_MEMBERS.has(primary) ? primary : "全员"})">
+        <div class="card-top">
+          <div class="card-who">
+            ${(it.members || []).map((m) => `<span class="member-tag" style="${memberVars(m)}"><span class="dot"></span>${esc(m)}</span>`).join(`<span class="meta-sep">+</span>`)}
+            <span class="meta-sep">·</span>
+            <span>${esc(cat.label)}</span>
+            ${it.first_promised_date ? `<span class="meta-sep">·</span><span>${esc(it.first_promised_date)}</span>` : ""}
+          </div>
+          <span class="status-pill status-${esc(it.status)}">${esc(formatStatusChip(it))}</span>
+        </div>
+
+        <h3 class="card-title">${esc(it.work_title)}</h3>
+        ${it.summary ? `<p class="card-reason">${esc(it.summary)}</p>` : ""}
+
+        ${
+          m0
+            ? `<div class="quote-line">
+                 <div class="quote-text">“${esc(m0.quote || "")}”</div>
+                 <div class="quote-src">${esc(m0.pub_date)} · ${esc(m0.up_name || "")}直播间 · ${esc(m0.bvid)}${m0.page > 1 ? ` P${m0.page}` : ""} · ${fmtSec(m0.start_sec)}</div>
+               </div>`
+            : ""
+        }
+        ${noteHtml}
+        ${proofHtml}
+
+        <div class="card-foot">
+          <div class="foot-links">
+            <button type="button" class="text-act primary" data-open-id="${it.id}">详情与上下文</button>
+            ${jump?.href ? `<a class="text-act" href="${esc(jump.href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">B 站原片 ↗</a>` : ""}
+            ${m0?.bvid ? `<a class="text-act" href="${esc(buildCorpusSessionUrl(m0.bvid))}" target="_blank" rel="noopener noreferrer">查本场字幕</a>` : ""}
+            <button type="button" class="text-act" data-share-id="${it.id}">复制链接</button>
+          </div>
+          <span class="strength-tag">${esc(STRENGTH_LABEL[it.promise_strength] || "")}</span>
+        </div>
+      </article>`;
+  }
+
+  function renderItems() {
+    const grid = document.getElementById("ledgerGrid");
+    const empty = document.getElementById("emptyState");
+    const startIdx = STATE.total ? (STATE.filters.page - 1) * STATE.filters.pageSize + 1 : 0;
+    const endIdx = Math.min(STATE.total, STATE.filters.page * STATE.filters.pageSize);
+    document.getElementById("resultSummary").textContent = STATE.total
+      ? `第 ${startIdx}–${endIdx} 条 · 共 ${STATE.total} 笔账目`
+      : `共 0 笔账目`;
+
+    if (!STATE.items.length) {
+      grid.innerHTML = "";
+      empty.classList.remove("hidden");
+      return;
+    }
+    empty.classList.add("hidden");
+
+    const useTimeGroups = STATE.filters.sort === "newest" || STATE.filters.sort === "oldest" || STATE.filters.sort === "recently_fulfilled";
+    let lastYm = "";
+    const parts = [];
+    for (const it of STATE.items) {
+      if (useTimeGroups) {
+        const rawDate = STATE.filters.sort === "recently_fulfilled" ? (it.fulfilled_date || it.first_promised_date || "") : (it.first_promised_date || "");
+        const ym = rawDate.length >= 7 ? `${rawDate.slice(0, 4)} 年 ${rawDate.slice(5, 7)} 月` : "时间待定";
+        if (ym !== lastYm) {
+          lastYm = ym;
+          parts.push(`<div class="time-group-header">${esc(ym)}</div>`);
+        }
+      }
+      parts.push(renderItemCard(it));
+    }
+    grid.innerHTML = parts.join("");
+
+    grid.querySelectorAll("[data-open-id]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openItemDetail(Number(btn.dataset.openId));
+      });
+    });
+    grid.querySelectorAll("[data-share-id]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        copyText(buildItemShareUrl(Number(btn.dataset.shareId)), "已复制本条账目链接");
+      });
+    });
+    grid.querySelectorAll(".ledger-card").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("a, button")) return;
+        const openBtn = card.querySelector("[data-open-id]");
+        if (openBtn) openItemDetail(Number(openBtn.dataset.openId));
+      });
+    });
+  }
+
+  function renderPagination() {
+    const el = document.getElementById("pagination");
+    const totalPages = Math.max(1, Math.ceil(STATE.total / STATE.filters.pageSize));
+    if (totalPages <= 1) { el.innerHTML = ""; return; }
+    const cur = STATE.filters.page;
+
+    const pages = [];
+    for (let p = 1; p <= totalPages; p++) {
+      if (p === 1 || p === totalPages || Math.abs(p - cur) <= 2) pages.push(p);
+      else if (pages[pages.length - 1] !== "...") pages.push("...");
+    }
+
+    el.innerHTML =
+      `<button type="button" class="page-btn" ${cur <= 1 ? "disabled" : ""} data-go-page="${cur - 1}">上一页</button>` +
+      pages
+        .map((p) =>
+          p === "..."
+            ? `<span class="page-dots">…</span>`
+            : `<button type="button" class="page-btn ${p === cur ? "active" : ""}" data-go-page="${p}">${p}</button>`
+        )
+        .join("") +
+      `<button type="button" class="page-btn" ${cur >= totalPages ? "disabled" : ""} data-go-page="${cur + 1}">下一页</button>`;
+
+    el.querySelectorAll("[data-go-page]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = Number(btn.dataset.goPage);
+        if (target >= 1 && target <= totalPages && target !== STATE.filters.page) {
+          STATE.filters.page = target;
+          fetchAndRenderItems();
+          smoothScrollToEl(document.getElementById("resultsSection"));
+        }
+      });
+    });
+  }
+
+  async function openItemDetail(itemId) {
+    let item = STATE.items.find((x) => x.id === itemId);
+    if (STATE.mode === "api") {
+      try {
+        const res = await fetch(apiUrl(`api/v1/items/${itemId}`), { cache: "no-store" });
+        if (res.ok) item = await res.json();
+      } catch {}
+    } else if (!item && STATE.staticData?.items) {
+      item = STATE.staticData.items.find((x) => x.id === itemId);
+    }
+    if (!item) return;
+
+    STATE.openItemId = item.id;
+    syncUrlFromFilters();
+
+    const cat = catInfo(item.category);
+    document.getElementById("modalBadges").innerHTML = `
+      ${(item.members || []).map((m) => `<span class="member-tag" style="${memberVars(m)}"><span class="dot"></span>${esc(m)}</span>`).join(`<span class="meta-sep">+</span>`)}
+      <span class="meta-sep">·</span>
+      <span>${esc(cat.label)}</span>
+      <span class="status-pill status-${esc(item.status)}">${esc(formatStatusChip(item))}</span>
+      ${item.first_promised_date ? `<span>立账 ${esc(item.first_promised_date)}</span>` : ""}
+    `;
+    document.getElementById("modalTitle").textContent = item.work_title;
+
+    const verifiedFul = (item.fulfillments || []).filter((f) => f.verified);
+    const fulSection = verifiedFul.length
+      ? `<div class="detail-section">
+           <h3>还债成果档案（${verifiedFul.length}）</h3>
+           <div class="proof-list">
+             ${verifiedFul
+               .map((f) => {
+                 const fj = buildBiliJump(f.bvid, f.page, f.start_sec, f.bili_url);
+                 return `<a class="proof-row" href="${esc(fj.href || "#")}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
+                   <span class="proof-main">
+                     <span class="proof-check" aria-hidden="true">✓</span>
+                     <span class="proof-title">${esc(f.title || f.bvid)}${f.note ? `（${esc(f.note)}）` : ""}</span>
+                     ${f.pub_date ? `<span class="proof-date">${esc(f.pub_date)}</span>` : ""}
+                   </span>
+                   <span class="proof-kind">${esc(FULFILL_TYPE_LABEL[f.fulfill_type] || "成果")} ↗</span>
+                 </a>`;
+               })
+               .join("")}
+           </div>
+         </div>`
+      : "";
+
+    const noteSection =
+      item.note && !item.note.includes("留审原因")
+        ? `<div class="detail-section">
+             <h3>状态说明</h3>
+             <div class="note-strip ${item.status === "cancelled" ? "is-cancelled" : "is-progress"}">${esc(item.note)}</div>
+           </div>`
+        : "";
+
+    const mentionsHtml = (item.mentions || [])
+      .map((m) => {
+        const mj = buildBiliJump(m.bvid, m.page, m.start_sec, m.bili_url);
+        const ctxLines = (m.context_snapshot || [])
+          .map(
+            (l) => `<div class="ctx-line ${l.is_hit ? "is-hit" : ""}">
+              <span class="ctx-t">${fmtSec(l.t)}</span>
+              <span class="ctx-spk">${esc(l.speaker || "")}</span>
+              <span>${esc(l.text || "")}</span>
+            </div>`
+          )
+          .join("");
+        return `<div class="timeline-node">
+          <div class="tl-head">
+            <span><b>${esc(MENTION_TYPE_LABEL[m.mention_type] || "记账")}</b> · ${esc(m.pub_date)} · ${esc(m.up_name || "")}直播间</span>
+            <div class="tl-links">
+              ${mj.href ? `<a class="text-act primary" href="${esc(mj.href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">空降原片 (${fmtSec(m.start_sec)}) ↗</a>` : ""}
+              ${m.bvid ? `<a class="text-act" href="${esc(buildCorpusSessionUrl(m.bvid))}" target="_blank" rel="noopener noreferrer">查本场字幕</a>` : ""}
+            </div>
+          </div>
+          <div>“${esc(m.quote)}”</div>
+          ${ctxLines ? `<div class="ctx-box">${ctxLines}</div>` : ""}
+        </div>`;
+      })
+      .join("");
+
+    document.getElementById("modalBody").innerHTML = `
+      ${item.summary ? `<div class="detail-section"><h3>记账原因</h3><p class="detail-reason">${esc(item.summary)}</p></div>` : ""}
+      ${noteSection}
+      ${fulSection}
+      <div class="detail-section">
+        <h3>立账与催账时间线（${(item.mentions || []).length}）</h3>
+        <div class="timeline">${mentionsHtml || `<div class="empty-mini">暂无原话记录</div>`}</div>
+      </div>
+    `;
+    document.getElementById("detailModal").classList.remove("hidden");
+  }
+
+  document.addEventListener("DOMContentLoaded", bootstrap);
+})();

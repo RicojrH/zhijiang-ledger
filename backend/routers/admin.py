@@ -1,0 +1,418 @@
+"""本地审校、挖掘与 Gemini 网页版工作台私有 API（/api/v1/admin/*）."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, Field
+
+from zhijiang_ledger.auto_reviewer import auto_review_items
+from zhijiang_ledger.config import LedgerConfig
+from zhijiang_ledger.db import LedgerDB
+from zhijiang_ledger.gemini_bridge import (
+    GEMINI_SYSTEM_PROMPT,
+    export_gemini_batches,
+    format_candidates_for_gemini,
+    import_gemini_response,
+)
+from zhijiang_ledger.matcher import lookup_bvid_info, match_fulfillments_from_corpus
+from zhijiang_ledger.miner import mine_candidates
+from zhijiang_ledger.updater import (
+    audit_ledger_health,
+    backfill_missing_contexts,
+    get_sync_overview,
+    run_one_click_update,
+)
+
+
+class ItemCreateReq(BaseModel):
+    members: Any
+    category: str = "other"
+    work_title: str
+    status: str = "owed"
+    promise_strength: str = "casual"
+    first_promised_date: str = ""
+    summary: str = ""
+    note: str = ""
+    tags: List[str] = Field(default_factory=list)
+    aliases: List[str] = Field(default_factory=list)
+    mention: Optional[Dict[str, Any]] = None
+    fulfillment: Optional[Dict[str, Any]] = None
+
+
+class ItemPatchReq(BaseModel):
+    members: Optional[Any] = None
+    category: Optional[str] = None
+    work_title: Optional[str] = None
+    work_aliases: Optional[List[str]] = None
+    status: Optional[str] = None
+    promise_strength: Optional[str] = None
+    first_promised_date: Optional[str] = None
+    fulfilled_date: Optional[str] = None
+    summary: Optional[str] = None
+    note: Optional[str] = None
+    tags: Optional[List[str]] = None
+    is_public: Optional[bool] = None
+
+
+class MentionCreateReq(BaseModel):
+    mention_type: str = "remind"
+    bvid: str = ""
+    page: int = 1
+    start_sec: float = 0.0
+    pub_date: str = ""
+    up_name: str = ""
+    speaker_name: str = ""
+    video_title: str = ""
+    quote: str = ""
+
+
+class FulfillmentCreateReq(BaseModel):
+    fulfill_type: str = "live_replay"
+    bvid: str = ""
+    page: int = 1
+    start_sec: float = 0.0
+    url: str = ""
+    title: str = ""
+    pub_date: str = ""
+    note: str = ""
+    verified: bool = True
+    mark_fulfilled: bool = True
+
+
+class MergeReq(BaseModel):
+    source_id: int
+
+
+class MineReq(BaseModel):
+    since_date: Optional[str] = None
+    until_date: Optional[str] = None
+    members: Optional[List[str]] = None
+    tiers: List[str] = Field(default_factory=lambda: ["tier1", "tier2", "tier3"])
+    min_priority: int = 70
+    limit_episodes: int = 0
+
+
+class ExportBatchReq(BaseModel):
+    batch_size: int = 25
+    max_batches: int = 10
+    min_priority: int = 75
+    category_hint: Optional[str] = None
+    member: Optional[str] = None
+    only_pending: bool = True
+
+
+class ImportGeminiReq(BaseModel):
+    raw_text: str
+    source_name: str = "admin_web_paste"
+    auto_publish: bool = False
+    run_auto_review: bool = True
+    approve_min_conf: float = 0.85
+    refresh_static: bool = True
+
+
+class OneClickUpdateReq(BaseModel):
+    incremental: bool = True
+    since_date: Optional[str] = None
+    min_priority: int = 70
+    export_batch_size: int = 25
+    export_max_batches: int = 5
+    approve_min_conf: float = 0.85
+    run_mine: bool = True
+    run_match: bool = True
+    run_auto_review: bool = True
+    run_export_batches: bool = True
+    run_export_static: bool = True
+
+
+class AutoReviewReq(BaseModel):
+    approve_min_conf: float = 0.85
+    reject_max_conf: float = 0.55
+    merge_similarity: float = 0.88
+    auto_match_fulfillments: bool = True
+    auto_verify_fulfill_score: float = 0.90
+    dry_run: bool = False
+
+
+class BatchStatusReq(BaseModel):
+    item_ids: List[int]
+    status: str
+
+
+def build_admin_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
+    router = APIRouter(prefix="/api/v1/admin", tags=["Local Admin & Gemini Workbench"])
+
+    @router.get("/stats")
+    def admin_stats() -> Dict[str, Any]:
+        stats = db.get_stats(include_admin=True)
+        stats["corpus_db_path"] = str(cfg.corpus_db_path)
+        stats["corpus_available"] = cfg.corpus_db_path.exists()
+        stats["ledger_db_path"] = str(cfg.ledger_db_path)
+        stats["exports_dir"] = str(cfg.exports_dir)
+        return stats
+
+    @router.get("/items")
+    def admin_list_items(
+        status: Optional[str] = Query(default=None),
+        member: Optional[str] = Query(default=None),
+        category: Optional[str] = Query(default=None),
+        q: str = Query(default=""),
+        sort: str = Query(default="newest"),
+        limit: int = Query(default=40, ge=1, le=200),
+        offset: int = Query(default=0, ge=0),
+    ) -> Dict[str, Any]:
+        statuses = [x.strip() for x in status.split(",") if x.strip()] if status else None
+        members = [x.strip() for x in member.split(",") if x.strip()] if member else None
+        categories = [x.strip() for x in category.split(",") if x.strip()] if category else None
+        items, total = db.query_items(
+            public_only=False,
+            statuses=statuses,
+            members=members,
+            categories=categories,
+            q=q,
+            sort=sort,
+            limit=limit,
+            offset=offset,
+        )
+        return {"total": total, "items": items}
+
+    @router.post("/items")
+    def admin_create_item(req: ItemCreateReq) -> Dict[str, Any]:
+        mention = req.mention
+        if not mention and req.first_promised_date:
+            mention = None
+        item_id, merged = db.create_or_merge_item(
+            members=req.members,
+            category=req.category,
+            work_title=req.work_title,
+            status=req.status,
+            promise_strength=req.promise_strength,
+            summary=req.summary,
+            note=req.note,
+            tags=req.tags,
+            aliases=req.aliases,
+            source_type="manual",
+            confidence=1.0,
+            mention=mention,
+            fulfillment=req.fulfillment,
+            auto_merge=False,
+        )
+        if req.first_promised_date:
+            db.update_item(item_id, {"first_promised_date": req.first_promised_date})
+        return {"id": item_id, "merged": merged, "item": db.get_item(item_id)}
+
+    @router.patch("/items/{item_id}")
+    def admin_patch_item(item_id: int, req: ItemPatchReq) -> Dict[str, Any]:
+        item = db.update_item(item_id, req.model_dump(exclude_unset=True))
+        if not item:
+            raise HTTPException(status_code=404, detail="条目不存在")
+        return item
+
+    @router.delete("/items/{item_id}")
+    def admin_delete_item(item_id: int) -> Dict[str, Any]:
+        if not db.delete_item(item_id):
+            raise HTTPException(status_code=404, detail="条目不存在")
+        return {"deleted": True, "id": item_id}
+
+    @router.post("/items/{target_id}/merge")
+    def admin_merge_items(target_id: int, req: MergeReq) -> Dict[str, Any]:
+        merged = db.merge_items(target_id, req.source_id)
+        if not merged:
+            raise HTTPException(status_code=404, detail="目标或来源条目不存在")
+        return merged
+
+    @router.post("/items/{item_id}/mentions")
+    def admin_add_mention(item_id: int, req: MentionCreateReq) -> Dict[str, Any]:
+        item = db.add_mention(item_id, req.model_dump())
+        if not item:
+            raise HTTPException(status_code=404, detail="条目不存在")
+        return item
+
+    @router.delete("/mentions/{mention_id}")
+    def admin_delete_mention(mention_id: int) -> Dict[str, Any]:
+        if not db.delete_mention(mention_id):
+            raise HTTPException(status_code=404, detail="证据不存在")
+        return {"deleted": True}
+
+    @router.post("/items/{item_id}/fulfillments")
+    def admin_add_fulfillment(item_id: int, req: FulfillmentCreateReq) -> Dict[str, Any]:
+        fid = db.add_fulfillment(
+            item_id,
+            req.model_dump(exclude={"mark_fulfilled"}),
+            mark_fulfilled_if_verified=req.mark_fulfilled,
+        )
+        return {"fulfillment_id": fid, "item": db.get_item(item_id)}
+
+    @router.post("/fulfillments/{fulfillment_id}/verify")
+    def admin_verify_fulfillment(
+        fulfillment_id: int,
+        verified: bool = Query(default=True),
+        auto_mark_fulfilled: bool = Query(default=True),
+    ) -> Dict[str, Any]:
+        if not db.verify_fulfillment(fulfillment_id, verified=verified, auto_mark_fulfilled=auto_mark_fulfilled):
+            raise HTTPException(status_code=404, detail="成果记录不存在")
+        return {"ok": True, "fulfillment_id": fulfillment_id, "verified": verified}
+
+    @router.delete("/fulfillments/{fulfillment_id}")
+    def admin_delete_fulfillment(fulfillment_id: int) -> Dict[str, Any]:
+        if not db.delete_fulfillment(fulfillment_id):
+            raise HTTPException(status_code=404, detail="成果记录不存在")
+        return {"deleted": True}
+
+    # --- 挖掘 & Gemini 网页版桥接 ---
+    @router.post("/mine")
+    def admin_mine(req: MineReq) -> Dict[str, Any]:
+        if not cfg.corpus_db_path.exists():
+            raise HTTPException(status_code=400, detail=f"找不到《枝江数据库》文件: {cfg.corpus_db_path}")
+        return mine_candidates(
+            cfg.corpus_db_path,
+            db,
+            since_date=req.since_date,
+            until_date=req.until_date,
+            members=req.members,
+            tiers=req.tiers,
+            min_priority=req.min_priority,
+            limit_episodes=req.limit_episodes,
+        )
+
+    @router.get("/gemini/prompt")
+    def admin_get_prompt() -> Dict[str, Any]:
+        return {"prompt": GEMINI_SYSTEM_PROMPT.strip()}
+
+    @router.post("/gemini/export-batches")
+    def admin_export_batches(req: ExportBatchReq) -> Dict[str, Any]:
+        return export_gemini_batches(
+            db,
+            cfg.exports_dir,
+            batch_size=req.batch_size,
+            max_batches=req.max_batches,
+            min_priority=req.min_priority,
+            category_hint=req.category_hint,
+            member=req.member,
+            only_pending=req.only_pending,
+        )
+
+    @router.get("/gemini/batches")
+    def admin_list_batches() -> Dict[str, Any]:
+        return {"batches": db.list_batches(), "exports_dir": str(cfg.exports_dir)}
+
+    @router.get("/gemini/batches/{batch_name}")
+    def admin_get_batch_text(batch_name: str) -> Dict[str, Any]:
+        # 优先读已导出文件；若不存在则从数据库实时重生成
+        safe_name = Path(batch_name).name
+        p = cfg.exports_dir / safe_name
+        if p.exists():
+            text = p.read_text(encoding="utf-8")
+        else:
+            cands, _ = db.list_candidates(batch_name=safe_name, limit=200)
+            if not cands:
+                raise HTTPException(status_code=404, detail="未找到该批次")
+            text = format_candidates_for_gemini(cands, include_prompt=True)
+        return {"batch_name": safe_name, "text": text, "char_count": len(text)}
+
+    @router.post("/gemini/import")
+    def admin_import_gemini(req: ImportGeminiReq) -> Dict[str, Any]:
+        try:
+            res = import_gemini_response(
+                db,
+                req.raw_text,
+                source_name=req.source_name,
+                auto_publish=req.auto_publish,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if req.run_auto_review and not req.auto_publish:
+            res["auto_review"] = auto_review_items(
+                db,
+                cfg.corpus_db_path,
+                approve_min_conf=req.approve_min_conf,
+                auto_match_fulfillments=True,
+                dry_run=False,
+            )
+        res["backfill"] = backfill_missing_contexts(
+            db, cfg.corpus_db_path if cfg.corpus_db_path.exists() else None, dry_run=False
+        )
+        if req.refresh_static:
+            out = cfg.project_root / "frontend" / "data" / "ledger_snapshot.json"
+            snap = db.export_public_snapshot(out, cfg.meta)
+            res["static_snapshot"] = {"total": snap["total"], "generated_at": snap["generated_at"]}
+        return res
+
+    @router.get("/sync-overview")
+    def admin_sync_overview() -> Dict[str, Any]:
+        return get_sync_overview(db, cfg)
+
+    @router.get("/health-audit")
+    def admin_health_audit(fix: bool = Query(default=False)) -> Dict[str, Any]:
+        repaired = (
+            backfill_missing_contexts(db, cfg.corpus_db_path if cfg.corpus_db_path.exists() else None, dry_run=False)
+            if fix
+            else None
+        )
+        health = audit_ledger_health(db, cfg.corpus_db_path if cfg.corpus_db_path.exists() else None)
+        if repaired is not None:
+            health["repaired"] = repaired
+        return health
+
+    @router.post("/one-click-update")
+    def admin_one_click_update(req: OneClickUpdateReq) -> Dict[str, Any]:
+        return run_one_click_update(
+            db,
+            cfg,
+            incremental=req.incremental,
+            since_date=req.since_date,
+            min_priority=req.min_priority,
+            export_batch_size=req.export_batch_size,
+            export_max_batches=req.export_max_batches,
+            approve_min_conf=req.approve_min_conf,
+            run_mine=req.run_mine,
+            run_match=req.run_match,
+            run_auto_review=req.run_auto_review,
+            run_export_batches=req.run_export_batches,
+            run_export_static=req.run_export_static,
+        )
+
+    @router.post("/auto-review")
+    def admin_auto_review(req: AutoReviewReq) -> Dict[str, Any]:
+        return auto_review_items(
+            db,
+            cfg.corpus_db_path,
+            approve_min_conf=req.approve_min_conf,
+            reject_max_conf=req.reject_max_conf,
+            merge_similarity=req.merge_similarity,
+            auto_match_fulfillments=req.auto_match_fulfillments,
+            auto_verify_fulfill_score=req.auto_verify_fulfill_score,
+            dry_run=req.dry_run,
+        )
+
+    @router.post("/items/batch-status")
+    def admin_batch_status(req: BatchStatusReq) -> Dict[str, Any]:
+        updated = 0
+        for iid in req.item_ids:
+            if db.update_item(int(iid), {"status": req.status}):
+                updated += 1
+        return {"updated": updated, "status": req.status}
+
+    # --- 还债自动匹配 & BV 信息查询 & 静态快照导出 ---
+    @router.post("/match-fulfillments")
+    def admin_match_fulfillments() -> Dict[str, Any]:
+        if not cfg.corpus_db_path.exists():
+            raise HTTPException(status_code=400, detail=f"找不到《枝江数据库》文件: {cfg.corpus_db_path}")
+        return match_fulfillments_from_corpus(cfg.corpus_db_path, db)
+
+    @router.get("/lookup-bvid")
+    def admin_lookup_bvid(q: str = Query(..., min_length=6)) -> Dict[str, Any]:
+        try:
+            return lookup_bvid_info(q)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @router.post("/export-static")
+    def admin_export_static() -> Dict[str, Any]:
+        out = cfg.project_root / "frontend" / "data" / "ledger_snapshot.json"
+        snap = db.export_public_snapshot(out, cfg.meta)
+        return {"ok": True, "path": str(out), "total": snap["total"], "generated_at": snap["generated_at"]}
+
+    return router

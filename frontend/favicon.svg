@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#F8F7F4" stroke="#E6E2DA" stroke-width="2"/>
+  <!-- 账本主体 -->
+  <rect x="14" y="12" width="33" height="40" rx="5" fill="#FFFFFF" stroke="#576690" stroke-width="2.6"/>
+  <!-- 左侧装订线 -->
+  <line x1="21" y1="13" x2="21" y2="51" stroke="#E6E2DA" stroke-width="2"/>
+  <!-- 账目横线与勾选印记 -->
+  <line x1="26" y1="22" x2="41" y2="22" stroke="#576690" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="26" y1="30" x2="39" y2="30" stroke="#828A9C" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="26" y1="38" x2="35" y2="38" stroke="#828A9C" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M36.5 41.5L39.5 44.5L44.5 38.5" stroke="#24633E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 右侧 6 位成员应援色书签条 -->
+  <rect x="47" y="15" width="5" height="5.2" rx="1.5" fill="#E799B0"/>
+  <rect x="47" y="21.2" width="5" height="5.2" rx="1.5" fill="#DB7D74"/>
+  <rect x="47" y="27.4" width="5" height="5.2" rx="1.5" fill="#576690"/>
+  <rect x="47" y="33.6" width="5" height="5.2" rx="1.5" fill="#9AC8E2"/>
+  <rect x="47" y="39.8" width="5" height="5.2" rx="1.5" fill="#C93773"/>
+  <rect x="47" y="46" width="5" height="5.2" rx="1.5" fill="#7252C0"/>
+</svg>

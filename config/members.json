@@ -1,0 +1,90 @@
+{
+  "members": [
+    {
+      "name": "嘉然",
+      "uid": 672328094,
+      "official_name": "嘉然今天吃什么",
+      "group": "A-SOUL",
+      "fan_name": "嘉心糖",
+      "color": "#E799B0",
+      "bg": "#FDF3F6",
+      "ink": "#9C3A5A",
+      "aliases": ["嘉然", "然然", "嘉然今天吃什么", "Diana", "小嘉然", "然比"]
+    },
+    {
+      "name": "贝拉",
+      "uid": 672353429,
+      "official_name": "贝拉kira",
+      "group": "A-SOUL",
+      "fan_name": "贝极星",
+      "color": "#DB7D74",
+      "bg": "#FDF3F2",
+      "ink": "#A13A31",
+      "aliases": ["贝拉", "拉姐", "贝拉kira", "Bella", "小贝拉"]
+    },
+    {
+      "name": "乃琳",
+      "uid": 672342685,
+      "official_name": "乃琳Queen",
+      "group": "A-SOUL",
+      "fan_name": "奶淇琳",
+      "color": "#576690",
+      "bg": "#F1F3F8",
+      "ink": "#364369",
+      "aliases": ["乃琳", "乃宝", "乃琳Queen", "Eileen", "琳琳", "奶琳"]
+    },
+    {
+      "name": "向晚",
+      "uid": 672346917,
+      "official_name": "向晚大魔王",
+      "group": "A-SOUL",
+      "fan_name": "顶碗人",
+      "color": "#9AC8E2",
+      "bg": "#F0F8FC",
+      "ink": "#225F80",
+      "aliases": ["向晚", "晚晚", "向晚大魔王", "Ava", "小向晚", "晚比"]
+    },
+    {
+      "name": "心宜",
+      "uid": 3537115310721181,
+      "official_name": "心宜不是心仪",
+      "group": "枝江",
+      "fan_name": "心球仪",
+      "color": "#C93773",
+      "bg": "#FCEFF4",
+      "ink": "#9D2256",
+      "aliases": ["心宜", "心宜不是心仪", "小宜", "宜宝"]
+    },
+    {
+      "name": "思诺",
+      "uid": 3537115310721781,
+      "official_name": "思诺snow",
+      "group": "枝江",
+      "fan_name": "小海诺",
+      "color": "#7252C0",
+      "bg": "#F4F1FB",
+      "ink": "#513399",
+      "aliases": ["思诺", "思诺snow", "Snow", "小诺", "诺宝"]
+    }
+  ],
+  "categories": [
+    { "id": "song", "label": "歌曲演唱", "short": "唱歌", "icon": "♪", "desc": "翻唱、学歌、清唱、合唱、弹唱、单曲等" },
+    { "id": "dance", "label": "舞蹈翻跳", "short": "跳舞", "icon": "✦", "desc": "翻跳、扒舞、练舞、宅舞、团舞、舞蹈室等" },
+    { "id": "stream_plan", "label": "直播企划", "short": "企划", "icon": "◉", "desc": "主题歌回、电台回、观影回、联动、特别专场等" },
+    { "id": "other", "label": "其它约定", "short": "其它", "icon": "◇", "desc": "游戏承诺、动态分享、做饭、小整活等其它约定" }
+  ],
+  "statuses": [
+    { "id": "owed", "label": "已记账 · 欠着", "short": "欠着" },
+    { "id": "in_progress", "label": "筹备 / 练习中", "short": "练习中" },
+    { "id": "fulfilled", "label": "已还债", "short": "已还债" },
+    { "id": "partial", "label": "部分还债", "short": "还了一半" },
+    { "id": "cancelled", "label": "已鸽 / 撤回", "short": "已鸽" },
+    { "id": "pending_review", "label": "待审核", "short": "待审" },
+    { "id": "rejected", "label": "非欠账（已忽略）", "short": "已忽略" }
+  ],
+  "promise_strengths": [
+    { "id": "firm", "label": "郑重立 Flag" },
+    { "id": "casual", "label": "口头先记账" },
+    { "id": "tease", "label": "弹幕强行记账 / 画饼" }
+  ]
+}

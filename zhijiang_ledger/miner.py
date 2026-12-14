@@ -1,0 +1,346 @@
+"""只读语料挖掘引擎：从《枝江数据库》高速召回全品类“已记账 / 立 Flag / 欠账”候选上下文窗口.
+
+安全保证：始终使用 SQLite URI `mode=ro` + `PRAGMA query_only = ON` 打开源数据库，
+对《枝江数据库》零写入、零锁表、零结构改动。
+"""
+
+from __future__ import annotations
+
+import re
+import sqlite3
+from collections import defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+from urllib.parse import quote
+
+from .db import LedgerDB
+
+_TOKEN_RE = re.compile(
+    r"[\u4e00-\u9fff\u3400-\u4dbf\u3040-\u30ff\uac00-\ud7af]|[A-Za-z0-9]+"
+)
+
+
+def tokenize_for_fts(text: str) -> str:
+    return " ".join(m.group(0).lower() for m in _TOKEN_RE.finditer(text or ""))
+
+
+def build_fts_phrase(phrase: str) -> str:
+    tok = tokenize_for_fts(phrase)
+    if not tok:
+        return ""
+    return f'"{tok}"'
+
+
+def open_corpus_readonly(corpus_db_path: Path) -> sqlite3.Connection:
+    p = Path(corpus_db_path).resolve()
+    if not p.exists():
+        raise FileNotFoundError(f"找不到《枝江数据库》只读源文件: {p}")
+    # Windows 路径转为标准 file:/// URI 并强制 mode=ro
+    uri_path = quote(p.as_posix(), safe="/:")
+    uri = f"file:///{uri_path.lstrip('/')}?mode=ro"
+    conn = sqlite3.connect(uri, uri=True, timeout=30.0)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA query_only = ON;")
+    return conn
+
+
+@dataclass(frozen=True)
+class TriggerRule:
+    keyword: str
+    weight: int
+    category_hint: str
+    tier: str
+
+
+# 全品类欠账召回词典（按信号强度分级，高优先级会优先排入 Gemini 靠前批次）
+TRIGGER_RULES: Tuple[TriggerRule, ...] = (
+    # Tier 1：最直接的“记账 / 欠账 / 立 Flag”显式词
+    TriggerRule("记账", 100, "general", "tier1"),
+    TriggerRule("以记账", 95, "general", "tier1"),      # ASR 常见同音误差（已记账 -> 以记账）
+    TriggerRule("欠账", 100, "general", "tier1"),
+    TriggerRule("小本本", 92, "general", "tier1"),
+    TriggerRule("立flag", 95, "general", "tier1"),
+    TriggerRule("立个flag", 95, "general", "tier1"),
+    TriggerRule("画饼", 88, "general", "tier1"),
+    TriggerRule("先记着", 88, "general", "tier1"),
+    TriggerRule("记下来", 75, "general", "tier1"),
+    TriggerRule("还债", 90, "general", "tier1"),        # 既可能提及旧账，也可能正在还债！
+
+    # Tier 2：歌曲演唱 / 舞蹈翻跳承诺词
+    TriggerRule("下次唱", 92, "song", "tier2"),
+    TriggerRule("下次跳", 92, "dance", "tier2"),
+    TriggerRule("一定会唱", 90, "song", "tier2"),
+    TriggerRule("一定会跳", 90, "dance", "tier2"),
+    TriggerRule("唱给你们听", 86, "song", "tier2"),
+    TriggerRule("跳给你们看", 88, "dance", "tier2"),
+    TriggerRule("学这首", 84, "song", "tier2"),
+    TriggerRule("翻跳", 82, "dance", "tier2"),
+    TriggerRule("扒舞", 82, "dance", "tier2"),
+    TriggerRule("出翻唱", 90, "song", "tier2"),
+    TriggerRule("出翻跳", 90, "dance", "tier2"),
+    TriggerRule("翻唱", 70, "song", "tier2"),
+    TriggerRule("写首歌", 82, "song", "tier2"),
+
+    # Tier 3：企划联动 / 游戏 / 福利作品 / 其它约定承诺词
+    TriggerRule("下次玩", 85, "other", "tier3"),
+    TriggerRule("下次播", 82, "stream_plan", "tier3"),
+    TriggerRule("安排上", 80, "general", "tier3"),
+    TriggerRule("一定玩", 84, "other", "tier3"),
+    TriggerRule("一定播", 82, "stream_plan", "tier3"),
+    TriggerRule("给你们做", 72, "other", "tier3"),
+    TriggerRule("语音包", 76, "other", "tier3"),
+    TriggerRule("发福利", 78, "other", "tier3"),
+    TriggerRule("录个", 72, "other", "tier3"),
+    TriggerRule("拍个", 68, "other", "tier3"),
+    TriggerRule("联动", 58, "stream_plan", "tier3"),
+    TriggerRule("惩罚", 60, "other", "tier3"),
+
+    # Tier 4：较宽泛的练习/想学信号（单靠它们分数较低，但若与其他词同窗共现会大幅提权）
+    TriggerRule("想学", 52, "general", "tier4"),
+    TriggerRule("学一下", 50, "general", "tier4"),
+    TriggerRule("练舞", 55, "dance", "tier4"),
+)
+
+# 强正向词（在同一窗口出现时提权）
+BOOST_WORDS = ("下次", "一定", "答应", "保证", "给你", "给你们", "安排", "记账", "还债", "学", "练", "录", "出")
+
+
+def fetch_subtitle_context(
+    corpus_db_path: Path,
+    bvid: str,
+    page: int,
+    center_sec: float,
+    before_sec: float = 45.0,
+    after_sec: float = 25.0,
+) -> List[Dict[str, Any]]:
+    """只读读取指定分 P 某时间点前后的字幕上下文."""
+    conn = open_corpus_readonly(corpus_db_path)
+    try:
+        rows = conn.execute(
+            """
+            SELECT start_sec, end_sec, speaker_name, content
+            FROM subtitles
+            WHERE bvid = ? AND page = ? AND is_visible = 1
+              AND start_sec BETWEEN ? AND ?
+            ORDER BY start_sec ASC
+            """,
+            (bvid, int(page), max(0.0, center_sec - before_sec), center_sec + after_sec),
+        ).fetchall()
+        return [
+            {
+                "t": round(float(r["start_sec"]), 1),
+                "speaker": r["speaker_name"] or "",
+                "text": r["content"] or "",
+                "is_hit": abs(float(r["start_sec"]) - center_sec) <= 3.0,
+            }
+            for r in rows
+        ]
+    finally:
+        conn.close()
+
+
+def mine_candidates(
+    corpus_db_path: Path,
+    ledger_db: LedgerDB,
+    *,
+    since_date: Optional[str] = None,
+    until_date: Optional[str] = None,
+    members: Optional[Sequence[str]] = None,
+    tiers: Sequence[str] = ("tier1", "tier2", "tier3"),
+    cluster_gap_sec: float = 50.0,
+    before_sec: float = 45.0,
+    after_sec: float = 25.0,
+    max_context_lines: int = 45,
+    min_priority: int = 65,
+    limit_episodes: int = 0,
+) -> Dict[str, Any]:
+    """扫描《枝江数据库》，召回并聚合欠账候选片段写入 ledger_db.candidates."""
+    conn = open_corpus_readonly(corpus_db_path)
+    try:
+        active_rules = [r for r in TRIGGER_RULES if r.tier in tiers]
+        if not active_rules:
+            active_rules = list(TRIGGER_RULES)
+
+        # 1. 预加载可见视频元数据（仅几千行，瞬间入内存）
+        v_rows = conn.execute(
+            "SELECT bvid, page, title, part_title, pub_date, up_name, scene_type FROM videos WHERE is_visible = 1"
+        ).fetchall()
+        video_meta: Dict[Tuple[str, int], Dict[str, str]] = {}
+        for vr in v_rows:
+            title = vr["title"] or ""
+            if vr["part_title"] and vr["part_title"] not in title:
+                title = f"{title} - {vr['part_title']}"
+            video_meta[(vr["bvid"], int(vr["page"]))] = {
+                "title": title,
+                "pub_date": vr["pub_date"] or "",
+                "up_name": vr["up_name"] or "",
+                "scene_type": vr["scene_type"] or "unknown",
+            }
+
+        # 2. 按规则执行 FTS5 召回
+        raw_hits_by_vp: Dict[Tuple[str, int], List[Dict[str, Any]]] = defaultdict(list)
+        keyword_counts: Dict[str, int] = {}
+
+        date_cond = ""
+        date_params: List[Any] = []
+        if since_date:
+            date_cond += " AND s.pub_date >= ?"
+            date_params.append(since_date)
+        if until_date:
+            date_cond += " AND s.pub_date <= ?"
+            date_params.append(until_date)
+
+        member_set = set(members) if members else None
+
+        for rule in active_rules:
+            fts_q = build_fts_phrase(rule.keyword)
+            if not fts_q:
+                continue
+            rows = conn.execute(
+                f"""
+                SELECT s.id, s.bvid, s.page, s.pub_date, s.up_name,
+                       s.start_sec, s.end_sec, s.speaker_name, s.content
+                FROM subtitles_fts f
+                JOIN subtitles s ON s.id = f.rowid
+                WHERE subtitles_fts MATCH ? AND s.is_visible = 1 {date_cond}
+                """,
+                [fts_q, *date_params],
+            ).fetchall()
+
+            matched_for_rule = 0
+            for r in rows:
+                spk = r["speaker_name"] or ""
+                # 排除纯电影/动画/游戏原声
+                if spk == "其他/原声":
+                    continue
+                if member_set:
+                    if r["up_name"] not in member_set and not any(m in spk for m in member_set):
+                        continue
+                matched_for_rule += 1
+                raw_hits_by_vp[(r["bvid"], int(r["page"]))].append(
+                    {
+                        "id": int(r["id"]),
+                        "start_sec": float(r["start_sec"]),
+                        "end_sec": float(r["end_sec"]),
+                        "pub_date": r["pub_date"],
+                        "up_name": r["up_name"],
+                        "speaker": spk or r["up_name"],
+                        "content": r["content"] or "",
+                        "keyword": rule.keyword,
+                        "weight": rule.weight,
+                        "category_hint": rule.category_hint,
+                    }
+                )
+            keyword_counts[rule.keyword] = matched_for_rule
+
+        # 3. 同分 P 内按时间间隔聚类为候选片段 (Episode)
+        clustered_episodes: List[Dict[str, Any]] = []
+        for (bvid, page), hits in raw_hits_by_vp.items():
+            hits.sort(key=lambda x: x["start_sec"])
+            clusters: List[List[Dict[str, Any]]] = []
+            for h in hits:
+                if not clusters or (h["start_sec"] - clusters[-1][-1]["start_sec"]) > cluster_gap_sec:
+                    clusters.append([h])
+                else:
+                    clusters[-1].append(h)
+
+            vmeta = video_meta.get((bvid, page), {})
+            for cl in clusters:
+                keywords = list(dict.fromkeys(h["keyword"] for h in cl))
+                cats = list(dict.fromkeys(h["category_hint"] for h in cl if h["category_hint"] != "general"))
+                max_w = max(h["weight"] for h in cl)
+                # 多关键词共现大幅提权
+                score = max_w + min(30, (len(keywords) - 1) * 15)
+
+                unique_lines = list(dict.fromkeys(h["content"] for h in cl))
+                hit_text = " / ".join(unique_lines[:4])
+                if any(bw in hit_text for bw in BOOST_WORDS) and max_w < 90:
+                    score += 6
+
+                if score < min_priority:
+                    continue
+
+                first_hit = cl[0]["start_sec"]
+                last_hit = cl[-1]["start_sec"]
+                # 以 30 秒分桶作为幂等键，多次增量挖掘不会重复插入同一事件
+                bucket = int(first_hit // 30) * 30
+                episode_key = f"{bvid}:{page}:{bucket}"
+
+                # 统计主发言人
+                spk_freq: Dict[str, int] = defaultdict(int)
+                for h in cl:
+                    spk_freq[h["speaker"]] += 1
+                primary_speaker = max(spk_freq.items(), key=lambda x: x[1])[0]
+
+                clustered_episodes.append(
+                    {
+                        "episode_key": episode_key,
+                        "bvid": bvid,
+                        "page": page,
+                        "pub_date": cl[0]["pub_date"] or vmeta.get("pub_date", ""),
+                        "up_name": cl[0]["up_name"] or vmeta.get("up_name", ""),
+                        "video_title": vmeta.get("title", ""),
+                        "scene_type": vmeta.get("scene_type", "unknown"),
+                        "hit_start_sec": round(first_hit, 2),
+                        "window_start_sec": round(max(0.0, first_hit - before_sec), 2),
+                        "window_end_sec": round(last_hit + after_sec, 2),
+                        "primary_speaker": primary_speaker,
+                        "trigger_keywords": keywords,
+                        "category_hints": cats or ["general"],
+                        "priority_score": int(score),
+                        "hit_text": hit_text,
+                        "hit_ids": {h["id"] for h in cl},
+                    }
+                )
+
+        # 按优先级 + 日期降序排列
+        clustered_episodes.sort(key=lambda x: (-x["priority_score"], x["pub_date"]), reverse=False)
+        clustered_episodes.sort(key=lambda x: (x["priority_score"], x["pub_date"]), reverse=True)
+        if limit_episodes and limit_episodes > 0:
+            clustered_episodes = clustered_episodes[:limit_episodes]
+
+        # 4. 为每个候选片段抓取完整前后字幕上下文（走 idx_subtitles_bvid_page_start 索引，极快）
+        for ep in clustered_episodes:
+            hit_ids = ep.pop("hit_ids")
+            ctx_rows = conn.execute(
+                """
+                SELECT id, start_sec, speaker_name, content
+                FROM subtitles
+                WHERE bvid = ? AND page = ? AND is_visible = 1
+                  AND start_sec BETWEEN ? AND ?
+                ORDER BY start_sec ASC
+                """,
+                (ep["bvid"], ep["page"], ep["window_start_sec"], ep["window_end_sec"]),
+            ).fetchall()
+
+            ctx_list = [
+                {
+                    "t": round(float(r["start_sec"]), 1),
+                    "speaker": r["speaker_name"] or ep["up_name"],
+                    "text": r["content"] or "",
+                    "is_hit": int(r["id"]) in hit_ids,
+                }
+                for r in ctx_rows
+            ]
+            # 若窗口过长，围绕命中句裁剪到 max_context_lines 条
+            if len(ctx_list) > max_context_lines:
+                hit_indices = [i for i, c in enumerate(ctx_list) if c["is_hit"]]
+                center = hit_indices[0] if hit_indices else len(ctx_list) // 2
+                half = max_context_lines // 2
+                start_i = max(0, center - half)
+                end_i = min(len(ctx_list), start_i + max_context_lines)
+                ctx_list = ctx_list[start_i:end_i]
+            ep["context"] = ctx_list
+
+        inserted, skipped = ledger_db.upsert_candidates(clustered_episodes)
+        return {
+            "total_clustered": len(clustered_episodes),
+            "inserted": inserted,
+            "skipped_existing": skipped,
+            "keyword_counts": keyword_counts,
+            "tiers": list(tiers),
+            "min_priority": min_priority,
+        }
+    finally:
+        conn.close()
