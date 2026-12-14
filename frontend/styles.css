@@ -289,7 +289,7 @@ body {
   position: relative;
   display: flex;
   align-items: center;
-  width: 260px;
+  width: 215px;
 }
 .search-icon { position: absolute; left: 11px; color: var(--ink-muted); pointer-events: none; }
 .search-field input {

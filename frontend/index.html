@@ -18,7 +18,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261214j" />
+  <link rel="stylesheet" href="./styles.css?v=20261214k" />
 </head>
 <body>
   <div class="spectrum-bar" aria-hidden="true"></div>
@@ -108,6 +108,13 @@
             <option value="oldest">最早立账</option>
             <option value="recently_fulfilled">最近还债</option>
             <option value="most_mentioned">催账最多</option>
+          </select>
+
+          <select id="pageSizeSelect" class="tool-select" aria-label="每页展示条数" title="切换每页展示的账目数量">
+            <option value="20" selected>每页 20 条</option>
+            <option value="40">每页 40 条</option>
+            <option value="60">每页 60 条</option>
+            <option value="100">每页 100 条</option>
           </select>
         </div>
       </div>
@@ -333,7 +340,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=20261214j"></script>
-  <script src="./app.js?v=20261214j"></script>
+  <script src="./config.js?v=20261214k"></script>
+  <script src="./app.js?v=20261214k"></script>
 </body>
 </html>

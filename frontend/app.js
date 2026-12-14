@@ -149,6 +149,8 @@
     if (sp.get("q")) STATE.filters.q = sp.get("q");
     if (sp.get("sort")) STATE.filters.sort = sp.get("sort");
     if (sp.get("page")) STATE.filters.page = Math.max(1, Number(sp.get("page")) || 1);
+    const ps = Number(sp.get("page_size") || 0);
+    if ([20, 40, 60, 100].includes(ps)) STATE.filters.pageSize = ps;
     const item = Number(sp.get("item") || 0);
     if (item > 0) STATE.openItemId = item;
   }
@@ -162,6 +164,7 @@
     if (f.year) sp.set("year", f.year);
     if (f.q.trim()) sp.set("q", f.q.trim());
     if (f.sort && f.sort !== "newest") sp.set("sort", f.sort);
+    if (f.pageSize && f.pageSize !== 20) sp.set("page_size", String(f.pageSize));
     if (f.page > 1) sp.set("page", String(f.page));
     if (STATE.openItemId) sp.set("item", String(STATE.openItemId));
     const qs = sp.toString();
@@ -297,6 +300,8 @@
     updateSearchAffordance();
     document.getElementById("yearSelect").value = STATE.filters.year;
     document.getElementById("sortSelect").value = STATE.filters.sort;
+    const psEl = document.getElementById("pageSizeSelect");
+    if (psEl) psEl.value = String(STATE.filters.pageSize);
 
     renderToolbarFilters();
     renderBoards();
@@ -621,6 +626,12 @@
       STATE.filters.year = e.target.value;
       STATE.filters.page = 1;
       syncFilterUI();
+      fetchAndRenderItems();
+    });
+    document.getElementById("pageSizeSelect")?.addEventListener("change", (e) => {
+      const next = Number(e.target.value || 20);
+      STATE.filters.pageSize = [20, 40, 60, 100].includes(next) ? next : 20;
+      STATE.filters.page = 1;
       fetchAndRenderItems();
     });
 
