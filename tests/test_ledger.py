@@ -308,5 +308,90 @@ def test_one_click_update_and_health_audit(tmp_path: Path) -> None:
     # 3. 核查公开前端首页：结果区在总览榜之前，且绝对不含后台入口
     index_html = (base_cfg.project_root / "frontend" / "index.html").read_text(encoding="utf-8")
     assert index_html.index('id="resultsSection"') < index_html.index('id="boardsSection"')
+    assert 'id="paginationTop"' in index_html
     assert "/debug" not in index_html
     assert "/admin" not in index_html
+
+
+def test_bootstrap_live_subtitles_and_cloud_admin(tmp_path: Path) -> None:
+    corpus_path = tmp_path / "mock_corpus.db"
+    ledger_path = tmp_path / "ledger.db"
+    proj_root = tmp_path / "proj"
+    (proj_root / "frontend").mkdir(parents=True, exist_ok=True)
+    _create_mock_corpus(corpus_path)
+
+    base_cfg = load_config()
+    cfg = LedgerConfig(
+        project_root=proj_root,
+        corpus_db_path=corpus_path,
+        ledger_db_path=ledger_path,
+        exports_dir=tmp_path / "exports",
+        imports_dir=tmp_path / "imports",
+        enable_admin=True,
+        meta=base_cfg.meta,
+    )
+    db = LedgerDB(ledger_path)
+    iid, _ = db.create_or_merge_item(
+        members=["乃琳"],
+        category="song",
+        work_title="Lonely Christmas",
+        status="owed",
+        summary="粉丝点歌粤语版《Lonely Christmas》，乃琳答应先记账。",
+        confidence=0.95,
+        mention={
+            "bvid": "BV1PROMISE001",
+            "page": 1,
+            "start_sec": 1937.0,
+            "pub_date": "2026-12-02",
+            "quote": "同学我要Lonely Christmas，可以先记账",
+            "context_snapshot": [
+                {"t": 1932.0, "speaker": "乃琳", "text": "同学我要Lonely Christmas", "is_hit": False},
+                {"t": 1937.0, "speaker": "乃琳", "text": "可以先记账", "is_hit": True},
+            ],
+        },
+    )
+
+    pub_app = create_app(enable_admin=False, anti_scrape=False, serve_frontend=False, cfg=cfg)
+    pub_client = TestClient(pub_app)
+
+    # 1. 首屏聚合 bootstrap 接口：一次返回 meta + stats + items，且列表裁剪 context_snapshot 加速传输
+    boot = pub_client.get("/api/v1/bootstrap?limit=20&offset=0").json()
+    assert boot["total"] == 1
+    assert "meta" in boot and "stats" in boot
+    assert "context_snapshot" not in boot["items"][0]["mentions"][0]
+    assert "可以先记账" in boot["items"][0]["mentions"][0]["quote"]
+
+    # 2. 模拟用户在《枝江数据库》中实时修正字幕错别字
+    cconn = sqlite3.connect(str(corpus_path))
+    cconn.execute("UPDATE subtitles SET content = '已先记账啦' WHERE bvid = 'BV1PROMISE001' AND start_sec = 1937.0")
+    cconn.commit()
+    cconn.close()
+
+    # 无需重启或重新导入，记账本列表 quote 与详情 context 均毫秒级实时生效
+    list_after = pub_client.get("/api/v1/items?limit=20&offset=0").json()
+    assert "已先记账啦" in list_after["items"][0]["mentions"][0]["quote"]
+
+    detail_after = pub_client.get(f"/api/v1/items/{iid}").json()
+    m0 = detail_after["mentions"][0]
+    assert m0["context_live"] is True
+    assert any(line["text"] == "已先记账啦" for line in m0["context_snapshot"])
+    assert "已先记账啦" in m0["quote"]
+
+    # 3. 公网模式彻底隔离云端推送接口；本地管理模式可正常读写配置与状态
+    assert pub_client.get("/api/v1/admin/cloud/config").status_code == 404
+    assert pub_client.get("/api/v1/admin/cloud/status").status_code == 404
+
+    adm_app = create_app(enable_admin=True, anti_scrape=False, serve_frontend=False, cfg=cfg)
+    adm_client = TestClient(adm_app)
+    r_save = adm_client.post(
+        "/api/v1/admin/cloud/config",
+        json={
+            "cloud_host": "root@1.2.3.4",
+            "cloud_app_dir": "/opt/zhijiang-ledger",
+            "public_url": "https://zjdb.mprlzy.top/ledger",
+            "service_name": "zhijiang-ledger",
+        },
+    )
+    assert r_save.status_code == 200
+    assert r_save.json()["cloud_host"] == "root@1.2.3.4"
+    assert adm_client.get("/api/v1/admin/cloud/status").json()["running"] is False

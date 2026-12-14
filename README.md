@@ -13,7 +13,6 @@
 ## 快速开始
 
 ### 1. 本地启动
-双击 `启动枝江记账本.bat`，或在终端执行：
 ```powershell
 # 默认监听 http://127.0.0.1:8010（与枝江数据库 8000 端口隔离）
 python run.py serve
@@ -22,13 +21,14 @@ python run.py serve
 - **本地运维与审校台**：`http://127.0.0.1:8010/debug`
 
 ### 2. 日常一键增量更新
-当《枝江数据库》入库新直播后，可在 `/debug` 首页点击 **「执行一键增量更新」**，或直接双击 `一键更新枝江记账本.bat` / 运行：
+当《枝江数据库》入库新直播后，可在 `/debug` 首页点击 **「执行一键增量更新」**，或在终端运行：
 ```powershell
 python run.py update-all
 ```
 流水线会自动依次执行：**增量挖掘字幕库新场次 → BV 换源与上下文补齐 → 代码自动审校与还债线索扫描 → 打包新 Gemini 批次 → 刷新前端静态快照 → 全库健康体检**。
 
 ### 3. 一键同步上云
+支持在本地运维台 `/debug` 的 **「云端同步上云」** 页面直接一键推送（与《枝江数据库》同款，支持 SSH 免密配置与实时日志），也可使用命令行脚本：
 ```powershell
 # 同步 data/ledger.db 与静态快照并重启云端只读服务
 .\scripts\sync_ledger_to_cloud.ps1
@@ -52,6 +52,8 @@ zhijiang-ledger/
 │   ├── matcher.py                  # 还债线索检索 + B 站 BV 元数据自动查询
 │   ├── auto_reviewer.py            # 纯代码自动审校与去重引擎
 │   ├── updater.py                  # 一键增量更新流水线与全库健康巡检
+│   ├── live_corpus.py              # 与《枝江数据库》只读实时字幕联动层
+│   ├── cloud_ops.py                # 本地后端一键推送上云模块
 │   └── cli.py                      # 统一命令行入口
 ├── backend/
 │   ├── app.py                      # FastAPI（public_app 云端只读 / local_app 本地运维）
@@ -63,6 +65,5 @@ zhijiang-ledger/
 │   └── data/ledger_snapshot.json   # 公开静态快照（可纯静态降级）
 ├── scripts/sync_ledger_to_cloud.ps1
 ├── tests/test_ledger.py
-├── DEPLOY.md / Gemini网页版操作指南.md
-├── 启动枝江记账本.bat / 一键更新枝江记账本.bat
+└── DEPLOY.md / Gemini网页版操作指南.md
 ```

@@ -18,7 +18,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261214h" />
+  <link rel="stylesheet" href="./styles.css?v=20261214j" />
 </head>
 <body>
   <div class="spectrum-bar" aria-hidden="true"></div>
@@ -122,7 +122,7 @@
       </div>
 
       <div class="notice-banner" role="note">
-        <strong>收录说明：</strong>本账本记录来源于 <strong>AI 自动筛查（基于 LLM，结果可能存在误报或遗漏）</strong>与<strong>人工定期巡检</strong>，请结合原片时间戳自行核对正误；如发现错漏或已还债未更新，欢迎点此 <button type="button" class="qa-inline-link" id="noticeFeedbackBtn">联系作者反馈</button>。
+        <strong>收录说明：</strong>本账本记录来源于 <strong>AI 自动筛查（基于 LLM，结果可能存在误报或遗漏）</strong>与<strong>人工定期巡检</strong>，请结合原片时间戳核对正误；如发现错漏或已还债未更新，欢迎<button type="button" class="qa-inline-link" id="noticeFeedbackBtn">联系作者反馈</button>。
       </div>
 
       <div class="result-bar">
@@ -130,13 +130,14 @@
         <div class="result-bar-right">
           <button type="button" class="time-order-btn" id="timeOrderToggle" title="一键切换时间正序 / 倒序">按立账时间：从新到旧 ↓</button>
           <button type="button" class="time-order-btn" id="jumpBoardsBtn" title="跳转到下方成员还账进度与陈年老账榜">履约进度 &amp; 老账榜 ↓</button>
-          <span class="result-tip">点击卡片查看上下文与时间线</span>
+          <span class="result-tip">点击卡片查看实时字幕与时间线</span>
         </div>
       </div>
     </section>
 
     <!-- 2. 首屏即见：清爽双列账单卡片流 -->
     <section class="results-section" id="resultsSection" aria-label="记账明细">
+      <div class="pager pager-top" id="paginationTop"></div>
       <div class="ledger-grid" id="ledgerGrid"></div>
       <div id="emptyState" class="empty-box hidden">
         <h3>当前条件下暂无公开记录</h3>
@@ -332,7 +333,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=20261214h"></script>
-  <script src="./app.js?v=20261214h"></script>
+  <script src="./config.js?v=20261214j"></script>
+  <script src="./app.js?v=20261214j"></script>
 </body>
 </html>

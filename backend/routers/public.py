@@ -9,22 +9,15 @@ from fastapi import APIRouter, HTTPException, Query
 
 from zhijiang_ledger.config import LedgerConfig
 from zhijiang_ledger.db import LedgerDB
+from zhijiang_ledger.live_corpus import LiveSubtitleOverlay
 from zhijiang_ledger.miner import fetch_subtitle_context
 
 
 def build_public_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
     router = APIRouter(prefix="/api/v1", tags=["Public Read-Only API"])
+    overlay = LiveSubtitleOverlay(db, cfg.corpus_db_path)
 
-    @router.get("/health")
-    def health() -> Dict[str, Any]:
-        return {
-            "status": "ok",
-            "corpus_available": cfg.corpus_db_path.exists(),
-            "admin_enabled": cfg.enable_admin,
-        }
-
-    @router.get("/meta")
-    def get_meta() -> Dict[str, Any]:
+    def _build_meta() -> Dict[str, Any]:
         return {
             **cfg.meta,
             "site": {
@@ -41,21 +34,17 @@ def build_public_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
             },
         }
 
-    @router.get("/stats")
-    def get_stats() -> Dict[str, Any]:
-        return db.get_stats(include_admin=False)
-
-    @router.get("/items")
-    def list_items(
-        member: Optional[str] = Query(default=None, description="成员多选，逗号分隔如 嘉然,乃琳"),
-        category: Optional[str] = Query(default=None, description="品类多选，逗号分隔如 song,dance"),
-        status: Optional[str] = Query(default=None, description="状态多选，逗号分隔如 owed,fulfilled"),
-        strength: Optional[str] = Query(default=None, description="承诺强度 firm|casual|tease"),
-        year: Optional[str] = Query(default=None, description="立账年份 YYYY"),
-        q: str = Query(default="", description="搜索歌名/事项/原话/BV号"),
-        sort: str = Query(default="newest", description="newest|oldest|most_mentioned|recently_fulfilled"),
-        limit: int = Query(default=30, ge=1, le=200),
-        offset: int = Query(default=0, ge=0),
+    def _query_public_items(
+        *,
+        member: Optional[str],
+        category: Optional[str],
+        status: Optional[str],
+        strength: Optional[str],
+        year: Optional[str],
+        q: str,
+        sort: str,
+        limit: int,
+        offset: int,
     ) -> Dict[str, Any]:
         members = [x.strip() for x in member.split(",") if x.strip()] if member else None
         categories = [x.strip() for x in category.split(",") if x.strip()] if category else None
@@ -71,15 +60,87 @@ def build_public_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
             sort=sort,
             limit=limit,
             offset=offset,
+            include_context=False,
         )
+        overlay.apply_live_quotes_to_items(items)
         return {"total": total, "limit": limit, "offset": offset, "items": items}
+
+    @router.get("/health")
+    def health() -> Dict[str, Any]:
+        return {
+            "status": "ok",
+            "corpus_available": cfg.corpus_db_path.exists(),
+            "admin_enabled": cfg.enable_admin,
+        }
+
+    @router.get("/meta")
+    def get_meta() -> Dict[str, Any]:
+        return _build_meta()
+
+    @router.get("/stats")
+    def get_stats() -> Dict[str, Any]:
+        return overlay.get_cached_public_stats()
+
+    @router.get("/bootstrap")
+    def get_bootstrap(
+        member: Optional[str] = Query(default=None),
+        category: Optional[str] = Query(default=None),
+        status: Optional[str] = Query(default=None),
+        strength: Optional[str] = Query(default=None),
+        year: Optional[str] = Query(default=None),
+        q: str = Query(default=""),
+        sort: str = Query(default="newest"),
+        limit: int = Query(default=20, ge=1, le=200),
+        offset: int = Query(default=0, ge=0),
+    ) -> Dict[str, Any]:
+        """首屏聚合接口：一次请求返回 meta + stats + 首屏 items，减少串行 RTT."""
+        page_data = _query_public_items(
+            member=member,
+            category=category,
+            status=status,
+            strength=strength,
+            year=year,
+            q=q,
+            sort=sort,
+            limit=limit,
+            offset=offset,
+        )
+        return {
+            "meta": _build_meta(),
+            "stats": overlay.get_cached_public_stats(),
+            **page_data,
+        }
+
+    @router.get("/items")
+    def list_items(
+        member: Optional[str] = Query(default=None, description="成员多选，逗号分隔如 嘉然,乃琳"),
+        category: Optional[str] = Query(default=None, description="品类多选，逗号分隔如 song,dance"),
+        status: Optional[str] = Query(default=None, description="状态多选，逗号分隔如 owed,fulfilled"),
+        strength: Optional[str] = Query(default=None, description="承诺强度 firm|casual|tease"),
+        year: Optional[str] = Query(default=None, description="立账年份 YYYY"),
+        q: str = Query(default="", description="搜索歌名/事项/原话/BV号"),
+        sort: str = Query(default="newest", description="newest|oldest|most_mentioned|recently_fulfilled"),
+        limit: int = Query(default=30, ge=1, le=200),
+        offset: int = Query(default=0, ge=0),
+    ) -> Dict[str, Any]:
+        return _query_public_items(
+            member=member,
+            category=category,
+            status=status,
+            strength=strength,
+            year=year,
+            q=q,
+            sort=sort,
+            limit=limit,
+            offset=offset,
+        )
 
     @router.get("/items/{item_id}")
     def get_item(item_id: int) -> Dict[str, Any]:
         item = db.get_item(item_id, include_unverified_fulfillments=False)
         if not item or not item["is_public"] or item["status"] in ("pending_review", "rejected"):
             raise HTTPException(status_code=404, detail="欠账条目不存在或未公开")
-        return item
+        return overlay.enrich_item_live(item)
 
     @router.get("/context")
     def get_live_context(

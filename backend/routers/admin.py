@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -9,8 +11,15 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from zhijiang_ledger.auto_reviewer import auto_review_items
+from zhijiang_ledger.cloud_ops import (
+    load_cloud_config,
+    save_cloud_config,
+    setup_ssh_key,
+    sync_ledger_to_cloud,
+)
 from zhijiang_ledger.config import LedgerConfig
 from zhijiang_ledger.db import LedgerDB
+from zhijiang_ledger.live_corpus import LiveSubtitleOverlay
 from zhijiang_ledger.gemini_bridge import (
     GEMINI_SYSTEM_PROMPT,
     export_gemini_batches,
@@ -141,8 +150,47 @@ class BatchStatusReq(BaseModel):
     status: str
 
 
+class CloudConfigReq(BaseModel):
+    cloud_host: str = Field(min_length=1, description="例如 root@47.xx.xx.xx")
+    cloud_app_dir: str = Field(default="/opt/zhijiang-ledger")
+    public_url: str = Field(default="https://zjdb.mprlzy.top/ledger")
+    service_name: str = Field(default="zhijiang-ledger")
+
+
+class SshKeySetupReq(BaseModel):
+    cloud_host: Optional[str] = None
+    ssh_password: str = Field(min_length=1, description="仅本次请求内存使用，绝不落盘")
+
+
+class CloudPushReq(BaseModel):
+    mode: str = Field(
+        default="db_sync_only",
+        pattern="^(db_sync_only|code_only|code_and_db|full_sync)$",
+    )
+    ssh_password: Optional[str] = Field(default=None, description="未配置免密密钥时临时传入，绝不落盘")
+
+
 def build_admin_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
     router = APIRouter(prefix="/api/v1/admin", tags=["Local Admin & Gemini Workbench"])
+    overlay = LiveSubtitleOverlay(db, cfg.corpus_db_path)
+
+    cloud_lock = threading.Lock()
+    cloud_state: Dict[str, Any] = {
+        "running": False,
+        "mode": "",
+        "logs": [],
+        "last_summary": "",
+        "last_error": "",
+        "last_finished_at": None,
+        "live_stats": None,
+    }
+
+    def _cloud_log(msg: str) -> None:
+        ts = time.strftime("%H:%M:%S")
+        with cloud_lock:
+            cloud_state["logs"].append(f"[{ts}] {msg}")
+            if len(cloud_state["logs"]) > 400:
+                cloud_state["logs"] = cloud_state["logs"][-400:]
 
     @router.get("/stats")
     def admin_stats() -> Dict[str, Any]:
@@ -176,6 +224,7 @@ def build_admin_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
             limit=limit,
             offset=offset,
         )
+        overlay.apply_live_quotes_to_items(items)
         return {"total": total, "items": items}
 
     @router.post("/items")
@@ -414,5 +463,91 @@ def build_admin_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
         out = cfg.project_root / "frontend" / "data" / "ledger_snapshot.json"
         snap = db.export_public_snapshot(out, cfg.meta)
         return {"ok": True, "path": str(out), "total": snap["total"], "generated_at": snap["generated_at"]}
+
+    # --- 一键云端推送（仅本地管理模式可用） ---
+    @router.get("/cloud/config")
+    def admin_get_cloud_config() -> Dict[str, Any]:
+        return load_cloud_config(cfg.project_root)
+
+    @router.post("/cloud/config")
+    def admin_save_cloud_config(req: CloudConfigReq) -> Dict[str, Any]:
+        return save_cloud_config(
+            cfg.project_root,
+            cloud_host=req.cloud_host,
+            cloud_app_dir=req.cloud_app_dir,
+            public_url=req.public_url,
+            service_name=req.service_name,
+        )
+
+    @router.post("/cloud/setup-ssh-key")
+    def admin_setup_ssh_key(req: SshKeySetupReq) -> Dict[str, Any]:
+        conf = load_cloud_config(cfg.project_root)
+        target_host = (req.cloud_host or conf.get("cloud_host") or "").strip()
+        if not target_host:
+            raise HTTPException(status_code=400, detail="请先填写云端服务器地址")
+        logs: List[str] = []
+        try:
+            res = setup_ssh_key(target_host, req.ssh_password, logs.append)
+            return {**res, "logs": logs, "config": load_cloud_config(cfg.project_root)}
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @router.post("/cloud/run")
+    def admin_run_cloud_push(req: CloudPushReq) -> Dict[str, Any]:
+        conf = load_cloud_config(cfg.project_root)
+        if not conf.get("cloud_host"):
+            raise HTTPException(status_code=400, detail="请先配置并保存云端服务器地址")
+        with cloud_lock:
+            if cloud_state["running"]:
+                raise HTTPException(status_code=409, detail="当前已有云端同步任务正在运行，请稍候")
+            cloud_state["running"] = True
+            cloud_state["mode"] = req.mode
+            cloud_state["logs"] = []
+            cloud_state["last_summary"] = ""
+            cloud_state["last_error"] = ""
+
+        mem_pwd = req.ssh_password
+
+        def _worker() -> None:
+            mode_names = {
+                "db_sync_only": "仅推送账本数据",
+                "code_only": "仅拉取云端代码",
+                "code_and_db": "推送数据 + 拉取代码",
+                "full_sync": "一键增量更新并推送上云",
+            }
+            try:
+                res = sync_ledger_to_cloud(
+                    db,
+                    cfg,
+                    conf,
+                    mode=req.mode,
+                    password=mem_pwd,
+                    log_cb=_cloud_log,
+                )
+                ls = res.get("live_stats") or {}
+                summary = f"{mode_names.get(req.mode, req.mode)}完成（耗时 {res.get('elapsed_sec', 0)}s）"
+                if ls:
+                    summary += f" · 线上共 {ls.get('total_items', 0)} 笔，履约率 {ls.get('overall_fulfillment_rate', 0)}%"
+                with cloud_lock:
+                    cloud_state["last_summary"] = summary
+                    cloud_state["live_stats"] = res.get("live_stats")
+            except Exception as exc:
+                err_msg = str(exc).strip() or repr(exc)
+                _cloud_log(f"❌ 任务失败：{err_msg}")
+                with cloud_lock:
+                    cloud_state["last_error"] = err_msg
+                    cloud_state["last_summary"] = f"失败：{err_msg}"
+            finally:
+                with cloud_lock:
+                    cloud_state["running"] = False
+                    cloud_state["last_finished_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+
+        threading.Thread(target=_worker, daemon=True).start()
+        return {"started": True, "mode": req.mode}
+
+    @router.get("/cloud/status")
+    def admin_cloud_status() -> Dict[str, Any]:
+        with cloud_lock:
+            return dict(cloud_state)
 
     return router

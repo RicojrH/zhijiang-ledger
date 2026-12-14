@@ -197,8 +197,10 @@ body {
 .nav-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 7px 13px;
+  height: 36px;
+  padding: 0 13px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--control-bg);
@@ -206,13 +208,15 @@ body {
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
 .nav-btn:hover { border-color: var(--border-strong); background: var(--control-hover-bg); color: var(--ink); }
-.theme-btn { padding: 7px 11px; }
-.theme-icon, .nav-icon { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; }
+.theme-btn, .qa-btn { padding: 0 13px; }
+.theme-icon, .nav-icon { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; flex-shrink: 0; }
 
 /* 主内容画布 */
 .main-wrap {
@@ -253,7 +257,7 @@ body {
   background: transparent;
   color: var(--ink-secondary);
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
@@ -368,7 +372,7 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   background: var(--surface);
   color: var(--ink-secondary);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.14s ease;
@@ -395,14 +399,14 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   background: var(--surface-subtle);
 }
 .cat-pill {
-  height: 26px;
+  height: 28px;
   padding: 0 11px;
   border-radius: 999px;
   border: none;
   background: transparent;
   color: var(--ink-secondary);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.14s ease, color 0.14s ease;
@@ -434,7 +438,7 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   border: 1px solid var(--border);
   background: var(--surface-subtle);
   color: var(--ink-secondary);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 .notice-banner strong { color: var(--ink); font-weight: 600; }
@@ -559,17 +563,17 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
 
 .card-title {
   margin: 0;
-  font-size: 16.5px;
+  font-size: 17px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.42;
   color: var(--ink);
   text-wrap: pretty;
 }
 
 .card-reason {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 14.5px;
+  line-height: 1.65;
   color: var(--ink-secondary);
   text-wrap: pretty;
 }
@@ -580,10 +584,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   border-left: 2px solid color-mix(in srgb, var(--card-accent, var(--border-strong)) 45%, var(--border));
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
-.quote-text { font-size: 13px; color: var(--ink); line-height: 1.5; }
-.quote-src { font-size: 11.5px; color: var(--ink-muted); font-family: var(--font-mono); }
+.quote-text { font-size: 14.5px; color: var(--ink); line-height: 1.6; }
+.quote-src { font-size: 12px; color: var(--ink-muted); font-family: var(--font-mono); }
 
 /* 进展 / 已鸽说明 */
 .note-strip {
@@ -640,7 +644,7 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   background: transparent;
   color: var(--ink-secondary);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
@@ -675,6 +679,8 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
 .empty-reset:hover { background: var(--control-bg); }
 
 .pager { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.pager:empty { display: none; }
+.pager-top { margin-top: 0; margin-bottom: 14px; }
 .page-btn {
   min-width: 34px;
   height: 34px;
@@ -698,6 +704,41 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
 }
 .page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .page-dots { color: var(--ink-muted); padding: 0 4px; font-size: 13px; }
+
+.skeleton-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.sk-line {
+  height: 13px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--surface-subtle) 25%, var(--control-bg) 50%, var(--surface-subtle) 75%);
+  background-size: 200% 100%;
+  animation: skPulse 1.3s ease-in-out infinite;
+}
+.sk-line.is-title { height: 18px; width: 62%; }
+.sk-line.is-short { width: 42%; }
+.sk-line.is-mid { width: 85%; }
+@keyframes skPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.live-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--st-done-bg);
+  color: var(--st-done-ink);
+  margin-left: 6px;
+}
 
 /* 3. 结果下方：成员还账进度（主题色 = 已还债，纯白色 = 未还）+ 陈年老账榜 */
 .boards-section {

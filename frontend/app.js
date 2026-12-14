@@ -200,23 +200,73 @@
     });
   }
 
+  const PAGE_CACHE = new Map();
+  let activeListController = null;
+
+  function buildItemQueryParams() {
+    const f = STATE.filters;
+    const offset = (f.page - 1) * f.pageSize;
+    const params = new URLSearchParams();
+    if (f.member) params.set("member", f.member);
+    if (f.category) params.set("category", f.category);
+    if (f.status) params.set("status", f.status);
+    if (f.year) params.set("year", f.year);
+    if (f.q.trim()) params.set("q", f.q.trim());
+    params.set("sort", f.sort);
+    params.set("limit", String(f.pageSize));
+    params.set("offset", String(offset));
+    return params;
+  }
+
+  function renderLoadingSkeleton() {
+    const grid = document.getElementById("ledgerGrid");
+    if (!grid) return;
+    grid.innerHTML = Array.from({ length: 6 })
+      .map(
+        () => `<div class="skeleton-card" aria-hidden="true">
+          <div class="sk-line is-short"></div>
+          <div class="sk-line is-title"></div>
+          <div class="sk-line is-mid"></div>
+          <div class="sk-line"></div>
+        </div>`
+      )
+      .join("");
+  }
+
   async function bootstrap() {
     initTheme();
     hydrateFiltersFromUrl();
     bindControls();
+    renderLoadingSkeleton();
 
+    let bootstrappedItems = false;
     if (CFG.API_BASE === "static") {
       await loadStaticMode();
     } else {
       try {
-        const [metaRes, statsRes] = await Promise.all([
-          fetch(apiUrl("api/v1/meta"), { cache: "no-store" }),
-          fetch(apiUrl("api/v1/stats"), { cache: "no-store" }),
-        ]);
-        if (!metaRes.ok || !statsRes.ok) throw new Error("API unavailable");
-        STATE.mode = "api";
-        STATE.meta = await metaRes.json();
-        STATE.stats = await statsRes.json();
+        const params = buildItemQueryParams();
+        const qs = params.toString();
+        const res = await fetch(apiUrl(`api/v1/bootstrap?${qs}`), { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          STATE.mode = "api";
+          STATE.meta = data.meta || {};
+          STATE.stats = data.stats || {};
+          STATE.items = data.items || [];
+          STATE.total = data.total || 0;
+          PAGE_CACHE.set(qs, { items: STATE.items, total: STATE.total });
+          bootstrappedItems = true;
+        } else {
+          // 兼容旧后端：并行拉取 meta + stats
+          const [metaRes, statsRes] = await Promise.all([
+            fetch(apiUrl("api/v1/meta")),
+            fetch(apiUrl("api/v1/stats"), { cache: "no-store" }),
+          ]);
+          if (!metaRes.ok || !statsRes.ok) throw new Error("API unavailable");
+          STATE.mode = "api";
+          STATE.meta = await metaRes.json();
+          STATE.stats = await statsRes.json();
+        }
       } catch {
         await loadStaticMode();
       }
@@ -251,7 +301,13 @@
     renderToolbarFilters();
     renderBoards();
     syncFilterUI();
-    await fetchAndRenderItems();
+    if (bootstrappedItems) {
+      syncUrlFromFilters();
+      renderItems();
+      renderPagination();
+    } else {
+      await fetchAndRenderItems();
+    }
 
     if (STATE.openItemId) {
       openItemDetail(STATE.openItemId);
@@ -622,19 +678,31 @@
     const offset = (f.page - 1) * f.pageSize;
 
     if (STATE.mode === "api") {
-      const params = new URLSearchParams();
-      if (f.member) params.set("member", f.member);
-      if (f.category) params.set("category", f.category);
-      if (f.status) params.set("status", f.status);
-      if (f.year) params.set("year", f.year);
-      if (f.q.trim()) params.set("q", f.q.trim());
-      params.set("sort", f.sort);
-      params.set("limit", String(f.pageSize));
-      params.set("offset", String(offset));
-      const res = await fetch(apiUrl(`api/v1/items?${params.toString()}`), { cache: "no-store" });
-      const data = await res.json();
-      STATE.items = data.items || [];
-      STATE.total = data.total || 0;
+      const qs = buildItemQueryParams().toString();
+      if (PAGE_CACHE.has(qs)) {
+        const hit = PAGE_CACHE.get(qs);
+        STATE.items = hit.items;
+        STATE.total = hit.total;
+        renderItems();
+        renderPagination();
+        return;
+      }
+      if (activeListController) activeListController.abort();
+      activeListController = new AbortController();
+      try {
+        const res = await fetch(apiUrl(`api/v1/items?${qs}`), {
+          cache: "no-store",
+          signal: activeListController.signal,
+        });
+        const data = await res.json();
+        STATE.items = data.items || [];
+        STATE.total = data.total || 0;
+        if (PAGE_CACHE.size > 40) PAGE_CACHE.clear();
+        PAGE_CACHE.set(qs, { items: STATE.items, total: STATE.total });
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        throw err;
+      }
     } else {
       let list = [...(STATE.staticData?.items || [])];
       if (f.member) list = list.filter((it) => (it.members || []).includes(f.member));
@@ -797,9 +865,12 @@
   }
 
   function renderPagination() {
-    const el = document.getElementById("pagination");
+    const containers = [document.getElementById("paginationTop"), document.getElementById("pagination")].filter(Boolean);
     const totalPages = Math.max(1, Math.ceil(STATE.total / STATE.filters.pageSize));
-    if (totalPages <= 1) { el.innerHTML = ""; return; }
+    if (totalPages <= 1) {
+      containers.forEach((el) => { el.innerHTML = ""; });
+      return;
+    }
     const cur = STATE.filters.page;
 
     const pages = [];
@@ -808,7 +879,7 @@
       else if (pages[pages.length - 1] !== "...") pages.push("...");
     }
 
-    el.innerHTML =
+    const html =
       `<button type="button" class="page-btn" ${cur <= 1 ? "disabled" : ""} data-go-page="${cur - 1}">上一页</button>` +
       pages
         .map((p) =>
@@ -819,33 +890,22 @@
         .join("") +
       `<button type="button" class="page-btn" ${cur >= totalPages ? "disabled" : ""} data-go-page="${cur + 1}">下一页</button>`;
 
-    el.querySelectorAll("[data-go-page]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = Number(btn.dataset.goPage);
-        if (target >= 1 && target <= totalPages && target !== STATE.filters.page) {
-          STATE.filters.page = target;
-          fetchAndRenderItems();
-          smoothScrollToEl(document.getElementById("resultsSection"));
-        }
+    containers.forEach((el) => {
+      el.innerHTML = html;
+      el.querySelectorAll("[data-go-page]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = Number(btn.dataset.goPage);
+          if (target >= 1 && target <= totalPages && target !== STATE.filters.page) {
+            STATE.filters.page = target;
+            fetchAndRenderItems();
+            smoothScrollToEl(document.getElementById("resultsSection"));
+          }
+        });
       });
     });
   }
 
-  async function openItemDetail(itemId) {
-    let item = STATE.items.find((x) => x.id === itemId);
-    if (STATE.mode === "api") {
-      try {
-        const res = await fetch(apiUrl(`api/v1/items/${itemId}`), { cache: "no-store" });
-        if (res.ok) item = await res.json();
-      } catch {}
-    } else if (!item && STATE.staticData?.items) {
-      item = STATE.staticData.items.find((x) => x.id === itemId);
-    }
-    if (!item) return;
-
-    STATE.openItemId = item.id;
-    syncUrlFromFilters();
-
+  function renderDetailModalContent(item, { loadingContext = false } = {}) {
     const cat = catInfo(item.category);
     document.getElementById("modalBadges").innerHTML = `
       ${(item.members || []).map((m) => `<span class="member-tag" style="${memberVars(m)}"><span class="dot"></span>${esc(m)}</span>`).join(`<span class="meta-sep">+</span>`)}
@@ -898,16 +958,21 @@
             </div>`
           )
           .join("");
+        const ctxBlock = ctxLines
+          ? `<div class="ctx-box">${ctxLines}</div>`
+          : loadingContext
+            ? `<div class="ctx-box"><div class="empty-mini">正在同步《枝江数据库》实时字幕上下文…</div></div>`
+            : "";
         return `<div class="timeline-node">
           <div class="tl-head">
-            <span><b>${esc(MENTION_TYPE_LABEL[m.mention_type] || "记账")}</b> · ${esc(m.pub_date)} · ${esc(m.up_name || "")}直播间</span>
+            <span><b>${esc(MENTION_TYPE_LABEL[m.mention_type] || "记账")}</b> · ${esc(m.pub_date)} · ${esc(m.up_name || "")}直播间${m.context_live ? `<span class="live-tag" title="直接读取自《枝江数据库》最新字幕">实时字幕</span>` : ""}</span>
             <div class="tl-links">
               ${mj.href ? `<a class="text-act primary" href="${esc(mj.href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">空降原片 (${fmtSec(m.start_sec)}) ↗</a>` : ""}
               ${m.bvid ? `<a class="text-act" href="${esc(buildCorpusSessionUrl(m.bvid))}" target="_blank" rel="noopener noreferrer">查本场字幕</a>` : ""}
             </div>
           </div>
           <div>“${esc(m.quote)}”</div>
-          ${ctxLines ? `<div class="ctx-box">${ctxLines}</div>` : ""}
+          ${ctxBlock}
         </div>`;
       })
       .join("");
@@ -921,7 +986,36 @@
         <div class="timeline">${mentionsHtml || `<div class="empty-mini">暂无原话记录</div>`}</div>
       </div>
     `;
-    document.getElementById("detailModal").classList.remove("hidden");
+  }
+
+  async function openItemDetail(itemId) {
+    let item = STATE.items.find((x) => x.id === itemId);
+    if (!item && STATE.mode === "static" && STATE.staticData?.items) {
+      item = STATE.staticData.items.find((x) => x.id === itemId);
+    }
+
+    STATE.openItemId = itemId;
+    syncUrlFromFilters();
+
+    if (item) {
+      renderDetailModalContent(item, { loadingContext: STATE.mode === "api" });
+      document.getElementById("detailModal").classList.remove("hidden");
+    }
+
+    if (STATE.mode === "api") {
+      try {
+        const res = await fetch(apiUrl(`api/v1/items/${itemId}`), { cache: "no-store" });
+        if (res.ok) {
+          const fresh = await res.json();
+          if (STATE.openItemId === itemId) {
+            renderDetailModalContent(fresh, { loadingContext: false });
+            document.getElementById("detailModal").classList.remove("hidden");
+          }
+          return;
+        }
+      } catch {}
+    }
+    if (!item) return;
   }
 
   document.addEventListener("DOMContentLoaded", bootstrap);

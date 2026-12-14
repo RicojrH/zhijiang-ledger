@@ -733,6 +733,7 @@ class LedgerDB:
         sort: str = "newest",
         limit: int = 50,
         offset: int = 0,
+        include_context: bool = True,
     ) -> Tuple[List[Dict[str, Any]], int]:
         where: List[str] = []
         params: List[Any] = []
@@ -830,7 +831,12 @@ class LedgerDB:
                     fulfill_by_item[int(f["item_id"])].append(f)
 
         items = [
-            self._hydrate_item(r, mentions_by_item.get(int(r["id"]), []), fulfill_by_item.get(int(r["id"]), []))
+            self._hydrate_item(
+                r,
+                mentions_by_item.get(int(r["id"]), []),
+                fulfill_by_item.get(int(r["id"]), []),
+                include_context=include_context,
+            )
             for r in rows
         ]
         return items, int(total)
@@ -840,6 +846,8 @@ class LedgerDB:
         row: sqlite3.Row,
         mentions: Sequence[sqlite3.Row],
         fulfillments: Sequence[sqlite3.Row],
+        *,
+        include_context: bool = True,
     ) -> Dict[str, Any]:
         members = _json_loads(row["members_json"], [])
         first_d = row["first_promised_date"] or ""
@@ -856,7 +864,10 @@ class LedgerDB:
         m_list = []
         for m in mentions:
             md = dict(m)
-            md["context_snapshot"] = _json_loads(md.get("context_snapshot"), [])
+            if include_context:
+                md["context_snapshot"] = _json_loads(md.get("context_snapshot"), [])
+            else:
+                md.pop("context_snapshot", None)
             md["bili_url"] = make_bili_url(md.get("bvid", ""), md.get("page", 1), md.get("start_sec", 0.0))
             m_list.append(md)
 

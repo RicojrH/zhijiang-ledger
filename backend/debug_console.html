@@ -225,7 +225,8 @@
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="update">一键更新与巡检</button>
       <button type="button" class="tab-btn" data-tab="review">账目审校与管理</button>
-      <button type="button" class="tab-btn" data-tab="tools">手动记账与批次档案</button>
+      <button type="button" class="tab-btn" data-tab="cloud">云端同步上云</button>
+      <button type="button" class="tab-btn" data-tab="tools">手动记账与单独工具</button>
     </div>
   </header>
 
@@ -244,6 +245,7 @@
           </div>
           <div class="row" style="flex-shrink:0;">
             <button type="button" class="btn lg green" id="oneClickBtn">执行一键增量更新</button>
+            <button type="button" class="btn lg" id="heroPushCloudBtn" title="一键推送最新账本数据到线上服务器并热重启">☁️ 一键推送到云端</button>
           </div>
         </div>
 
@@ -324,7 +326,7 @@
           </div>
           <div class="row" style="margin-top:12px;">
             <button type="button" class="btn sec sm" id="exportBtn">再导出 5 个新批次</button>
-            <span style="font-size:12px;color:var(--muted);">服务器同步脚本：<code>scripts\sync_ledger_to_cloud.ps1</code></span>
+            <button type="button" class="btn sec sm" id="gotoCloudTabBtn">前往云端同步设置 →</button>
           </div>
         </div>
       </div>
@@ -381,7 +383,60 @@
       <div id="itemsList"></div>
     </section>
 
-    <!-- TAB 3: 手动记账与单独工具 -->
+    <!-- TAB 3: 云端同步上云（与《枝江数据库》同款一键推送中心） -->
+    <section id="tab-cloud" class="hidden">
+      <div class="grid-2">
+        <div class="panel">
+          <h3>1. 云端服务器连接（密码绝不落盘、绝不进 Git）</h3>
+          <p class="sub-desc" id="sshKeyStatus">正在检测本机 SSH 免密密钥状态…</p>
+          <div class="form-grid">
+            <label class="field">服务器地址（user@IP）
+              <input id="cloudHost" type="text" placeholder="root@47.xx.xx.xx" />
+            </label>
+            <label class="field">远程项目目录
+              <input id="cloudAppDir" type="text" value="/opt/zhijiang-ledger" />
+            </label>
+          </div>
+          <div class="form-grid">
+            <label class="field">公开站点地址
+              <input id="cloudPublicUrl" type="text" value="https://zjdb.mprlzy.top/ledger" />
+            </label>
+            <label class="field">systemd 服务名
+              <input id="cloudServiceName" type="text" value="zhijiang-ledger" />
+            </label>
+          </div>
+          <label class="field">临时 SSH 密码（仅本次内存使用；配置免密后可留空）
+            <input id="cloudSshPwd" type="password" placeholder="已配置免密密钥时无需填写" />
+          </label>
+          <div class="row" style="margin-top:10px;">
+            <button type="button" class="btn sec" id="saveCloudCfgBtn">保存服务器配置</button>
+            <button type="button" class="btn" id="setupSshKeyBtn">一键配置 SSH 免密登录</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>2. 一键云端推送中心</h3>
+          <p class="sub-desc">自动执行 SQLite WAL checkpoint、刷新静态快照、原子上传至云服务器、重启只读服务并回验线上接口。</p>
+          <div class="row" style="gap:8px;margin-bottom:12px;">
+            <button type="button" class="btn green" data-cloud-mode="db_sync_only" title="仅推送最新账本数据库与快照并重启云端服务">☁️ 仅推送账本数据到云端</button>
+            <button type="button" class="btn" data-cloud-mode="code_and_db" title="拉取 GitHub 最新代码 + 推送最新账本数据并重启云端服务">推送数据 + 拉取代码并重启</button>
+            <button type="button" class="btn sec" data-cloud-mode="code_only" title="仅拉取 GitHub 最新代码并重启云端服务">仅拉取云端最新代码</button>
+            <button type="button" class="btn sec" data-cloud-mode="full_sync" title="先在本地跑一次一键增量更新，再自动拉代码并推送最新数据上云">本地增量更新 + 同步上云</button>
+          </div>
+          <div id="cloudStatusText" style="font-size:13px;color:var(--muted);padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);">空闲</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="row-between" style="margin-bottom:6px;">
+          <h3 style="margin:0;">云端同步实时日志</h3>
+          <button type="button" class="btn sec sm" id="pollCloudBtn">刷新日志</button>
+        </div>
+        <pre id="cloudLog" class="log-box" style="margin-top:0;">暂无云端同步日志。</pre>
+      </div>
+    </section>
+
+    <!-- TAB 4: 手动记账与单独工具 -->
     <section id="tab-tools" class="hidden">
       <div class="grid-2">
         <div class="panel">
@@ -574,14 +629,130 @@
     }
 
     // Tabs
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      ["update", "review", "cloud", "tools"].forEach(t => document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName));
+      if (tabName === "review") loadItems();
+      if (tabName === "cloud") loadCloudPanel();
+    }
     document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        ["update", "review", "tools"].forEach(t => document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== btn.dataset.tab));
-        if (btn.dataset.tab === "review") loadItems();
-      });
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
+    document.getElementById("gotoCloudTabBtn").addEventListener("click", () => switchTab("cloud"));
+    document.getElementById("heroPushCloudBtn").addEventListener("click", async () => {
+      switchTab("cloud");
+      await loadCloudPanel();
+      runCloudJob("db_sync_only");
+    });
+
+    // 云端同步面板逻辑
+    let cloudPollTimer = null;
+    async function loadCloudPanel() {
+      try {
+        const cfg = await api("api/v1/admin/cloud/config");
+        document.getElementById("cloudHost").value = cfg.cloud_host || "";
+        document.getElementById("cloudAppDir").value = cfg.cloud_app_dir || "/opt/zhijiang-ledger";
+        document.getElementById("cloudPublicUrl").value = cfg.public_url || "https://zjdb.mprlzy.top/ledger";
+        document.getElementById("cloudServiceName").value = cfg.service_name || "zhijiang-ledger";
+        const keyEl = document.getElementById("sshKeyStatus");
+        if (cfg.has_ssh_key) {
+          keyEl.innerHTML = `<span style="color:var(--ok);font-weight:600;">✓ 已检测到本机 SSH 密钥</span>（<code>${esc(cfg.ssh_key_path)}</code>），支持免密推送。`;
+        } else {
+          keyEl.innerHTML = `<span style="color:var(--warn);font-weight:600;">尚未检测到本机 SSH 密钥</span>，可填一次密码后点击「一键配置 SSH 免密登录」。`;
+        }
+      } catch (err) {
+        toast("读取云端配置失败: " + err.message);
+      }
+      await pollCloudStatus();
+    }
+
+    async function pollCloudStatus() {
+      try {
+        const st = await api("api/v1/admin/cloud/status");
+        const stEl = document.getElementById("cloudStatusText");
+        const logEl = document.getElementById("cloudLog");
+        document.querySelectorAll("[data-cloud-mode]").forEach(b => { b.disabled = Boolean(st.running); });
+        document.getElementById("heroPushCloudBtn").disabled = Boolean(st.running);
+        if (st.running) {
+          stEl.innerHTML = `<b style="color:var(--primary);">⏳ 正在推送上云</b>（模式：${esc(st.mode)}）…`;
+          if (!cloudPollTimer) cloudPollTimer = setInterval(pollCloudStatus, 1500);
+        } else {
+          if (cloudPollTimer) { clearInterval(cloudPollTimer); cloudPollTimer = null; }
+          if (st.last_error) {
+            stEl.innerHTML = `<b style="color:var(--danger);">❌ ${esc(st.last_summary || st.last_error)}</b>${st.last_finished_at ? ` · ${esc(st.last_finished_at)}` : ""}`;
+          } else if (st.last_summary) {
+            stEl.innerHTML = `<b style="color:var(--ok);">✅ ${esc(st.last_summary)}</b>${st.last_finished_at ? ` · ${esc(st.last_finished_at)}` : ""}`;
+          } else {
+            stEl.textContent = "空闲，等待推送指令。";
+          }
+        }
+        if (st.logs && st.logs.length) {
+          logEl.textContent = st.logs.join("\n");
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+      } catch {}
+    }
+
+    async function runCloudJob(mode) {
+      const host = document.getElementById("cloudHost").value.trim();
+      if (!host) {
+        toast("请先填写并保存云端服务器地址");
+        return;
+      }
+      try {
+        const pwd = document.getElementById("cloudSshPwd").value;
+        await api("api/v1/admin/cloud/run", {
+          method: "POST",
+          body: JSON.stringify({ mode, ssh_password: pwd || null }),
+        });
+        document.getElementById("cloudSshPwd").value = "";
+        toast("已启动云端推送任务");
+        await pollCloudStatus();
+      } catch (err) {
+        toast("启动推送失败: " + err.message);
+      }
+    }
+
+    document.getElementById("saveCloudCfgBtn").addEventListener("click", async () => {
+      try {
+        await api("api/v1/admin/cloud/config", {
+          method: "POST",
+          body: JSON.stringify({
+            cloud_host: document.getElementById("cloudHost").value.trim(),
+            cloud_app_dir: document.getElementById("cloudAppDir").value.trim() || "/opt/zhijiang-ledger",
+            public_url: document.getElementById("cloudPublicUrl").value.trim() || "https://zjdb.mprlzy.top/ledger",
+            service_name: document.getElementById("cloudServiceName").value.trim() || "zhijiang-ledger",
+          }),
+        });
+        toast("云端服务器配置已保存到本地 .cloud_sync.env");
+        await loadCloudPanel();
+      } catch (err) { toast("保存失败: " + err.message); }
+    });
+
+    document.getElementById("setupSshKeyBtn").addEventListener("click", async (e) => {
+      const pwd = document.getElementById("cloudSshPwd").value;
+      const host = document.getElementById("cloudHost").value.trim();
+      if (!host) return toast("请先填写服务器地址");
+      if (!pwd) return toast("首次配置免密登录请先在密码框输入一次 SSH 密码");
+      e.target.disabled = true;
+      try {
+        const res = await api("api/v1/admin/cloud/setup-ssh-key", {
+          method: "POST",
+          body: JSON.stringify({ cloud_host: host, ssh_password: pwd }),
+        });
+        document.getElementById("cloudSshPwd").value = "";
+        document.getElementById("cloudLog").textContent = (res.logs || []).join("\n");
+        toast("SSH 免密登录配置成功！");
+        await loadCloudPanel();
+      } catch (err) {
+        toast("免密配置失败: " + err.message);
+      } finally { e.target.disabled = false; }
+    });
+
+    document.querySelectorAll("[data-cloud-mode]").forEach(btn => {
+      btn.addEventListener("click", () => runCloudJob(btn.dataset.cloudMode));
+    });
+    document.getElementById("pollCloudBtn").addEventListener("click", pollCloudStatus);
 
     async function refreshOverview() {
       const [ov, st] = await Promise.all([api("api/v1/admin/sync-overview"), api("api/v1/admin/stats")]);
