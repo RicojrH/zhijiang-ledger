@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from urllib.parse import parse_qs, urlsplit
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -29,7 +31,7 @@ from zhijiang_ledger.gemini_bridge import (
     import_gemini_response,
 )
 from zhijiang_ledger.matcher import lookup_bvid_info, match_fulfillments_from_corpus
-from zhijiang_ledger.miner import mine_candidates
+from zhijiang_ledger.miner import fetch_subtitle_context, mine_candidates
 from zhijiang_ledger.updater import (
     audit_ledger_health,
     backfill_missing_contexts,
@@ -78,6 +80,45 @@ class MentionCreateReq(BaseModel):
     speaker_name: str = ""
     video_title: str = ""
     quote: str = ""
+
+
+class MentionPatchReq(BaseModel):
+    mention_type: Optional[str] = None
+    bvid: Optional[str] = None
+    page: Optional[int] = None
+    start_sec: Optional[float] = None
+    pub_date: Optional[str] = None
+    up_name: Optional[str] = None
+    speaker_name: Optional[str] = None
+    video_title: Optional[str] = None
+    quote: Optional[str] = None
+
+
+_BVID_EXTRACT_RE = re.compile(r"(BV1[0-9A-Za-z]{9,12})")
+
+
+def _normalize_bili_link_fields(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """若 bvid 字段粘贴了完整 B 站链接（含 ?p=2&t=123），自动拆解出 BV 号、分 P 与起始秒数."""
+    raw_bv = str(payload.get("bvid") or "").strip()
+    if not raw_bv:
+        return payload
+    m = _BVID_EXTRACT_RE.search(raw_bv)
+    if not m:
+        return payload
+    out = dict(payload)
+    out["bvid"] = m.group(1)
+    if "://" in raw_bv or "?" in raw_bv:
+        qs = parse_qs(urlsplit(raw_bv).query, keep_blank_values=False)
+        if qs.get("p") and str(qs["p"][0]).isdigit() and not payload.get("_explicit_page"):
+            out["page"] = max(1, int(qs["p"][0]))
+        if qs.get("t"):
+            try:
+                t_val = float(qs["t"][0])
+                if t_val >= 0 and (payload.get("start_sec") in (None, 0, 0.0)):
+                    out["start_sec"] = t_val
+            except Exception:
+                pass
+    return out
 
 
 class FulfillmentCreateReq(BaseModel):
@@ -284,9 +325,37 @@ def build_admin_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
 
     @router.post("/items/{item_id}/mentions")
     def admin_add_mention(item_id: int, req: MentionCreateReq) -> Dict[str, Any]:
-        item = db.add_mention(item_id, req.model_dump())
+        payload = _normalize_bili_link_fields(req.model_dump())
+        if payload.get("bvid") and cfg.corpus_db_path.exists():
+            ctx = fetch_subtitle_context(
+                cfg.corpus_db_path,
+                payload["bvid"],
+                int(payload.get("page") or 1),
+                float(payload.get("start_sec") or 0.0),
+            )
+            if ctx:
+                payload["context_snapshot"] = ctx
+        item = db.add_mention(item_id, payload)
         if not item:
             raise HTTPException(status_code=404, detail="条目不存在")
+        return item
+
+    @router.patch("/mentions/{mention_id}")
+    def admin_patch_mention(mention_id: int, req: MentionPatchReq) -> Dict[str, Any]:
+        payload = _normalize_bili_link_fields(req.model_dump(exclude_unset=True))
+        ctx_snap = None
+        if payload.get("bvid") and cfg.corpus_db_path.exists():
+            ctx = fetch_subtitle_context(
+                cfg.corpus_db_path,
+                str(payload["bvid"]),
+                int(payload.get("page") or 1),
+                float(payload.get("start_sec") or 0.0),
+            )
+            if ctx:
+                ctx_snap = ctx
+        item = db.update_mention(mention_id, payload, context_snapshot=ctx_snap)
+        if not item:
+            raise HTTPException(status_code=404, detail="证据不存在")
         return item
 
     @router.delete("/mentions/{mention_id}")

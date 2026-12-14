@@ -594,6 +594,45 @@ class LedgerDB:
             self._recompute_item_dates_conn(conn, item_id)
         return self.get_item(item_id)
 
+    def update_mention(
+        self,
+        mention_id: int,
+        patch: Dict[str, Any],
+        *,
+        context_snapshot: Optional[List[Dict[str, Any]]] = None,
+    ) -> Optional[Dict[str, Any]]:
+        with self.connect() as conn:
+            row = conn.execute("SELECT * FROM ledger_mentions WHERE id = ?", (int(mention_id),)).fetchone()
+            if not row:
+                return None
+            item_id = int(row["item_id"])
+            sets: List[str] = []
+            params: List[Any] = []
+            for field in ("mention_type", "bvid", "pub_date", "up_name", "speaker_name", "video_title", "quote"):
+                if field in patch and patch[field] is not None:
+                    val = str(patch[field]).strip()
+                    if field == "mention_type" and val not in VALID_MENTION_TYPES:
+                        continue
+                    sets.append(f"{field} = ?")
+                    params.append(val)
+            if "page" in patch and patch["page"] is not None:
+                sets.append("page = ?")
+                params.append(max(1, int(patch["page"])))
+            if "start_sec" in patch and patch["start_sec"] is not None:
+                sets.append("start_sec = ?")
+                params.append(max(0.0, float(patch["start_sec"])))
+            if "end_sec" in patch and patch["end_sec"] is not None:
+                sets.append("end_sec = ?")
+                params.append(max(0.0, float(patch["end_sec"])))
+            if context_snapshot is not None:
+                sets.append("context_snapshot = ?")
+                params.append(json.dumps(context_snapshot, ensure_ascii=False))
+            if sets:
+                params.append(int(mention_id))
+                conn.execute(f"UPDATE ledger_mentions SET {', '.join(sets)} WHERE id = ?", params)
+                self._recompute_item_dates_conn(conn, item_id)
+        return self.get_item(item_id)
+
     def delete_mention(self, mention_id: int) -> bool:
         with self.connect() as conn:
             row = conn.execute("SELECT item_id FROM ledger_mentions WHERE id = ?", (int(mention_id),)).fetchone()

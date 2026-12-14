@@ -624,5 +624,23 @@ def test_gemini_web_ai_review_workflow(tmp_path: Path) -> None:
     assert "AI复审留审" in db.get_item(id_keep)["note"]
     assert (proj_root / "frontend" / "data" / "ledger_snapshot.json").exists()
 
+    # 测试后台修改记账原因对应的 B 站链接与原话（支持直接粘贴完整 URL 自动拆解 BV/分P/秒数）
+    m_id = db.get_item(id_app)["mentions"][0]["id"]
+    upd_m = client.patch(
+        f"/api/v1/admin/mentions/{m_id}",
+        json={
+            "bvid": "https://www.bilibili.com/video/BV1REMIND0002/?p=1&t=500",
+            "pub_date": "2026-12-05",
+            "quote": "修改后的原话链接",
+        },
+    )
+    assert upd_m.status_code == 200
+    patched_m = upd_m.json()["mentions"][0]
+    assert patched_m["bvid"] == "BV1REMIND0002"
+    assert patched_m["start_sec"] == 500.0
+    assert patched_m["quote"] == "修改后的原话链接"
+    assert len(patched_m["context_snapshot"]) >= 1
+
+
 
 

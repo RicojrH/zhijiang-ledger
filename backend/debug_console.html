@@ -627,6 +627,40 @@
     </div>
   </div>
 
+  <!-- 编辑/新增记账原话与B站链接弹窗 -->
+  <div id="mentionModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h3 id="mentionModalTitle" style="margin:0">修改记账原因原话与 B 站链接</h3>
+        <button type="button" class="btn sec sm" id="closeMentionModal">关闭</button>
+      </div>
+      <form id="mentionForm">
+        <input type="hidden" name="item_id" />
+        <input type="hidden" name="mention_id" />
+        <div class="form-grid">
+          <label class="field">记录类型
+            <select name="mention_type">
+              <option value="origin">首次记账 (origin)</option>
+              <option value="remind">催账 / 重提 (remind)</option>
+              <option value="progress">进度更新 (progress)</option>
+            </select>
+          </label>
+          <label class="field">直播日期<input name="pub_date" type="date" /></label>
+          <label class="field" style="grid-column:1/-1;">BV 号或直接粘贴完整 B 站链接（自动识别分P和秒数）
+            <input name="bvid" placeholder="如 BV1xx... 或 https://www.bilibili.com/video/BV1xx/?p=2&t=120" />
+          </label>
+          <label class="field">分 P<input name="page" type="number" min="1" value="1" /></label>
+          <label class="field">空降秒数<input name="start_sec" type="number" step="0.1" min="0" value="0" /></label>
+          <label class="field">直播间 UP<input name="up_name" placeholder="如 乃琳" /></label>
+          <label class="field">发言人<input name="speaker_name" placeholder="可选" /></label>
+        </div>
+        <label class="field">原片/回放标题<input name="video_title" placeholder="可选" /></label>
+        <label class="field">原话引用<textarea name="quote" rows="2" placeholder="主播当时的原话"></textarea></label>
+        <button type="submit" class="btn">保存链接与原话</button>
+      </form>
+    </div>
+  </div>
+
   <script>
     const ST = { status: "owed", member: "", q: "", items: [], batches: [] };
     const CAT = { song: "歌曲演唱", dance: "舞蹈翻跳", stream_plan: "直播企划", other: "其它约定" };
@@ -962,6 +996,8 @@
               ${url ? `<a class="link-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">▶ 空降 B 站原片 ↗</a>` : ""}
               ${url ? `<button type="button" class="link-btn" data-copy="${esc(url)}">复制空降链接</button>` : ""}
               ${m.bvid ? `<a class="link-btn" href="${esc(corpusUrl(m.bvid))}" target="_blank" rel="noopener noreferrer">字幕库查本场 ↗</a>` : ""}
+              <button type="button" class="link-btn" data-edit-mention="${it.id}:${m.id}">修改链接/原话</button>
+              <button type="button" class="link-btn danger" data-del-mention="${m.id}">删除</button>
             </div>
           </div>`;
         }).join("");
@@ -1019,6 +1055,7 @@
             </div>
             <div class="row">
               <button type="button" class="link-btn" data-edit="${it.id}">编辑</button>
+              <button type="button" class="link-btn" data-add-mention="${it.id}">+ 补充原话/链接</button>
               <button type="button" class="link-btn" data-add-ful="${it.id}">+ 挂接成果</button>
               <button type="button" class="link-btn" data-merge="${it.id}">合并</button>
               <button type="button" class="link-btn danger" data-del="${it.id}">删除</button>
@@ -1073,6 +1110,44 @@
         if (!dst || dst === src) return;
         await api(`api/v1/admin/items/${dst}/merge`, { method: "POST", body: JSON.stringify({ source_id: src }) });
         toast(`已合并 #${src} -> #${dst}`); await Promise.all([refreshOverview(), loadItems()]);
+      }));
+      el.querySelectorAll("[data-edit-mention]").forEach(b => b.addEventListener("click", () => {
+        const [itemId, mentionId] = b.dataset.editMention.split(":").map(Number);
+        const it = ST.items.find(x => x.id === itemId);
+        const m = (it?.mentions || []).find(x => x.id === mentionId);
+        if (!it || !m) return;
+        const f = document.getElementById("mentionForm");
+        f.reset();
+        f.elements.item_id.value = it.id;
+        f.elements.mention_id.value = m.id;
+        f.elements.mention_type.value = m.mention_type || "origin";
+        f.elements.pub_date.value = m.pub_date || "";
+        f.elements.bvid.value = m.bvid || "";
+        f.elements.page.value = m.page || 1;
+        f.elements.start_sec.value = m.start_sec || 0;
+        f.elements.up_name.value = m.up_name || "";
+        f.elements.speaker_name.value = m.speaker_name || "";
+        f.elements.video_title.value = m.video_title || "";
+        f.elements.quote.value = m.quote || "";
+        document.getElementById("mentionModalTitle").textContent = `修改 #${it.id} 的原话与 B 站链接`;
+        document.getElementById("mentionModal").classList.remove("hidden");
+      }));
+      el.querySelectorAll("[data-add-mention]").forEach(b => b.addEventListener("click", () => {
+        const it = ST.items.find(x => x.id === Number(b.dataset.addMention));
+        if (!it) return;
+        const f = document.getElementById("mentionForm");
+        f.reset();
+        f.elements.item_id.value = it.id;
+        f.elements.mention_id.value = "";
+        f.elements.mention_type.value = (it.mentions || []).length ? "remind" : "origin";
+        f.elements.up_name.value = (it.members || [])[0] || "";
+        document.getElementById("mentionModalTitle").textContent = `为 #${it.id} 补充记账原话与链接`;
+        document.getElementById("mentionModal").classList.remove("hidden");
+      }));
+      el.querySelectorAll("[data-del-mention]").forEach(b => b.addEventListener("click", async () => {
+        if (!confirm("确定删除这条原话/链接记录？")) return;
+        await api(`api/v1/admin/mentions/${b.dataset.delMention}`, { method: "DELETE" });
+        toast("已删除原话记录"); await Promise.all([refreshOverview(), loadItems()]);
       }));
       el.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", async () => {
         const id = Number(b.dataset.del);
@@ -1301,6 +1376,35 @@
       });
       document.getElementById("editModal").classList.add("hidden");
       toast(`#${id} 修改已保存`);
+      await Promise.all([refreshOverview(), loadItems()]);
+    });
+
+    // Mention modal
+    document.getElementById("closeMentionModal").addEventListener("click", () => document.getElementById("mentionModal").classList.add("hidden"));
+    document.getElementById("mentionForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const itemId = Number(fd.get("item_id"));
+      const mentionId = Number(fd.get("mention_id") || 0);
+      const payload = {
+        mention_type: String(fd.get("mention_type") || "origin"),
+        pub_date: String(fd.get("pub_date") || ""),
+        bvid: String(fd.get("bvid") || "").trim(),
+        page: Number(fd.get("page") || 1),
+        start_sec: Number(fd.get("start_sec") || 0),
+        up_name: String(fd.get("up_name") || "").trim(),
+        speaker_name: String(fd.get("speaker_name") || "").trim(),
+        video_title: String(fd.get("video_title") || "").trim(),
+        quote: String(fd.get("quote") || "").trim(),
+      };
+      if (mentionId > 0) {
+        await api(`api/v1/admin/mentions/${mentionId}`, { method: "PATCH", body: JSON.stringify(payload) });
+        toast(`#${itemId} 的原话与 B 站链接已更新`);
+      } else {
+        await api(`api/v1/admin/items/${itemId}/mentions`, { method: "POST", body: JSON.stringify(payload) });
+        toast(`已为 #${itemId} 补充原话与 B 站链接`);
+      }
+      document.getElementById("mentionModal").classList.add("hidden");
       await Promise.all([refreshOverview(), loadItems()]);
     });
 
