@@ -218,7 +218,7 @@
         <span class="pill ok" id="pHealth">体检 —</span>
         <span class="pill" id="pPublic">公开 —</span>
         <button type="button" class="pill warn" id="pPending" title="点击切到待审列表">待审 —</button>
-        <span class="pill" id="pUnver">待确认线索 —</span>
+        <button type="button" class="pill warn" id="pUnver" title="点击筛选带待确认还债线索的条目">待确认线索 —</button>
         <a class="pill link" href="./" target="_blank" rel="noopener noreferrer">打开公开记账本 ↗</a>
       </div>
     </div>
@@ -376,6 +376,7 @@
           <button type="button" class="chip" data-st="partial">部分还债</button>
           <button type="button" class="chip" data-st="cancelled">已鸽</button>
           <button type="button" class="chip" data-st="rejected">已忽略</button>
+          <button type="button" class="chip" data-st="__unverified__">待确认线索</button>
           <button type="button" class="chip" data-st="">全部</button>
         </div>
       </div>
@@ -887,7 +888,8 @@
 
     async function loadItems() {
       const p = new URLSearchParams();
-      if (ST.status) p.set("status", ST.status);
+      if (ST.status === "__unverified__") p.set("has_unverified_fulfillment", "true");
+      else if (ST.status) p.set("status", ST.status);
       if (ST.member) p.set("member", ST.member);
       if (ST.q.trim()) p.set("q", ST.q.trim());
       p.set("limit", "100");
@@ -1055,6 +1057,10 @@
     document.getElementById("pPending").addEventListener("click", () => {
       document.querySelector('.tab-btn[data-tab="review"]').click();
       document.querySelector('#statusChips .chip[data-st="pending_review"]').click();
+    });
+    document.getElementById("pUnver").addEventListener("click", () => {
+      document.querySelector('.tab-btn[data-tab="review"]').click();
+      document.querySelector('#statusChips .chip[data-st="__unverified__"]').click();
     });
     document.querySelectorAll("#statusChips .chip").forEach(btn => btn.addEventListener("click", () => {
       document.querySelectorAll("#statusChips .chip").forEach(b => b.classList.remove("active"));

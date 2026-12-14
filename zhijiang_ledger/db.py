@@ -739,6 +739,7 @@ class LedgerDB:
         strength: Optional[str] = None,
         q: str = "",
         year: Optional[str] = None,
+        has_unverified_fulfillment: bool = False,
         sort: str = "newest",
         limit: int = 50,
         offset: int = 0,
@@ -781,6 +782,9 @@ class LedgerDB:
         if year and re.fullmatch(r"\d{4}", year.strip()):
             where.append("i.first_promised_date LIKE ?")
             params.append(f"{year.strip()}-%")
+
+        if has_unverified_fulfillment:
+            where.append("EXISTS (SELECT 1 FROM ledger_fulfillments lf WHERE lf.item_id = i.id AND lf.verified = 0)")
 
         if q and q.strip():
             like = f"%{q.strip()}%"

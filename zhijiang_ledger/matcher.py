@@ -126,6 +126,9 @@ def match_fulfillments_from_corpus(
                 for vr in v_rows:
                     if members and vr["up_name"] not in members:
                         continue
+                    # 排除已是“记账/催账”证据的同一场回放，避免把立账当场误报为还债线索
+                    if any(mb == vr["bvid"] and mp == int(vr["page"]) for mb, mp, _ in mention_points):
+                        continue
                     key = f"{vr['bvid']}:{vr['page']}"
                     if key in seen_bv:
                         continue
