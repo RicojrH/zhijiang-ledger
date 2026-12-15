@@ -185,6 +185,37 @@ class LedgerDB:
             row = conn.execute("SELECT COALESCE(MAX(id), 0) FROM candidates").fetchone()
         return int(row[0]) if row else 0
 
+    def record_scanned_videos(self, videos: Sequence[Tuple[str, int, str]]) -> int:
+        """批量记录已扫描过的语料库场次 (bvid, page, pub_date)."""
+        if not videos:
+            return 0
+        ts = now_iso()
+        rows = [(str(bv).strip(), int(pg or 1), str(dt or "").strip(), ts) for bv, pg, dt in videos if str(bv).strip()]
+        if not rows:
+            return 0
+        with self.connect() as conn:
+            conn.executemany(
+                """
+                INSERT INTO scanned_videos (bvid, page, pub_date, scanned_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(bvid, page) DO UPDATE SET
+                    pub_date = CASE WHEN excluded.pub_date != '' THEN excluded.pub_date ELSE scanned_videos.pub_date END,
+                    scanned_at = excluded.scanned_at
+                """,
+                rows,
+            )
+        return len(rows)
+
+    def get_scanned_video_keys(self) -> set[Tuple[str, int]]:
+        with self.connect() as conn:
+            rows = conn.execute("SELECT bvid, page FROM scanned_videos").fetchall()
+        return {(str(r["bvid"]), int(r["page"])) for r in rows}
+
+    def count_scanned_videos(self) -> int:
+        with self.connect() as conn:
+            row = conn.execute("SELECT COUNT(*) FROM scanned_videos").fetchone()
+        return int(row[0]) if row else 0
+
     def list_candidates(
         self,
         *,

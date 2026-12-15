@@ -147,3 +147,13 @@ CREATE TABLE IF NOT EXISTS import_runs (
     rejected_count    INTEGER NOT NULL DEFAULT 0,
     created_at        TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
+
+
+-- 7. 已扫描的《枝江数据库》场次记录（按 bvid+page 精准追踪，覆盖同日多场次与补录老场次）
+CREATE TABLE IF NOT EXISTS scanned_videos (
+    bvid              TEXT    NOT NULL,
+    page              INTEGER NOT NULL DEFAULT 1,
+    pub_date          TEXT    NOT NULL DEFAULT '',
+    scanned_at        TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    PRIMARY KEY (bvid, page)
+);

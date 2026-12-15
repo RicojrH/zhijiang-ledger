@@ -11,10 +11,11 @@ CLI（python run.py update-all / audit-health）以及双保险批处理脚本�
 from __future__ import annotations
 
 import json
+import sqlite3
 import time
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from .auto_reviewer import _title_similarity, auto_review_items, resolve_bvid_redirects
 from .config import PUBLIC_STATUSES, LedgerConfig
@@ -196,6 +197,74 @@ def audit_ledger_health(
     }
 
 
+def _ensure_scanned_videos_bootstrapped(
+    ledger_db: LedgerDB,
+    cconn: sqlite3.Connection,
+) -> set[Tuple[str, int]]:
+    """首次升级到 scanned_videos 表时，基于历史候选记录平滑初始化已扫集合（保留新入库与同日未扫场次）."""
+    scanned = ledger_db.get_scanned_video_keys()
+    if scanned:
+        return scanned
+
+    with ledger_db.connect() as lconn:
+        row = lconn.execute(
+            "SELECT MAX(created_at) AS mx_c, MAX(pub_date) AS mx_p, COUNT(*) AS cnt FROM candidates"
+        ).fetchone()
+        cand_count = int(row["cnt"] or 0) if row else 0
+        if cand_count == 0:
+            return set()
+        mx_created = (row["mx_c"] or "").strip()
+        mx_pub = (row["mx_p"] or "").strip()
+        cand_vps = {
+            (str(r["bvid"]), int(r["page"]))
+            for r in lconn.execute("SELECT DISTINCT bvid, page FROM candidates").fetchall()
+        }
+
+    vcols = {r[1] for r in cconn.execute("PRAGMA table_info(videos)").fetchall()}
+    has_created_at = "created_at" in vcols
+    if has_created_at and mx_created:
+        vrows = cconn.execute(
+            "SELECT bvid, page, pub_date, created_at FROM videos WHERE is_visible = 1"
+        ).fetchall()
+        seed = [
+            (str(r["bvid"]), int(r["page"]), r["pub_date"] or "")
+            for r in vrows
+            if (str(r["bvid"]), int(r["page"])) in cand_vps
+            or ((r["created_at"] or "").strip() != "" and (r["created_at"] or "").strip() <= mx_created)
+        ]
+    else:
+        vrows = cconn.execute(
+            "SELECT bvid, page, pub_date FROM videos WHERE is_visible = 1"
+        ).fetchall()
+        seed = [
+            (str(r["bvid"]), int(r["page"]), r["pub_date"] or "")
+            for r in vrows
+            if (str(r["bvid"]), int(r["page"])) in cand_vps
+            or (mx_pub != "" and (r["pub_date"] or "") < mx_pub)
+        ]
+
+    if seed:
+        ledger_db.record_scanned_videos(seed)
+        return {(bv, pg) for bv, pg, _ in seed}
+    return set()
+
+
+def _list_unscanned_videos(
+    ledger_db: LedgerDB,
+    cconn: sqlite3.Connection,
+) -> List[Tuple[str, int, str]]:
+    """返回《枝江数据库》中所有尚未被记账本扫描过的可见场次 (bvid, page, pub_date)."""
+    scanned = _ensure_scanned_videos_bootstrapped(ledger_db, cconn)
+    vrows = cconn.execute(
+        "SELECT bvid, page, pub_date FROM videos WHERE is_visible = 1"
+    ).fetchall()
+    return [
+        (str(r["bvid"]), int(r["page"]), r["pub_date"] or "")
+        for r in vrows
+        if (str(r["bvid"]), int(r["page"])) not in scanned
+    ]
+
+
 def get_sync_overview(
     ledger_db: LedgerDB,
     cfg: LedgerConfig,
@@ -235,15 +304,7 @@ def get_sync_overview(
             ).fetchone()
             corpus_videos_total = int(vrow["cnt"] or 0) if vrow else 0
             corpus_latest_date = (vrow["mx"] or "") if vrow else ""
-            if latest_cand_date:
-                unscanned_videos_count = int(
-                    cconn.execute(
-                        "SELECT COUNT(*) FROM videos WHERE is_visible = 1 AND pub_date > ?",
-                        (latest_cand_date,),
-                    ).fetchone()[0]
-                )
-            else:
-                unscanned_videos_count = corpus_videos_total
+            unscanned_videos_count = len(_list_unscanned_videos(ledger_db, cconn))
         finally:
             cconn.close()
 
@@ -321,22 +382,59 @@ def run_one_click_update(
     mine_res: Dict[str, Any] = {"skipped": True, "reason": "disabled or corpus unavailable"}
     if run_mine and corpus_ok:
         did_mine = True
-        effective_since = since_date or (_compute_incremental_since(ledger_db) if incremental else None)
         s0 = time.perf_counter()
-        mine_res = mine_candidates(
-            cfg.corpus_db_path,
-            ledger_db,
-            since_date=effective_since,
-            min_priority=min_priority,
-        )
-        mine_res["effective_since"] = effective_since or "full_history"
+        if since_date:
+            mine_res = mine_candidates(
+                cfg.corpus_db_path,
+                ledger_db,
+                since_date=since_date,
+                min_priority=min_priority,
+            )
+            mine_res["effective_since"] = since_date
+            mine_summary = f"范围 {since_date} 起，新增候选 {mine_res.get('inserted', 0)} 条（跳过已有 {mine_res.get('skipped_existing', 0)} 条）"
+        elif incremental:
+            cconn = open_corpus_readonly(cfg.corpus_db_path)
+            try:
+                unscanned = _list_unscanned_videos(ledger_db, cconn)
+            finally:
+                cconn.close()
+            if unscanned:
+                mine_res = mine_candidates(
+                    cfg.corpus_db_path,
+                    ledger_db,
+                    target_videos=[(bv, pg) for bv, pg, _ in unscanned],
+                    min_priority=min_priority,
+                )
+                mine_res["effective_since"] = f"{len(unscanned)} 场未扫视频"
+                mine_summary = (
+                    f"扫描 {len(unscanned)} 场未扫视频，新增候选 {mine_res.get('inserted', 0)} 条"
+                    f"（跳过已有 {mine_res.get('skipped_existing', 0)} 条）"
+                )
+            else:
+                mine_res = {
+                    "total_clustered": 0,
+                    "inserted": 0,
+                    "skipped_existing": 0,
+                    "scanned_videos": 0,
+                    "effective_since": "up_to_date",
+                }
+                mine_summary = "语料库全部场次均已扫描，本次无需重复挖掘（新增候选 0 条）"
+        else:
+            mine_res = mine_candidates(
+                cfg.corpus_db_path,
+                ledger_db,
+                since_date=None,
+                min_priority=min_priority,
+            )
+            mine_res["effective_since"] = "full_history"
+            mine_summary = f"全量重扫 {mine_res.get('scanned_videos', 0)} 场，新增候选 {mine_res.get('inserted', 0)} 条（跳过已有 {mine_res.get('skipped_existing', 0)} 条）"
         steps.append(
             {
                 "step": "mine",
                 "label": "增量挖掘字幕库新场次",
                 "ok": True,
                 "elapsed_sec": round(time.perf_counter() - s0, 2),
-                "summary": f"范围 {mine_res['effective_since']} 起，新增候选 {mine_res.get('inserted', 0)} 条（跳过已有 {mine_res.get('skipped_existing', 0)} 条）",
+                "summary": mine_summary,
             }
         )
     else:

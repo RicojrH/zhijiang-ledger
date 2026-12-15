@@ -948,6 +948,85 @@ def test_public_announcements_endpoint_and_frontend(tmp_path: Path, monkeypatch)
     assert client.get("/api/v1/announcements").json()["items"][0]["content"] == "后台保存测试"
 
 
+def test_unscanned_videos_same_day_and_backfill(tmp_path: Path) -> None:
+    """回归测试：同日新入库多场次（pub_date 相同）与补录老场次都能被准确计入未扫场次并在增量更新中扫描."""
+    corpus_path = tmp_path / "mock_corpus.db"
+    ledger_path = tmp_path / "ledger.db"
+    exports_dir = tmp_path / "exports"
+    proj_root = tmp_path / "proj"
+    (proj_root / "frontend" / "data").mkdir(parents=True, exist_ok=True)
+    _create_mock_corpus(corpus_path)
+
+    base_cfg = load_config()
+    cfg = LedgerConfig(
+        project_root=proj_root,
+        corpus_db_path=corpus_path,
+        ledger_db_path=ledger_path,
+        exports_dir=exports_dir,
+        imports_dir=tmp_path / "imports",
+        enable_admin=True,
+        meta=base_cfg.meta,
+    )
+    app = create_app(enable_admin=True, anti_scrape=False, serve_frontend=False, cfg=cfg)
+    client = TestClient(app)
+
+    # 初始未扫 3 场
+    ov0 = client.get("/api/v1/admin/sync-overview").json()
+    assert ov0["unscanned_videos_count"] == 3
+
+    # 首次全量更新后未扫归 0
+    upd0 = client.post(
+        "/api/v1/admin/one-click-update",
+        json={"incremental": False, "min_priority": 70, "run_export_batches": False},
+    ).json()
+    assert upd0["ok"] is True
+    ov1 = client.get("/api/v1/admin/sync-overview").json()
+    assert ov1["unscanned_videos_count"] == 0
+
+    # 1. 同日（2026-12-10，与最新 pub_date 相同）新入库 2 场：1 场有触发词、1 场无触发词
+    # 2. 补录 1 场更早日期（2025-03-15）的老场次（含触发词）
+    cconn = sqlite3.connect(str(corpus_path))
+    cconn.executemany(
+        "INSERT INTO videos (bvid, page, up_name, title, part_title, pub_date, scene_type, is_visible, extra_meta) VALUES (?,?,?,?,?,?,?,?,?)",
+        [
+            ("BV1SAMEDAY01", 1, "嘉然", "2026-12-10 同日新场一", "", "2026-12-10", "solo", 1, "{}"),
+            ("BV1SAMEDAY02", 1, "贝拉", "2026-12-10 同日新场二（无欠账）", "", "2026-12-10", "solo", 1, "{}"),
+            ("BV1BACKFILL1", 1, "乃琳", "2025-03-15 补录老场次", "", "2025-03-15", "solo", 1, "{}"),
+        ],
+    )
+    new_subs = [
+        ("嘉然", "BV1SAMEDAY01", 1, "2026-12-10", 120.0, 124.0, "这首《晴天》先记账下次唱", "嘉然"),
+        ("贝拉", "BV1SAMEDAY02", 1, "2026-12-10", 200.0, 204.0, "今天天气真不错呀", "贝拉"),
+        ("乃琳", "BV1BACKFILL1", 1, "2025-03-15", 300.0, 304.0, "这首《红豆》也先记账下次唱", "乃琳"),
+    ]
+    for up, bv, pg, dt, s, e, txt, spk in new_subs:
+        fts = tokenize_for_fts(txt)
+        cur = cconn.execute(
+            "INSERT INTO subtitles (up_name, bvid, page, pub_date, start_sec, end_sec, content, content_fts, speaker_name) VALUES (?,?,?,?,?,?,?,?,?)",
+            (up, bv, pg, dt, s, e, txt, fts, spk),
+        )
+        cconn.execute("INSERT INTO subtitles_fts(rowid, content_fts) VALUES (?, ?)", (cur.lastrowid, fts))
+    cconn.commit()
+    cconn.close()
+
+    # 必须准确识别出 3 场未扫（不再因为 pub_date <= latest_cand_date 而显示 0 场）
+    ov2 = client.get("/api/v1/admin/sync-overview").json()
+    assert ov2["unscanned_videos_count"] == 3
+
+    # 一键增量更新应精准扫描这 3 场（包含同日新场与补录老场），召回 2 条候选，且无命中场次也记为已扫
+    upd1 = client.post(
+        "/api/v1/admin/one-click-update",
+        json={"incremental": True, "min_priority": 70, "run_export_batches": False},
+    ).json()
+    assert upd1["ok"] is True
+    assert upd1["mine"]["scanned_videos"] == 3
+    assert upd1["mine"]["inserted"] == 2
+
+    ov3 = client.get("/api/v1/admin/sync-overview").json()
+    assert ov3["unscanned_videos_count"] == 0
+
+
+
 
 
 

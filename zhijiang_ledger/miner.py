@@ -184,6 +184,7 @@ def mine_candidates(
     *,
     since_date: Optional[str] = None,
     until_date: Optional[str] = None,
+    target_videos: Optional[Sequence[Tuple[str, int]]] = None,
     members: Optional[Sequence[str]] = None,
     tiers: Sequence[str] = ("tier1", "tier2", "tier3"),
     cluster_gap_sec: float = 50.0,
@@ -194,6 +195,20 @@ def mine_candidates(
     limit_episodes: int = 0,
 ) -> Dict[str, Any]:
     """扫描《枝江数据库》，召回并聚合欠账候选片段写入 ledger_db.candidates."""
+    target_set: Optional[set[Tuple[str, int]]] = None
+    if target_videos is not None:
+        target_set = {(str(b).strip(), int(p or 1)) for b, p in target_videos if str(b).strip()}
+        if not target_set:
+            return {
+                "total_clustered": 0,
+                "inserted": 0,
+                "skipped_existing": 0,
+                "scanned_videos": 0,
+                "keyword_counts": {},
+                "tiers": list(tiers),
+                "min_priority": min_priority,
+            }
+
     conn = open_corpus_readonly(corpus_db_path)
     try:
         active_rules = [r for r in TRIGGER_RULES if r.tier in tiers]
@@ -228,6 +243,12 @@ def mine_candidates(
         if until_date:
             date_cond += " AND s.pub_date <= ?"
             date_params.append(until_date)
+        if target_set is not None:
+            target_bvids = sorted({bv for bv, _ in target_set})
+            if len(target_bvids) <= 200:
+                placeholders = ",".join("?" for _ in target_bvids)
+                date_cond += f" AND s.bvid IN ({placeholders})"
+                date_params.extend(target_bvids)
 
         member_set = set(members) if members else None
 
@@ -248,6 +269,8 @@ def mine_candidates(
 
             matched_for_rule = 0
             for r in rows:
+                if target_set is not None and (r["bvid"], int(r["page"])) not in target_set:
+                    continue
                 spk = r["speaker_name"] or ""
                 # 排除纯电影/动画/游戏原声
                 if spk == "其他/原声":
@@ -376,10 +399,29 @@ def mine_candidates(
             ep["context"] = ctx_list
 
         inserted, skipped = ledger_db.upsert_candidates(clustered_episodes)
+
+        scanned_videos_count = 0
+        if not member_set and not limit_episodes:
+            if target_set is not None:
+                scanned_records = [
+                    (bv, pg, video_meta[(bv, pg)]["pub_date"])
+                    for (bv, pg) in target_set
+                    if (bv, pg) in video_meta
+                ]
+            else:
+                scanned_records = [
+                    (bv, pg, meta["pub_date"])
+                    for (bv, pg), meta in video_meta.items()
+                    if (not since_date or meta["pub_date"] >= since_date)
+                    and (not until_date or meta["pub_date"] <= until_date)
+                ]
+            scanned_videos_count = ledger_db.record_scanned_videos(scanned_records)
+
         return {
             "total_clustered": len(clustered_episodes),
             "inserted": inserted,
             "skipped_existing": skipped,
+            "scanned_videos": scanned_videos_count,
             "keyword_counts": keyword_counts,
             "tiers": list(tiers),
             "min_priority": min_priority,
