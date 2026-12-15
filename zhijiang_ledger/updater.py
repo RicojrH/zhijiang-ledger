@@ -20,6 +20,7 @@ from .auto_reviewer import _title_similarity, auto_review_items, resolve_bvid_re
 from .config import PUBLIC_STATUSES, LedgerConfig
 from .db import LedgerDB, now_iso
 from .gemini_bridge import export_gemini_batches
+from .local_extractor import extract_candidates_locally
 from .matcher import match_fulfillments_from_corpus
 from .miner import fetch_subtitle_context, mine_candidates, open_corpus_readonly
 
@@ -302,12 +303,13 @@ def run_one_click_update(
     export_max_batches: int = 5,
     approve_min_conf: float = 0.85,
     run_mine: bool = True,
+    run_local_extract: bool = True,
     run_match: bool = True,
     run_auto_review: bool = True,
-    run_export_batches: bool = True,
+    run_export_batches: bool = False,
     run_export_static: bool = True,
 ) -> Dict[str, Any]:
-    """一键增量更新总控流水线：挖掘新场次 -> 换源/上下文补齐 -> 还债匹配 & 自动审校 -> 导出新批次 -> 刷新静态快照 -> 健康巡检."""
+    """一键增量更新总控流水线（零 AI 独立运行）：挖掘新场次 -> 本地规则提取 -> 换源/上下文补齐 -> 还债匹配 & 自动审校 -> 刷新静态快照 -> 健康巡检."""
     t0 = time.perf_counter()
     steps: List[Dict[str, Any]] = []
     corpus_ok = cfg.corpus_db_path.exists()
@@ -344,6 +346,44 @@ def run_one_click_update(
                 "ok": corpus_ok or (not run_mine),
                 "elapsed_sec": 0.0,
                 "summary": "跳过（未检测到本地《枝江数据库》或已关闭）",
+            }
+        )
+
+    # Step 1.5: 零 AI 本地规则提取（未启用 Gemini 批次导出时默认自动执行，将明确可追踪的新增候选直接结构化入库）
+    local_extract_res: Dict[str, Any] = {"skipped": True}
+    if run_local_extract and not run_export_batches:
+        s0 = time.perf_counter()
+        if did_mine and incremental and int(mine_res.get("inserted", 0)) == 0:
+            local_extract_res = {
+                "scanned_pending": 0,
+                "extracted_count": 0,
+                "created_items": 0,
+                "merged_items": 0,
+                "skipped_count": 0,
+                "skipped_no_new_candidates": True,
+            }
+            le_summary = "本次无新增候选，跳过本地提取"
+        else:
+            local_extract_res = extract_candidates_locally(
+                ledger_db,
+                min_priority=max(75, min_priority),
+                min_candidate_id=(max_cand_id_before + 1) if (did_mine and incremental) else None,
+                limit=500,
+                auto_publish=False,
+                dry_run=False,
+            )
+            le_summary = (
+                f"扫描待提取 {local_extract_res.get('scanned_pending', 0)} 条："
+                f"提取 {local_extract_res.get('extracted_count', 0)} 条（新建 {local_extract_res.get('created_items', 0)} / "
+                f"合并 {local_extract_res.get('merged_items', 0)}），过滤噪音 {local_extract_res.get('skipped_count', 0)} 条"
+            )
+        steps.append(
+            {
+                "step": "local_extract",
+                "label": "本地规则结构化提取（零 AI）",
+                "ok": True,
+                "elapsed_sec": round(time.perf_counter() - s0, 2),
+                "summary": le_summary,
             }
         )
 

@@ -11,6 +11,7 @@ from .auto_reviewer import auto_review_items
 from .config import load_config
 from .db import LedgerDB
 from .gemini_bridge import export_gemini_batches, import_gemini_response
+from .local_extractor import extract_candidates_locally
 from .matcher import match_fulfillments_from_corpus
 from .miner import mine_candidates
 from .updater import audit_ledger_health, backfill_missing_contexts, run_one_click_update
@@ -80,6 +81,19 @@ def cmd_import_gemini(args: argparse.Namespace) -> None:
         print(f"[IMPORTED] {f.name} -> {json.dumps(res, ensure_ascii=False)}")
 
 
+def cmd_extract_local(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    res = extract_candidates_locally(
+        db,
+        min_priority=args.min_priority,
+        limit=args.limit,
+        auto_publish=args.auto_publish,
+        dry_run=args.dry_run,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+
+
 def cmd_match(args: argparse.Namespace) -> None:
     cfg = load_config()
     db = LedgerDB(cfg.ledger_db_path)
@@ -121,7 +135,8 @@ def cmd_update_all(args: argparse.Namespace) -> None:
         min_priority=args.min_priority,
         export_batch_size=args.batch_size,
         export_max_batches=args.max_batches,
-        run_export_batches=not args.no_batches,
+        run_local_extract=not args.no_local_extract,
+        run_export_batches=args.with_batches,
         run_export_static=not args.no_static,
     )
     for st in res["steps"]:
@@ -184,6 +199,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--auto-publish", action="store_true", help="导入后直接标记为 owed（默认进入 pending_review 待审队列）")
     sp.set_defaults(func=cmd_import_gemini)
 
+    sp = sub.add_parser("extract-local", help="零 AI 本地规则提取：将高优 pending 候选直接结构化入库")
+    sp.add_argument("--min-priority", type=int, default=75, help="最低优先级门槛，默认 75")
+    sp.add_argument("--limit", type=int, default=500, help="本次最多扫描候选数，默认 500")
+    sp.add_argument("--auto-publish", action="store_true", help="提取后直接公开为 owed（默认交由 auto-review 审校）")
+    sp.add_argument("--dry-run", action="store_true", help="仅预览提取结果，不写数据库")
+    sp.set_defaults(func=cmd_extract_local)
+
     sp = sub.add_parser("match-fulfillments", help="在《枝江数据库》中只读检索疑似已还债成果线索")
     sp.set_defaults(func=cmd_match)
 
@@ -198,13 +220,14 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--output", default=None, help="输出文件路径，默认 frontend/data/ledger_snapshot.json")
     sp.set_defaults(func=cmd_export_static)
 
-    sp = sub.add_parser("update-all", help="一键增量更新（增量挖掘 + 换源补上下文 + 自动审校与还债匹配 + 导出新批次 + 刷新快照 + 健康巡检）")
+    sp = sub.add_parser("update-all", help="一键增量更新（零 AI：增量挖掘 + 本地规则提取 + 自动审校与还债匹配 + 刷新快照 + 健康巡检）")
     sp.add_argument("--full", action="store_true", help="全量重扫历史字幕（默认仅增量扫描新入库场次）")
     sp.add_argument("--since", default=None, help="手动指定增量起始日期 YYYY-MM-DD")
     sp.add_argument("--min-priority", type=int, default=70, help="最低候选优先级分数，默认 70")
     sp.add_argument("--batch-size", type=int, default=25, help="每批导出候选数，默认 25")
     sp.add_argument("--max-batches", type=int, default=5, help="本次最多新导出批次数，默认 5")
-    sp.add_argument("--no-batches", action="store_true", help="不自动打包新的 Gemini 批次文件")
+    sp.add_argument("--no-local-extract", action="store_true", help="关闭零 AI 本地规则提取")
+    sp.add_argument("--with-batches", action="store_true", help="额外打包 Gemini 批次文件（默认关闭，纯本地离线运行）")
     sp.add_argument("--no-static", action="store_true", help="不刷新静态快照")
     sp.set_defaults(func=cmd_update_all)
 

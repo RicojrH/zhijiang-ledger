@@ -700,6 +700,73 @@ def test_miner_recall_upgrades(tmp_path: Path) -> None:
     assert all(c["priority_score"] >= 70 for c in cands)
 
 
+def test_zero_ai_local_extractor_end_to_end(tmp_path: Path) -> None:
+    """端到端测试：完全脱离 Gemini/LLM，纯本地规则完成 挖掘 -> 提取 -> 审校 -> 公开."""
+    from zhijiang_ledger.auto_reviewer import auto_review_items
+    from zhijiang_ledger.local_extractor import extract_candidates_locally
+
+    corpus_path = tmp_path / "zero_ai_corpus.db"
+    ledger_path = tmp_path / "zero_ai_ledger.db"
+    conn = sqlite3.connect(str(corpus_path))
+    conn.executescript(
+        """
+        CREATE TABLE videos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, bvid TEXT NOT NULL, page INTEGER NOT NULL DEFAULT 1,
+            up_name TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', part_title TEXT NOT NULL DEFAULT '',
+            pub_date TEXT NOT NULL, scene_type TEXT NOT NULL DEFAULT 'solo',
+            is_visible INTEGER NOT NULL DEFAULT 1, extra_meta TEXT NOT NULL DEFAULT '{}'
+        );
+        CREATE TABLE subtitles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, up_name TEXT NOT NULL, bvid TEXT NOT NULL,
+            page INTEGER NOT NULL DEFAULT 1, pub_date TEXT NOT NULL, start_sec REAL NOT NULL,
+            end_sec REAL NOT NULL, content TEXT NOT NULL, content_fts TEXT NOT NULL DEFAULT '',
+            scene_type TEXT NOT NULL DEFAULT 'solo', speaker_name TEXT NOT NULL DEFAULT '',
+            is_visible INTEGER NOT NULL DEFAULT 1
+        );
+        CREATE VIRTUAL TABLE subtitles_fts USING fts5(
+            content_fts, content='subtitles', content_rowid='id', tokenize='unicode61 remove_diacritics 0'
+        );
+        """
+    )
+    conn.execute(
+        "INSERT INTO videos (bvid, page, up_name, title, pub_date) VALUES ('BV1ZEROAI0001', 1, '嘉然', '零AI测试场', '2026-12-15')"
+    )
+    subs = [
+        # 1. 明确书名号歌曲 + 记账 -> 应提取并自动公开
+        (100.0, "这首《晴天》可以先记账下次唱", "嘉然"),
+        # 2. 明确主题回 + 欠下来 -> 应提取为 stream_plan 并自动公开
+        (300.0, "努力学习中会有钢琴回的，总之我都欠下来啦", "嘉然"),
+        # 3. 拒绝记账 -> 必须被拦截跳过
+        (500.0, "我不准你们记账《晴天》啊，别记账", "嘉然"),
+        # 4. 空泛无具体事项 -> 必须被跳过，不污染待审队列
+        (700.0, "这波记账了记账了，回头再说吧", "嘉然"),
+    ]
+    for sec, txt, spk in subs:
+        fts = tokenize_for_fts(txt)
+        cur = conn.execute(
+            "INSERT INTO subtitles (up_name, bvid, page, pub_date, start_sec, end_sec, content, content_fts, speaker_name) VALUES (?,?,?,?,?,?,?,?,?)",
+            (spk, "BV1ZEROAI0001", 1, "2026-12-15", sec, sec + 4.0, txt, fts, spk),
+        )
+        conn.execute("INSERT INTO subtitles_fts(rowid, content_fts) VALUES (?, ?)", (cur.lastrowid, fts))
+    conn.commit()
+    conn.close()
+
+    db = LedgerDB(ledger_path)
+    mine_candidates(corpus_path, db, min_priority=70)
+    ext = extract_candidates_locally(db, min_priority=70)
+    assert ext["extracted_count"] == 2
+    assert ext["skipped_count"] >= 2
+
+    rev = auto_review_items(db, corpus_path, auto_match_fulfillments=False)
+    assert rev["auto_approved_count"] == 2
+    assert rev["kept_for_human_count"] == 0
+
+    pub_items, total = db.query_items(public_only=True, limit=20)
+    titles = {it["work_title"] for it in pub_items}
+    assert total == 2
+    assert "晴天" in titles and "钢琴回" in titles
+
+
 
 
 
