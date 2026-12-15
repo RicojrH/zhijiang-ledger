@@ -642,5 +642,64 @@ def test_gemini_web_ai_review_workflow(tmp_path: Path) -> None:
     assert len(patched_m["context_snapshot"]) >= 1
 
 
+def test_miner_recall_upgrades(tmp_path: Path) -> None:
+    """回归测试：确保补全中暴露的漏召回句式都能被挖掘器以 >=70 分召回."""
+    corpus_path = tmp_path / "recall_corpus.db"
+    ledger_path = tmp_path / "recall_ledger.db"
+    conn = sqlite3.connect(str(corpus_path))
+    conn.executescript(
+        """
+        CREATE TABLE videos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, bvid TEXT NOT NULL, page INTEGER NOT NULL DEFAULT 1,
+            up_name TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', part_title TEXT NOT NULL DEFAULT '',
+            pub_date TEXT NOT NULL, scene_type TEXT NOT NULL DEFAULT 'solo',
+            is_visible INTEGER NOT NULL DEFAULT 1, extra_meta TEXT NOT NULL DEFAULT '{}'
+        );
+        CREATE TABLE subtitles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, up_name TEXT NOT NULL, bvid TEXT NOT NULL,
+            page INTEGER NOT NULL DEFAULT 1, pub_date TEXT NOT NULL, start_sec REAL NOT NULL,
+            end_sec REAL NOT NULL, content TEXT NOT NULL, content_fts TEXT NOT NULL DEFAULT '',
+            scene_type TEXT NOT NULL DEFAULT 'solo', speaker_name TEXT NOT NULL DEFAULT '',
+            is_visible INTEGER NOT NULL DEFAULT 1
+        );
+        CREATE VIRTUAL TABLE subtitles_fts USING fts5(
+            content_fts, content='subtitles', content_rowid='id', tokenize='unicode61 remove_diacritics 0'
+        );
+        """
+    )
+    conn.execute(
+        "INSERT INTO videos (bvid, page, up_name, title, pub_date) VALUES ('BV1RECALL0001', 1, '嘉然', '测试召回场', '2026-12-12')"
+    )
+    cases = [
+        (100.0, "努力学习中会有钢琴回的，总之我都欠下来啦", "嘉然"),
+        (300.0, "宝宝之前说好的机箱手办还没有拍给糖糖看", "嘉然"),
+        (500.0, "等我大功告成，我将来吹给你们听", "嘉然"),
+        (700.0, "然然之后还会 re 其他经典直播吗", "嘉然"),
+        (900.0, "双人舞华尔兹下次一定安排上", "贝拉"),
+        (1100.0, "下次如果要再唱的话，感觉可以把和声学一下", "乃琳"),
+    ]
+    noise_cases = [
+        (1300.0, "今天随便聊聊双人舞", "贝拉"),
+        (1500.0, "刚才给大家唱了一段", "乃琳"),
+    ]
+    for sec, txt, spk in cases + noise_cases:
+        fts = tokenize_for_fts(txt)
+        cur = conn.execute(
+            "INSERT INTO subtitles (up_name, bvid, page, pub_date, start_sec, end_sec, content, content_fts, speaker_name) VALUES (?,?,?,?,?,?,?,?,?)",
+            (spk, "BV1RECALL0001", 1, "2026-12-12", sec, sec + 4.0, txt, fts, spk),
+        )
+        conn.execute("INSERT INTO subtitles_fts(rowid, content_fts) VALUES (?, ?)", (cur.lastrowid, fts))
+    conn.commit()
+    conn.close()
+
+    db = LedgerDB(ledger_path)
+    res = mine_candidates(corpus_path, db, min_priority=70)
+    assert res["inserted"] == len(cases)
+    cands, total = db.list_candidates(limit=20)
+    assert total == len(cases)
+    assert all(c["priority_score"] >= 70 for c in cands)
+
+
+
 
 

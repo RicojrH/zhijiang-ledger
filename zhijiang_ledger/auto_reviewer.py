@@ -29,7 +29,11 @@ _NEEDS_NAME_MARKERS = ("待补", "未知", "未命名", "待确认", "某首", "
 _TOO_VAGUE_TITLES = {
     "唱歌", "跳舞", "直播", "歌回", "舞回", "杂谈", "聊天", "游戏",
     "翻唱", "翻跳", "弹唱", "弹唱回", "整活", "记账", "画饼", "惩罚",
+    "欠歌", "欠舞", "惩罚局", "小本本记账", "小本本记录", "投稿录音",
 }
+_VIDEO_TITLE_RE = re.compile(r"【|】|直播回放|直播录像|首播|小剧场|bilibili|DAY\d+", re.I)
+_META_JUNK_RE = re.compile(r"欠债|欠账|还债|歌债|练习进展|惩罚局|小本本|投稿录音|录制的歌|^欠歌$|待补名称（简述）")
+_JOKE_CUES = ("开玩笑", "才怪", "骗你的", "不准记账", "别记账", "不要记账")
 _BRACKET_RE = re.compile(r"[（(【\[][^）)】\]]*[）)】\]]")
 _BVID_VALID_RE = re.compile(r"^BV[0-9A-Za-z]{10}$")
 
@@ -185,9 +189,22 @@ def auto_review_items(
                     ledger_db.merge_items(int(matched_target["id"]), item_id)
                 continue
 
-        # Step B: 规则判别 — 低质直接自动忽略
+        # Step B: 规则判别 — 低质/视频标题/空泛元信息/明显玩笑直接自动忽略
+        quotes_blob = " ".join((m.get("quote") or "") for m in mentions) + " " + (it.get("summary") or "")
         if not norm or conf < reject_max_conf:
             reason = f"代码自动忽略：置信度过低 ({conf:.2f}) 或标题为空"
+            auto_rejected.append({"id": item_id, "title": title, "reason": reason})
+            if not dry_run:
+                ledger_db.update_item(item_id, {"status": "rejected", "note": _append_audit_note(it.get("note", ""), reason)})
+            continue
+        if _VIDEO_TITLE_RE.search(title) or _META_JUNK_RE.search(title):
+            reason = "代码自动忽略：疑似原视频标题或空泛元信息"
+            auto_rejected.append({"id": item_id, "title": title, "reason": reason})
+            if not dry_run:
+                ledger_db.update_item(item_id, {"status": "rejected", "note": _append_audit_note(it.get("note", ""), reason)})
+            continue
+        if any(jk in quotes_blob for jk in _JOKE_CUES) or (strength == "tease" and conf < 0.92):
+            reason = "代码自动忽略：起哄/玩笑/拒绝记账"
             auto_rejected.append({"id": item_id, "title": title, "reason": reason})
             if not dry_run:
                 ledger_db.update_item(item_id, {"status": "rejected", "note": _append_audit_note(it.get("note", ""), reason)})

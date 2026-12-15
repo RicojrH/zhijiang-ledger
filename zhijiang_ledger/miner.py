@@ -59,6 +59,11 @@ TRIGGER_RULES: Tuple[TriggerRule, ...] = (
     TriggerRule("记账", 100, "general", "tier1"),
     TriggerRule("以记账", 95, "general", "tier1"),      # ASR 常见同音误差（已记账 -> 以记账）
     TriggerRule("欠账", 100, "general", "tier1"),
+    TriggerRule("欠下来", 92, "general", "tier1"),
+    TriggerRule("欠下", 88, "general", "tier1"),
+    TriggerRule("欠着", 86, "general", "tier1"),
+    TriggerRule("欠了", 58, "general", "tier1"),        # 仅在共现其他触发词/强正向词时过线
+    TriggerRule("欠的", 58, "general", "tier1"),
     TriggerRule("小本本", 92, "general", "tier1"),
     TriggerRule("立flag", 95, "general", "tier1"),
     TriggerRule("立个flag", 95, "general", "tier1"),
@@ -67,32 +72,58 @@ TRIGGER_RULES: Tuple[TriggerRule, ...] = (
     TriggerRule("先记上", 84, "general", "tier1"),
     TriggerRule("记一下", 78, "general", "tier1"),
     TriggerRule("记下来", 75, "general", "tier1"),
+    TriggerRule("答应你们", 86, "general", "tier1"),
+    TriggerRule("答应过", 60, "general", "tier1"),
+    TriggerRule("说好了", 56, "general", "tier1"),
+    TriggerRule("说好的", 56, "general", "tier1"),      # 需共现其他触发词或2+强正向词才过线
     TriggerRule("还债", 90, "general", "tier1"),        # 既可能提及旧账，也可能正在还债！
 
-    # Tier 2：歌曲演唱 / 舞蹈翻跳承诺词
+    # Tier 2：歌曲演唱 / 舞蹈翻跳 / 乐器才艺 / 双人合作承诺词
     TriggerRule("下次唱", 92, "song", "tier2"),
     TriggerRule("下次跳", 92, "dance", "tier2"),
     TriggerRule("一定会唱", 90, "song", "tier2"),
     TriggerRule("一定会跳", 90, "dance", "tier2"),
     TriggerRule("唱给你们听", 86, "song", "tier2"),
+    TriggerRule("吹给你们听", 86, "stream_plan", "tier2"),
+    TriggerRule("弹给你们听", 86, "song", "tier2"),
     TriggerRule("跳给你们看", 88, "dance", "tier2"),
+    TriggerRule("给大家唱", 58, "song", "tier2"),       # 需共现承诺/未来词才过线，避免即兴点歌刷屏
+    TriggerRule("给你们唱", 60, "song", "tier2"),
+    TriggerRule("给你们跳", 60, "dance", "tier2"),
     TriggerRule("学这首", 84, "song", "tier2"),
     TriggerRule("翻跳", 82, "dance", "tier2"),
     TriggerRule("扒舞", 82, "dance", "tier2"),
     TriggerRule("出翻唱", 90, "song", "tier2"),
     TriggerRule("出翻跳", 90, "dance", "tier2"),
+    TriggerRule("双人翻跳", 82, "dance", "tier2"),
+    TriggerRule("双人翻唱", 82, "song", "tier2"),
+    TriggerRule("双人合唱", 78, "song", "tier2"),
+    TriggerRule("双人舞", 58, "dance", "tier2"),        # 仅共现承诺词/欠账词时过线
+    TriggerRule("双人曲", 60, "song", "tier2"),
+    TriggerRule("再唱", 58, "song", "tier2"),           # 需共现2+正向词（如下次+和声+学）才过线
     TriggerRule("翻唱", 70, "song", "tier2"),
     TriggerRule("写首歌", 82, "song", "tier2"),
+    TriggerRule("练会了", 76, "general", "tier2"),
+    TriggerRule("大功告成", 72, "general", "tier2"),
 
-    # Tier 3：企划联动 / 游戏 / 福利作品 / 其它约定承诺词
+    # Tier 3：企划联动 / 主题回 / 照片视频 / 其它约定承诺词
     TriggerRule("下次玩", 85, "other", "tier3"),
     TriggerRule("下次播", 82, "stream_plan", "tier3"),
     TriggerRule("安排上", 80, "general", "tier3"),
     TriggerRule("一定玩", 84, "other", "tier3"),
     TriggerRule("一定播", 82, "stream_plan", "tier3"),
+    TriggerRule("钢琴回", 78, "stream_plan", "tier3"),
+    TriggerRule("笛子回", 78, "stream_plan", "tier3"),
+    TriggerRule("弹唱回", 78, "stream_plan", "tier3"),
+    TriggerRule("火锅回", 78, "stream_plan", "tier3"),
+    TriggerRule("小作文回", 76, "stream_plan", "tier3"),
+    TriggerRule("经典直播", 66, "stream_plan", "tier3"),
     TriggerRule("给你们做", 72, "other", "tier3"),
     TriggerRule("语音包", 76, "other", "tier3"),
     TriggerRule("发福利", 78, "other", "tier3"),
+    TriggerRule("还没拍", 78, "other", "tier3"),
+    TriggerRule("没有拍", 58, "other", "tier3"),
+    TriggerRule("拍给", 58, "other", "tier3"),
     TriggerRule("录个", 72, "other", "tier3"),
     TriggerRule("拍个", 68, "other", "tier3"),
     TriggerRule("联动", 58, "stream_plan", "tier3"),
@@ -105,7 +136,12 @@ TRIGGER_RULES: Tuple[TriggerRule, ...] = (
 )
 
 # 强正向词（在同一窗口出现时提权）
-BOOST_WORDS = ("下次", "一定", "答应", "保证", "给你", "给你们", "安排", "记账", "还债", "学", "练", "录", "出")
+BOOST_WORDS = (
+    "下次", "以后", "之后", "找时间", "改天", "等我", "将来",
+    "一定", "答应", "保证", "说好", "正式", "可以哦", "收到",
+    "给你", "给你们", "安排", "记账", "还债", "还没", "没有拍",
+    "双人", "和声", "版本", "练习", "教学", "学", "练", "录", "出",
+)
 
 
 def fetch_subtitle_context(
@@ -257,8 +293,12 @@ def mine_candidates(
 
                 unique_lines = list(dict.fromkeys(h["content"] for h in cl))
                 hit_text = " / ".join(unique_lines[:4])
-                if any(bw in hit_text for bw in BOOST_WORDS) and max_w < 90:
-                    score += 6
+                if max_w < 90:
+                    boost_hits = sum(1 for bw in BOOST_WORDS if bw in hit_text)
+                    if boost_hits >= 2:
+                        score += 12
+                    elif boost_hits == 1:
+                        score += 6
 
                 if score < min_priority:
                     continue
