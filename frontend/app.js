@@ -653,25 +653,58 @@
   }
 
   function bindControls() {
+    const searchForm = document.getElementById("searchForm");
     const searchEl = document.getElementById("searchInput");
     const clearBtn = document.getElementById("clearSearchBtn");
 
-    let timer = null;
-    searchEl.addEventListener("input", () => {
-      STATE.filters.q = searchEl.value;
-      updateSearchAffordance();
+    let isComposing = false;
+    searchEl.addEventListener("compositionstart", () => { isComposing = true; });
+    searchEl.addEventListener("compositionend", () => { isComposing = false; });
+
+    const submitSearch = () => {
+      STATE.filters.q = searchEl.value.trim();
       STATE.filters.page = 1;
-      syncFilterUI();
-      clearTimeout(timer);
-      timer = setTimeout(fetchAndRenderItems, 200);
-    });
-    clearBtn.addEventListener("click", () => {
-      searchEl.value = "";
-      STATE.filters.q = "";
       updateSearchAffordance();
-      STATE.filters.page = 1;
       syncFilterUI();
       fetchAndRenderItems();
+    };
+
+    if (searchForm) {
+      searchForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (isComposing) return;
+        submitSearch();
+      });
+    } else {
+      searchEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !isComposing && !e.isComposing) {
+          e.preventDefault();
+          submitSearch();
+        }
+      });
+    }
+
+    searchEl.addEventListener("input", () => {
+      updateSearchAffordance();
+      // 仅当用户手动删空已生效的搜索词时自动恢复列表；输入过程中不发请求
+      if (!searchEl.value && STATE.filters.q) {
+        STATE.filters.q = "";
+        STATE.filters.page = 1;
+        syncFilterUI();
+        fetchAndRenderItems();
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      searchEl.value = "";
+      updateSearchAffordance();
+      if (STATE.filters.q) {
+        STATE.filters.q = "";
+        STATE.filters.page = 1;
+        syncFilterUI();
+        fetchAndRenderItems();
+      }
+      searchEl.focus();
     });
 
     const resetAll = () => {

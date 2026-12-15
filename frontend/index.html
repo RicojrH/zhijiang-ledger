@@ -18,7 +18,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261215c" />
+  <link rel="stylesheet" href="./styles.css?v=20261215d" />
 </head>
 <body>
   <div class="spectrum-bar" aria-hidden="true"></div>
@@ -95,15 +95,16 @@
         <div class="status-tabs" id="statusTabs" role="tablist" aria-label="按状态切换"></div>
 
         <div class="toolbar-controls">
-          <div class="search-field">
+          <form id="searchForm" class="search-field" role="search">
             <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input id="searchInput" type="text" autocomplete="off" placeholder="搜歌名、原因、原话或 BV…" />
+            <input id="searchInput" type="text" autocomplete="off" enterkeyhint="search" placeholder="搜歌名、原因、原话或 BV…" />
             <kbd class="search-kbd" id="searchKbd" aria-hidden="true">/</kbd>
             <button type="button" id="clearSearchBtn" class="search-clear hidden" aria-label="清空搜索">×</button>
-          </div>
+            <button type="submit" id="searchSubmitBtn" class="search-submit" aria-label="执行搜索">搜索</button>
+          </form>
 
           <select id="yearSelect" class="tool-select" aria-label="年份">
             <option value="">全部年份</option>
@@ -354,6 +355,6 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="./config.js?v=20261214p"></script>
-  <script src="./app.js?v=20261215a"></script>
+  <script src="./app.js?v=20261215b"></script>
 </body>
 </html>
