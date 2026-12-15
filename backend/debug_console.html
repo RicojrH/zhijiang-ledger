@@ -191,6 +191,7 @@
         <button type="button" class="pill" id="pPublic" title="点击查看公开账目">公开 —</button>
         <button type="button" class="pill warn" id="pPending" title="点击查看待审核条目">待审 —</button>
         <button type="button" class="pill warn" id="pUnver" title="点击查看带待确认还债线索的条目">待确认线索 —</button>
+        <a class="pill pri" id="gotoCorpusDebug" href="/debug">🔍 字幕库运维台 →</a>
         <a class="pill" href="./" target="_blank" rel="noopener noreferrer">打开公开站 ↗</a>
       </div>
     </div>
@@ -1223,6 +1224,12 @@
     };
 
     // Init
+    (function () {
+      const link = $("gotoCorpusDebug");
+      if (link && (location.hostname === "127.0.0.1" || location.hostname === "localhost") && location.port === "8010") {
+        link.href = `${location.protocol}//${location.hostname}:8000/debug`;
+      }
+    })();
     loadOverview();
   </script>
 </body>
