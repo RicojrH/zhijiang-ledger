@@ -848,8 +848,11 @@
         const fulHtml = verifiedFuls.map((f) => {
           const fu = buildBiliUrl(f.bvid, f.page, f.start_sec, f.bili_url || f.url);
           return `<div class="row-between" style="margin-top:6px;padding:6px 10px;background:var(--ok-soft);border-radius:6px;font-size:12px;">
-            <span>已还债凭证：<b>${esc(f.title || f.bvid)}</b> (${esc(f.pub_date || "")})</span>
-            ${fu ? `<a class="btn sec sm" href="${esc(fu)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">▶ 看还债原片 ↗</a>` : ""}
+            <span>已还债凭证：<b>${esc(f.title || f.bvid)}</b> (${esc(f.pub_date || "")})${f.note ? ` · ${esc(f.note)}` : ""}</span>
+            <span class="row" style="flex-shrink:0;">
+              ${fu ? `<a class="btn sec sm" href="${esc(fu)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">▶ 看还债原片 ↗</a>` : ""}
+              <button type="button" class="btn sec sm" onclick="delClue(${f.id})">删凭证</button>
+            </span>
           </div>`;
         }).join("");
         const unv = (it.fulfillments || []).filter((f) => !f.verified);
@@ -886,7 +889,7 @@
             <div class="row">
               ${mainUrl ? `<a class="btn sec sm" href="${esc(mainUrl)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">▶ 跳转原片 ↗</a>` : ""}
               ${it.status === "pending_review" ? `<button type="button" class="btn sm green" onclick="quickStatus(${it.id},'owed')">通过</button>` : ""}
-              ${it.status !== "fulfilled" ? `<button type="button" class="btn sm" onclick="openFulfill(${it.id})">挂还债</button>` : ""}
+              <button type="button" class="btn sm" onclick="openFulfill(${it.id})">${it.status === "fulfilled" ? "+补凭证" : "挂还债"}</button>
               <button type="button" class="btn sm sec" onclick="openEdit(${it.id})">编辑</button>
               <button type="button" class="btn sm sec" onclick="promptMerge(${it.id})">合并</button>
               ${it.status !== "rejected" ? `<button type="button" class="btn sm sec" onclick="quickStatus(${it.id},'rejected')">忽略</button>` : ""}
