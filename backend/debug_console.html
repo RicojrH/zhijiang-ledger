@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
   <title>枝江记账本 · 本地运维台</title>
   <style>
     :root {
@@ -507,6 +508,28 @@
     </div>
   </div>
 
+  <!-- Modal: 修改记账链接/原话 -->
+  <div id="mentionModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3 style="margin:0;">修改记账链接 / 原话</h3>
+        <button type="button" class="btn sec sm" onclick="closeModal('mentionModal')">关闭</button>
+      </div>
+      <input type="hidden" id="mEditId" />
+      <div class="field"><label>BV 号或完整 B 站链接（支持自动解析 p/t）</label><input id="mEditBvid" type="text" placeholder="BV1xx... 或 https://www.bilibili.com/video/BV1xx/?p=1&t=120" /></div>
+      <div class="form-grid">
+        <div class="field"><label>分 P</label><input id="mEditPage" type="number" value="1" min="1" /></div>
+        <div class="field"><label>空降秒数</label><input id="mEditSec" type="number" value="0" min="0" /></div>
+      </div>
+      <div class="field"><label>日期（YYYY-MM-DD）</label><input id="mEditDate" type="text" placeholder="2026-12-15" /></div>
+      <div class="field"><label>原话</label><textarea id="mEditQuote" rows="3"></textarea></div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px;">
+        <button type="button" class="btn sec" onclick="closeModal('mentionModal')">取消</button>
+        <button type="button" class="btn green" id="saveMentionBtn">保存修改</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const BASE = location.pathname.replace(/\/debug\/?$/, "");
     const API = `${BASE}/api/v1/admin`;
@@ -519,6 +542,17 @@
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    function buildBiliUrl(bvid, page, startSec, fallbackUrl) {
+      const bv = (String(bvid || "").match(/BV[0-9A-Za-z]{10}/) || [])[0] || "";
+      if (!bv) return fallbackUrl || "";
+      const qs = [];
+      const p = Number(page || 1);
+      const t = Math.max(0, Math.floor(Number(startSec || 0)));
+      if (p > 1) qs.push(`p=${p}`);
+      if (t > 0) qs.push(`t=${t}`);
+      return `https://www.bilibili.com/video/${bv}/${qs.length ? "?" + qs.join("&") : ""}`;
+    }
 
     function toast(msg) {
       const el = $("toast");
@@ -726,17 +760,39 @@
         return;
       }
       box.innerHTML = ST.items.map((it) => {
-        const m0 = (it.mentions || [])[0];
-        const bvLink = m0?.bvid ? `<a href="https://www.bilibili.com/video/${esc(m0.bvid)}/?p=${m0.page || 1}&t=${Math.floor(m0.start_sec || 0)}" target="_blank">${esc(m0.bvid)}</a>` : "";
+        const mentions = it.mentions || [];
+        const m0 = mentions[0];
+        const mainUrl = m0 ? buildBiliUrl(m0.bvid, m0.page, m0.start_sec, m0.bili_url) : "";
+        const mentionsHtml = mentions.map((m) => {
+          const u = buildBiliUrl(m.bvid, m.page, m.start_sec, m.bili_url);
+          return `<div class="row-between" style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12px;">
+            <span>[${esc(m.pub_date || "—")}] ${esc(m.quote || m.video_title || "")}</span>
+            <span class="row" style="flex-shrink:0;">
+              ${u ? `<a class="btn sec sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">▶ 空降原片 ↗</a>` : ""}
+              <button type="button" class="btn sec sm" onclick="openEditMention(${it.id},${m.id})">改链接/原话</button>
+            </span>
+          </div>`;
+        }).join("");
+        const verifiedFuls = (it.fulfillments || []).filter((f) => f.verified);
+        const fulHtml = verifiedFuls.map((f) => {
+          const fu = buildBiliUrl(f.bvid, f.page, f.start_sec, f.bili_url || f.url);
+          return `<div class="row-between" style="margin-top:6px;padding:6px 10px;background:var(--ok-soft);border-radius:6px;font-size:12px;">
+            <span>已还债凭证：<b>${esc(f.title || f.bvid)}</b> (${esc(f.pub_date || "")})</span>
+            ${fu ? `<a class="btn sec sm" href="${esc(fu)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">▶ 看还债原片 ↗</a>` : ""}
+          </div>`;
+        }).join("");
         const unv = (it.fulfillments || []).filter((f) => !f.verified);
-        const clueHtml = unv.map((f) => `
+        const clueHtml = unv.map((f) => {
+          const fu = buildBiliUrl(f.bvid, f.page, f.start_sec, f.bili_url || f.url);
+          return `
           <div class="clue-box row-between">
-            <span>疑似还债：<b>${esc(f.title || f.bvid)}</b> (${esc(f.pub_date || "")}) ${f.bvid ? `<a href="https://www.bilibili.com/video/${esc(f.bvid)}/?p=${f.page || 1}&t=${Math.floor(f.start_sec || 0)}" target="_blank">打开 ↗</a>` : ""}</span>
+            <span>疑似还债：<b>${esc(f.title || f.bvid)}</b> (${esc(f.pub_date || "")}) ${fu ? `<a href="${esc(fu)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">▶ 跳转原片 ↗</a>` : ""}</span>
             <span class="row">
               <button type="button" class="btn sm green" onclick="verifyClue(${f.id})">确认已还</button>
               <button type="button" class="btn sm sec" onclick="delClue(${f.id})">删线索</button>
             </span>
-          </div>`).join("");
+          </div>`;
+        }).join("");
         return `
         <div class="item-card">
           <div class="item-head">
@@ -751,12 +807,13 @@
                   <span class="item-title">${esc(it.work_title)}</span>
                 </div>
                 <div class="item-meta">
-                  立账：${esc(it.first_promised_date || "—")} · 提及 ${it.mention_count || 0} 次 · 凭证 ${it.fulfillment_count || 0} 个 ${bvLink ? "· " + bvLink : ""}
+                  立账：${esc(it.first_promised_date || "—")} · 提及 ${it.mention_count || 0} 次 · 凭证 ${it.fulfillment_count || 0} 个
                   ${it.note ? ` · 备注：${esc(it.note)}` : ""}
                 </div>
               </div>
             </div>
             <div class="row">
+              ${mainUrl ? `<a class="btn sec sm" href="${esc(mainUrl)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">▶ 跳转原片 ↗</a>` : ""}
               ${it.status === "pending_review" ? `<button type="button" class="btn sm green" onclick="quickStatus(${it.id},'owed')">通过</button>` : ""}
               ${it.status !== "fulfilled" ? `<button type="button" class="btn sm" onclick="openFulfill(${it.id})">挂还债</button>` : ""}
               <button type="button" class="btn sm sec" onclick="openEdit(${it.id})">编辑</button>
@@ -764,7 +821,8 @@
               ${it.status !== "rejected" ? `<button type="button" class="btn sm sec" onclick="quickStatus(${it.id},'rejected')">忽略</button>` : ""}
             </div>
           </div>
-          ${it.summary ? `<div class="item-quote">${esc(it.summary)}${m0?.quote ? `<div style="color:var(--muted);margin-top:4px;">原话：${esc(m0.quote)}</div>` : ""}</div>` : ""}
+          ${it.summary || mentionsHtml ? `<div class="item-quote">${esc(it.summary || "")}${mentionsHtml}</div>` : ""}
+          ${fulHtml}
           ${clueHtml}
         </div>`;
       }).join("");
@@ -798,6 +856,36 @@
       await api(`/items/${Number(target)}/merge`, { method: "POST", body: JSON.stringify({ source_item_id: srcId }) });
       toast(`已将 #${srcId} 合并入 #${target}`);
       await Promise.all([loadItems(), loadOverview()]);
+    };
+    window.openEditMention = (itemId, mentionId) => {
+      const it = ST.items.find((x) => x.id === itemId);
+      const m = (it?.mentions || []).find((x) => x.id === mentionId);
+      if (!m) return;
+      $("mEditId").value = m.id;
+      $("mEditBvid").value = m.bvid || "";
+      $("mEditPage").value = m.page || 1;
+      $("mEditSec").value = Math.floor(m.start_sec || 0);
+      $("mEditDate").value = m.pub_date || "";
+      $("mEditQuote").value = m.quote || "";
+      openModal("mentionModal");
+    };
+    $("saveMentionBtn").onclick = async () => {
+      const mid = $("mEditId").value;
+      try {
+        await api(`/mentions/${mid}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            bvid: $("mEditBvid").value.trim(),
+            page: Number($("mEditPage").value || 1),
+            start_sec: Number($("mEditSec").value || 0),
+            pub_date: $("mEditDate").value.trim(),
+            quote: $("mEditQuote").value.trim(),
+          }),
+        });
+        toast("已更新原片链接与原话");
+        closeModal("mentionModal");
+        await loadItems();
+      } catch (e) { toast(e.message); }
     };
 
     // Create / Edit Modal
