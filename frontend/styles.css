@@ -948,6 +948,44 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
 }
 .back-top-btn:hover { border-color: var(--border-strong); color: var(--ink); }
 
+.floating-back-top {
+  position: fixed;
+  right: 24px;
+  bottom: 28px;
+  z-index: 45;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--header-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.floating-back-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.floating-back-top:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface);
+  transform: translateY(-2px);
+}
+.floating-back-top:active {
+  transform: translateY(0);
+}
+
 .overall-progress-card {
   background: var(--surface-card-soft);
   border: 1px solid var(--border);
@@ -1444,4 +1482,5 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   .footer-inner { flex-direction: column; align-items: flex-start; }
   .footer-metrics { flex-wrap: wrap; line-height: 1.5; }
   .site-footer { padding: 16px 14px calc(22px + env(safe-area-inset-bottom, 0px)); }
+  .floating-back-top { right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); width: 40px; height: 40px; }
 }

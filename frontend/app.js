@@ -737,6 +737,18 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
+    const floatTopBtn = document.getElementById("floatingBackTopBtn");
+    if (floatTopBtn) {
+      const syncFloatTop = () => {
+        floatTopBtn.classList.toggle("is-visible", window.scrollY > 320);
+      };
+      window.addEventListener("scroll", syncFloatTop, { passive: true });
+      syncFloatTop();
+      floatTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
     document.getElementById("announcementToggle")?.addEventListener("click", () => {
       STATE.announcementsExpanded = !STATE.announcementsExpanded;
       renderAnnouncements(STATE.announcements);
