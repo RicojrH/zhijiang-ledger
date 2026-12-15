@@ -925,11 +925,17 @@
       await Promise.all([loadItems(), loadOverview()]);
     };
     window.promptMerge = async (srcId) => {
-      const target = prompt(`将 #${srcId} 合并到哪个主条目 ID？（保留目标条目，原条目提及记录会并入）`);
-      if (!target || !Number(target)) return;
-      await api(`/items/${Number(target)}/merge`, { method: "POST", body: JSON.stringify({ source_item_id: srcId }) });
-      toast(`已将 #${srcId} 合并入 #${target}`);
-      await Promise.all([loadItems(), loadOverview()]);
+      const target = prompt(`将 #${srcId} 合并到哪个主条目 ID？（保留目标条目，#${srcId} 的提及与凭证会并入目标条目）`);
+      const targetId = Number(String(target || "").replace(/^#/, "").trim());
+      if (!targetId) return;
+      if (targetId === srcId) return toast("不能合并到自身");
+      try {
+        await api(`/items/${targetId}/merge`, { method: "POST", body: JSON.stringify({ source_id: srcId }) });
+        toast(`已将 #${srcId} 合并入 #${targetId}`);
+        await Promise.all([loadItems(), loadOverview()]);
+      } catch (e) {
+        toast("合并失败：" + e.message);
+      }
     };
     window.openEditMention = (itemId, mentionId) => {
       const it = ST.items.find((x) => x.id === itemId);
