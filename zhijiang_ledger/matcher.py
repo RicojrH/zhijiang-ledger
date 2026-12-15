@@ -81,6 +81,7 @@ def match_fulfillments_from_corpus(
         )
 
     conn = open_corpus_readonly(corpus_db_path)
+    dismissed_by_item = ledger_db.get_dismissed_fulfillment_map()
     checked = 0
     matched_clues = 0
     try:
@@ -210,14 +211,19 @@ def match_fulfillments_from_corpus(
                 (f.get("bvid", ""), int(f.get("page", 1) or 1), int(float(f.get("start_sec", 0) or 0) // 10))
                 for f in item.get("fulfillments", [])
             }
+            existing_keys |= dismissed_by_item.get(int(item["id"]), set())
             candidates_found.sort(key=lambda x: (-x["match_score"], x["pub_date"]))
-            for cf in candidates_found[:max_per_item]:
+            added_for_item = 0
+            for cf in candidates_found:
+                if added_for_item >= max_per_item:
+                    break
                 ckey = (cf.get("bvid", ""), int(cf.get("page", 1) or 1), int(float(cf.get("start_sec", 0) or 0) // 10))
                 if ckey in existing_keys:
                     continue
                 existing_keys.add(ckey)
                 ledger_db.add_fulfillment(int(item["id"]), cf, mark_fulfilled_if_verified=False)
                 matched_clues += 1
+                added_for_item += 1
 
     finally:
         conn.close()
@@ -247,6 +253,7 @@ def match_fulfillments_from_member_works(
     if not works:
         return 0
 
+    dismissed_by_item = ledger_db.get_dismissed_fulfillment_map()
     added = 0
     for item in items:
         norm = normalize_title(item.get("work_title", ""))
@@ -254,13 +261,22 @@ def match_fulfillments_from_member_works(
             continue
         first_date = item.get("first_promised_date") or ""
         members = set(item.get("members", []))
+        existing_keys = {
+            (f.get("bvid", ""), int(f.get("page", 1) or 1), int(float(f.get("start_sec", 0) or 0) // 10))
+            for f in item.get("fulfillments", [])
+        }
+        existing_keys |= dismissed_by_item.get(int(item["id"]), set())
         for w in works:
             if first_date and w["pub_date"] and w["pub_date"] < first_date:
                 continue
             if members and "全员" not in members and w["member_name"] and w["member_name"] not in members:
                 continue
+            ckey = (w["bvid"], 1, 0)
+            if ckey in existing_keys:
+                continue
             w_norm = normalize_title(w["title"] + " " + w.get("description", ""))
             if norm in w_norm:
+                existing_keys.add(ckey)
                 ledger_db.add_fulfillment(
                     int(item["id"]),
                     {

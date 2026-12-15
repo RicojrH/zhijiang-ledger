@@ -507,6 +507,16 @@ class LedgerDB:
         if dup and bvid:
             return int(dup["id"])
 
+        match_source = (f.get("match_source") or "manual").strip()
+        if match_source == "manual" and bvid:
+            conn.execute(
+                """
+                DELETE FROM dismissed_fulfillments
+                WHERE item_id = ? AND bvid = ? AND page = ? AND start_bucket = ?
+                """,
+                (int(item_id), bvid, page, int(start_sec // 10)),
+            )
+
         cur = conn.execute(
             """
             INSERT INTO ledger_fulfillments (
@@ -524,7 +534,7 @@ class LedgerDB:
                 (f.get("title") or "").strip(),
                 (f.get("pub_date") or "").strip(),
                 (f.get("note") or "").strip(),
-                (f.get("match_source") or "manual").strip(),
+                match_source,
                 float(f.get("match_score", 1.0) or 1.0),
                 1 if f.get("verified", True) else 0,
                 now_iso(),
@@ -724,14 +734,44 @@ class LedgerDB:
     def delete_fulfillment(self, fulfillment_id: int) -> bool:
         with self.connect() as conn:
             row = conn.execute(
-                "SELECT item_id FROM ledger_fulfillments WHERE id = ?", (int(fulfillment_id),)
+                "SELECT item_id, bvid, page, start_sec FROM ledger_fulfillments WHERE id = ?",
+                (int(fulfillment_id),),
             ).fetchone()
             if not row:
                 return False
             item_id = int(row["item_id"])
+            bvid = (row["bvid"] or "").strip()
+            if bvid:
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO dismissed_fulfillments (
+                        item_id, bvid, page, start_bucket, dismissed_at
+                    ) VALUES (?, ?, ?, ?, ?)
+                    """,
+                    (
+                        item_id,
+                        bvid,
+                        int(row["page"] or 1),
+                        int(float(row["start_sec"] or 0.0) // 10),
+                        now_iso(),
+                    ),
+                )
             conn.execute("DELETE FROM ledger_fulfillments WHERE id = ?", (int(fulfillment_id),))
             self._recompute_item_dates_conn(conn, item_id)
             return True
+
+    def get_dismissed_fulfillment_map(self) -> Dict[int, set[Tuple[str, int, int]]]:
+        """返回 {item_id: {(bvid, page, start_bucket), ...}}，用于跳过人工已删除的还债线索."""
+        out: Dict[int, set[Tuple[str, int, int]]] = {}
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT item_id, bvid, page, start_bucket FROM dismissed_fulfillments"
+            ).fetchall()
+        for r in rows:
+            out.setdefault(int(r["item_id"]), set()).add(
+                (str(r["bvid"]), int(r["page"]), int(r["start_bucket"]))
+            )
+        return out
 
     def merge_items(self, target_id: int, source_id: int) -> Optional[Dict[str, Any]]:
         """将 source_id 的所有提及证据、还债成果、别名与标签合并到 target_id，并删除 source_id."""
@@ -761,9 +801,20 @@ class LedgerDB:
                         m["context_snapshot"], m["created_at"],
                     ),
                 )
-            # 迁移 fulfillments
+            # 迁移 fulfillments 与已删除线索黑名单
             conn.execute(
                 "UPDATE ledger_fulfillments SET item_id = ? WHERE item_id = ?",
+                (int(target_id), int(source_id)),
+            )
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO dismissed_fulfillments (
+                    item_id, bvid, page, start_bucket, dismissed_at
+                )
+                SELECT ?, bvid, page, start_bucket, dismissed_at
+                FROM dismissed_fulfillments
+                WHERE item_id = ?
+                """,
                 (int(target_id), int(source_id)),
             )
             # 合并 aliases & tags

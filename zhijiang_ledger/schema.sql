@@ -157,3 +157,14 @@ CREATE TABLE IF NOT EXISTS scanned_videos (
     scanned_at        TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     PRIMARY KEY (bvid, page)
 );
+
+
+-- 8. 人工已删除/忽略的还债线索黑名单（防止后续自动匹配反复把误报线索重新挂回来）
+CREATE TABLE IF NOT EXISTS dismissed_fulfillments (
+    item_id           INTEGER NOT NULL REFERENCES ledger_items(id) ON DELETE CASCADE,
+    bvid              TEXT    NOT NULL,
+    page              INTEGER NOT NULL DEFAULT 1,
+    start_bucket      INTEGER NOT NULL DEFAULT 0,   -- CAST(start_sec / 10 AS INTEGER)
+    dismissed_at      TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    PRIMARY KEY (item_id, bvid, page, start_bucket)
+);

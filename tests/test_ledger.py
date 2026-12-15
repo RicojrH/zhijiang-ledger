@@ -1026,6 +1026,85 @@ def test_unscanned_videos_same_day_and_backfill(tmp_path: Path) -> None:
     assert ov3["unscanned_videos_count"] == 0
 
 
+def test_deleted_fulfillment_clues_never_reappear_on_update(tmp_path: Path) -> None:
+    """回归测试：人工删除的还债线索写入黑名单，后续再次自动匹配或一键更新绝不会重新冒出来."""
+    corpus_path = tmp_path / "mock_corpus.db"
+    ledger_path = tmp_path / "ledger.db"
+    proj_root = tmp_path / "proj"
+    (proj_root / "frontend" / "data").mkdir(parents=True, exist_ok=True)
+    _create_mock_corpus(corpus_path)
+
+    base_cfg = load_config()
+    cfg = LedgerConfig(
+        project_root=proj_root,
+        corpus_db_path=corpus_path,
+        ledger_db_path=ledger_path,
+        exports_dir=tmp_path / "exports",
+        imports_dir=tmp_path / "imports",
+        enable_admin=True,
+        meta=base_cfg.meta,
+    )
+    db = LedgerDB(ledger_path)
+    iid, _ = db.create_or_merge_item(
+        members=["乃琳"],
+        category="song",
+        work_title="Lonely Christmas",
+        status="owed",
+        summary="粉丝点歌粤语版《Lonely Christmas》",
+        confidence=0.95,
+        mention={
+            "bvid": "BV1PROMISE001",
+            "page": 1,
+            "start_sec": 1937.0,
+            "pub_date": "2026-12-02",
+            "quote": "可以先记账",
+        },
+    )
+
+    app = create_app(enable_admin=True, anti_scrape=False, serve_frontend=False, cfg=cfg)
+    client = TestClient(app)
+
+    # 1. 首次自动匹配应挂出未确认线索
+    m1 = client.post("/api/v1/admin/match-fulfillments").json()
+    assert m1["corpus_clues_added"] >= 1
+    item_before = db.get_item(iid, include_unverified_fulfillments=True)
+    assert item_before["unverified_fulfillment_count"] >= 1
+
+    # 2. 人工逐条删除这些线索
+    for f in item_before["fulfillments"]:
+        rd = client.delete(f"/api/v1/admin/fulfillments/{f['id']}")
+        assert rd.status_code == 200
+    assert db.get_item(iid, include_unverified_fulfillments=True)["unverified_fulfillment_count"] == 0
+
+    # 3. 再次运行自动匹配 & 一键更新 -> 绝不重新挂回已删线索
+    m2 = client.post("/api/v1/admin/match-fulfillments").json()
+    assert m2["corpus_clues_added"] == 0
+    upd = client.post(
+        "/api/v1/admin/one-click-update",
+        json={"incremental": True, "run_export_batches": False, "run_export_static": False},
+    ).json()
+    assert upd["ok"] is True
+    assert db.get_item(iid, include_unverified_fulfillments=True)["unverified_fulfillment_count"] == 0
+
+    # 4. 若后续人工主动手动补录同一条成果，仍可正常添加
+    rm = client.post(
+        f"/api/v1/admin/items/{iid}/fulfillments",
+        json={
+            "fulfill_type": "live_replay",
+            "bvid": "BV1FULFILL003",
+            "page": 1,
+            "start_sec": 800.0,
+            "title": "人工补录",
+            "pub_date": "2026-12-10",
+            "verified": True,
+            "mark_fulfilled": True,
+        },
+    )
+    assert rm.status_code == 200
+    assert len(db.get_item(iid)["fulfillments"]) == 1
+
+
+
 
 
 
