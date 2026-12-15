@@ -117,11 +117,55 @@
     }
     .step-list { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; }
     .step-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 12px; border-radius: 8px; background: #f9fafb; border: 1px solid var(--line); font-size: 13px;
+      border-radius: 8px; background: #f9fafb; border: 1px solid var(--line); font-size: 13px; overflow: hidden;
     }
     .step-item.ok { border-left: 3px solid var(--ok); }
     .step-item.warn { border-left: 3px solid var(--warn); }
+    .step-item > summary {
+      list-style: none; cursor: pointer; user-select: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; transition: background 0.12s ease;
+    }
+    .step-item > summary::-webkit-details-marker { display: none; }
+    .step-item > summary:hover { background: #f3f4f6; }
+    .step-sum-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .step-caret {
+      display: inline-block; width: 14px; color: var(--muted); font-size: 11px;
+      transition: transform 0.15s ease; flex-shrink: 0; text-align: center;
+    }
+    .step-item[open] > summary .step-caret { transform: rotate(90deg); }
+    .step-sum-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; color: var(--muted); font-size: 12px; }
+    .step-detail {
+      border-top: 1px solid var(--line); background: #fff; padding: 10px 14px 12px; font-size: 12.5px;
+    }
+    .step-sec-title {
+      font-size: 12px; font-weight: 700; color: #374151; margin: 8px 0 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .step-sec-title:first-child { margin-top: 0; }
+    .step-detail-list {
+      list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px;
+    }
+    .step-row {
+      padding: 7px 10px; border-radius: 7px; border: 1px solid #eef0f3; background: #fafbfc;
+      line-height: 1.5;
+    }
+    .step-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .step-row-meta { color: var(--muted); font-size: 12px; }
+    .step-row-quote {
+      margin-top: 4px; padding: 4px 8px; border-left: 2px solid #cbd5e1;
+      background: #fff; color: #334155; font-size: 12px; border-radius: 0 4px 4px 0;
+    }
+    .step-link { color: var(--pri); text-decoration: none; font-weight: 600; font-size: 12px; }
+    .step-link:hover { text-decoration: underline; }
+    .step-empty { color: var(--muted); font-size: 12px; padding: 2px 0; }
+    .step-raw { margin-top: 8px; }
+    .step-raw > summary { cursor: pointer; color: var(--muted); font-size: 11.5px; user-select: none; }
+    .step-raw pre {
+      margin: 6px 0 0; padding: 8px 10px; background: #0f172a; color: #e2e8f0;
+      border-radius: 6px; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
+      max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    }
 
     .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
     .chip {
@@ -263,7 +307,7 @@
           </div>
         </div>
 
-        <ul id="updateStepsList" class="step-list hidden"></ul>
+        <div id="updateStepsList" class="step-list hidden"></div>
         <pre id="actionLog" class="log-box hidden"></pre>
       </div>
     </section>
@@ -676,6 +720,222 @@
     $("pPending").onclick = () => jumpToItems("pending_review");
     $("pUnver").onclick = () => jumpToItems("__unverified__");
 
+    function fmtSec(sec) {
+      const s = Math.max(0, Math.floor(Number(sec || 0)));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return h > 0
+        ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`
+        : `${m}:${String(r).padStart(2, "0")}`;
+    }
+
+    function renderBiliAnchor(bvid, page, startSec, text) {
+      const url = buildBiliUrl(bvid, page, startSec);
+      if (!url) return "";
+      const label = text || `${bvid}${Number(page || 1) > 1 ? ` P${page}` : ""}${Number(startSec || 0) > 0 ? ` ${fmtSec(startSec)}` : ""}`;
+      return `<a class="step-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
+    }
+
+    function renderStepDetailBody(step) {
+      const d = step.details || {};
+      const parts = [];
+
+      if (step.step === "mine") {
+        const videos = d.scanned_videos || [];
+        const cands = d.inserted_candidates || [];
+        if (videos.length) {
+          parts.push(`<div class="step-sec-title"><span>本次扫描的新场次（${videos.length} 场）</span></div>`);
+          parts.push(`<ul class="step-detail-list">${videos.map((v) => `
+            <li class="step-row">
+              <div class="step-row-head">
+                <span><span class="badge">${esc(v.pub_date || "-")}</span> <b>${esc(v.up_name || "")}</b> ${esc(v.title || "")}</span>
+                ${renderBiliAnchor(v.bvid, v.page, 0)}
+              </div>
+            </li>`).join("")}</ul>`);
+        }
+        if (cands.length) {
+          parts.push(`<div class="step-sec-title"><span>本次新增候选（${cands.length} 条）</span></div>`);
+          parts.push(`<ul class="step-detail-list">${cands.map((c) => `
+            <li class="step-row">
+              <div class="step-row-head">
+                <span>
+                  <span class="badge st-owed">分值 ${esc(c.priority_score)}</span>
+                  <span class="badge">${esc(c.pub_date || "-")}</span>
+                  <b>${esc(c.speaker || "")}</b>
+                  ${c.keywords && c.keywords.length ? `<span class="step-row-meta">命中：${esc(c.keywords.join(" / "))}</span>` : ""}
+                </span>
+                ${renderBiliAnchor(c.bvid, c.page, c.start_sec)}
+              </div>
+              ${c.video_title ? `<div class="step-row-meta">${esc(c.video_title)}</div>` : ""}
+              ${c.quote ? `<div class="step-row-quote">${esc(c.quote)}</div>` : ""}
+            </li>`).join("")}</ul>`);
+        }
+        if (!videos.length && !cands.length) {
+          parts.push(`<div class="step-empty">本次无新增扫描场次或候选。</div>`);
+        }
+      } else if (step.step === "local_extract") {
+        const records = d.records || [];
+        const samples = d.samples || [];
+        const skipped = d.skipped_samples || [];
+        const errs = d.errors || [];
+        if (errs.length) {
+          parts.push(`<div class="step-sec-title" style="color:var(--danger);"><span>异常信息（${errs.length}）</span></div>`);
+          parts.push(`<ul class="step-detail-list">${errs.map((e) => `<li class="step-row" style="color:var(--danger);">${esc(e)}</li>`).join("")}</ul>`);
+        }
+        if (records.length) {
+          const valid = records.filter((r) => r.is_valid_promise);
+          const rej = records.filter((r) => !r.is_valid_promise);
+          if (valid.length) {
+            parts.push(`<div class="step-sec-title"><span>判定为有效欠账（${valid.length} 条）</span></div>`);
+            parts.push(`<ul class="step-detail-list">${valid.map((r) => `
+              <li class="step-row">
+                <div class="step-row-head">
+                  <span>
+                    <span class="badge st-fulfilled">有效</span>
+                    <b>${esc((r.members || []).join(" / ") || "待确认")}</b> · ${esc(r.work_title || "(未命名)")}
+                    ${r.category ? `<span class="badge">${esc(CAT_LABEL[r.category] || r.category)}</span>` : ""}
+                    <span class="step-row-meta">#cand-${esc(r.candidate_id)} · ${esc(r.pub_date || "")}</span>
+                  </span>
+                  ${renderBiliAnchor(r.bvid, r.page, r.start_sec)}
+                </div>
+                ${r.summary ? `<div class="step-row-meta">摘要：${esc(r.summary)}</div>` : ""}
+                ${r.quote ? `<div class="step-row-quote">${esc(r.quote)}</div>` : ""}
+              </li>`).join("")}</ul>`);
+          }
+          if (rej.length) {
+            parts.push(`<div class="step-sec-title"><span>被过滤的候选（${rej.length} 条）</span></div>`);
+            parts.push(`<ul class="step-detail-list">${rej.map((r) => `
+              <li class="step-row">
+                <div class="step-row-head">
+                  <span>
+                    <span class="badge st-rejected">已过滤</span>
+                    <span class="badge">${esc(r.pub_date || "-")}</span>
+                    <b>${esc((r.members || []).join(" / ") || "")}</b>
+                    <span class="step-row-meta">#cand-${esc(r.candidate_id)} · 原因：${esc(r.reason || "判定非有效欠账")}</span>
+                  </span>
+                  ${renderBiliAnchor(r.bvid, r.page, r.start_sec)}
+                </div>
+                ${r.quote ? `<div class="step-row-quote">${esc(r.quote)}</div>` : ""}
+              </li>`).join("")}</ul>`);
+          }
+        } else if (samples.length || skipped.length) {
+          if (samples.length) {
+            parts.push(`<div class="step-sec-title"><span>本地规则提取结果（${samples.length} 条）</span></div>`);
+            parts.push(`<ul class="step-detail-list">${samples.map((r) => `
+              <li class="step-row">
+                <div class="step-row-head">
+                  <span><span class="badge st-fulfilled">提取</span> <b>${esc((r.members || []).join(" / "))}</b> · ${esc(r.work_title || "")} <span class="step-row-meta">${esc(r.pub_date || "")}</span></span>
+                  ${renderBiliAnchor(r.bvid, r.page, r.start_sec)}
+                </div>
+                ${r.quote ? `<div class="step-row-quote">${esc(r.quote)}</div>` : ""}
+              </li>`).join("")}</ul>`);
+          }
+          if (skipped.length) {
+            parts.push(`<div class="step-sec-title"><span>本地规则过滤（${skipped.length} 条）</span></div>`);
+            parts.push(`<ul class="step-detail-list">${skipped.map((r) => `
+              <li class="step-row">
+                <div class="step-row-head">
+                  <span><span class="badge st-rejected">过滤</span> ${esc(r.pub_date || "")} <b>${esc(r.up_name || "")}</b> <span class="step-row-meta">${esc(r.reason || "")}</span></span>
+                  ${renderBiliAnchor(r.bvid, r.page, r.start_sec)}
+                </div>
+                ${r.quote ? `<div class="step-row-quote">${esc(r.quote)}</div>` : ""}
+              </li>`).join("")}</ul>`);
+          }
+        } else {
+          parts.push(`<div class="step-empty">本次无提取明细。</div>`);
+        }
+      } else if (step.step === "repair_context") {
+        const rd = d.redirects || {};
+        const bf = d.backfill || {};
+        parts.push(`<div class="step-row">
+          <div>BV 换源校验：共检查 <b>${esc(rd.checked ?? 0)}</b> 条，修正换源 <b>${esc(rd.redirected ?? 0)}</b> 条，语料库未收录 <b>${esc(rd.missing_in_corpus ?? 0)}</b> 条</div>
+          <div style="margin-top:4px;">上下文补全：待补 <b>${esc(bf.checked_mentions ?? 0)}</b> 条，成功补齐 <b>${esc(bf.backfilled_mentions ?? 0)}</b> 条，修复忽略公开标记 <b>${esc(bf.repaired_rejected_flags ?? 0)}</b> 条</div>
+        </div>`);
+        if ((rd.changes || []).length) {
+          parts.push(`<div class="step-sec-title"><span>换源明细</span></div>`);
+          parts.push(`<ul class="step-detail-list">${rd.changes.map((c) => `
+            <li class="step-row">mention #${esc(c.mention_id)}：<code>${esc(c.old_bvid)} P${esc(c.old_page)}</code> → <code>${esc(c.new_bvid)} P${esc(c.new_page)}</code></li>`).join("")}</ul>`);
+        }
+      } else if (step.step === "auto_review" || step.step === "match") {
+        const clues = step.step === "match" ? (d.added_clues || []) : ((d.fulfillments && d.fulfillments.added_clues) || []);
+        const autoVer = (d.fulfillments && d.fulfillments.auto_verified_list) || [];
+        const approved = d.approved_sample || [];
+        const merged = d.merged_pairs || [];
+        const kept = d.kept_sample || [];
+        const rejected = d.rejected_sample || [];
+
+        if (clues.length) {
+          parts.push(`<div class="step-sec-title"><span>新增还债线索（${clues.length} 条）</span><button type="button" class="btn sec sm" onclick="jumpToItems('__unverified__')">去待核验列表处理</button></div>`);
+          parts.push(`<ul class="step-detail-list">${clues.map((c) => `
+            <li class="step-row">
+              <div class="step-row-head">
+                <span>
+                  <span class="badge st-in_progress">匹配 ${Math.round(Number(c.match_score || 0) * 100)}%</span>
+                  <b>#${esc(c.item_id)} ${esc(c.work_title || "")}</b>
+                  <span class="step-row-meta">${esc((c.members || []).join(" / "))} · ${esc(c.pub_date || "")}</span>
+                </span>
+                ${renderBiliAnchor(c.bvid, c.page, c.start_sec)}
+              </div>
+              ${c.video_title ? `<div class="step-row-meta">视频：${esc(c.video_title)}</div>` : ""}
+              ${c.note ? `<div class="step-row-quote">${esc(c.note)}</div>` : ""}
+            </li>`).join("")}</ul>`);
+        }
+        if (autoVer.length) {
+          parts.push(`<div class="step-sec-title"><span>自动确认已还债（${autoVer.length} 条）</span></div>`);
+          parts.push(`<ul class="step-detail-list">${autoVer.map((v) => `
+            <li class="step-row"><span class="badge st-fulfilled">已核验</span> 账目 #${esc(v.item_id)} · ${esc(v.title || "")} <span class="step-row-meta">匹配 ${Math.round(Number(v.match_score || 0) * 100)}%</span></li>`).join("")}</ul>`);
+        }
+        if (approved.length) {
+          parts.push(`<div class="step-sec-title"><span>自动公开（${approved.length} 条）</span></div>`);
+          parts.push(`<ul class="step-detail-list">${approved.map((a) => `
+            <li class="step-row"><span class="badge st-fulfilled">公开</span> #${esc(a.id)} <b>${esc((a.members || []).join(" / "))}</b> · ${esc(a.title || "")} <span class="step-row-meta">置信度 ${esc(a.confidence)}</span></li>`).join("")}</ul>`);
+        }
+        if (merged.length) {
+          parts.push(`<div class="step-sec-title"><span>自动合并（${merged.length} 条）</span></div>`);
+          parts.push(`<ul class="step-detail-list">${merged.map((m) => `
+            <li class="step-row"><span class="badge st-partial">合并</span> #${esc(m.from_id || m.source_id || "")} → #${esc(m.to_id || m.target_id || "")} ${esc(m.title || "")}</li>`).join("")}</ul>`);
+        }
+        if (kept.length) {
+          parts.push(`<div class="step-sec-title"><span>留待人工复核（${kept.length} 条）</span><button type="button" class="btn sec sm" onclick="jumpToItems('pending_review')">去待审核列表</button></div>`);
+          parts.push(`<ul class="step-detail-list">${kept.map((k) => `
+            <li class="step-row"><span class="badge st-pending_review">留审</span> #${esc(k.id)} <b>${esc(k.title || "")}</b> <span class="step-row-meta">${esc((k.reasons || []).join("；"))}</span></li>`).join("")}</ul>`);
+        }
+        if (rejected.length) {
+          parts.push(`<div class="step-sec-title"><span>自动忽略（${rejected.length} 条）</span></div>`);
+          parts.push(`<ul class="step-detail-list">${rejected.map((r) => `
+            <li class="step-row"><span class="badge st-rejected">忽略</span> #${esc(r.id)} ${esc(r.title || "")} <span class="step-row-meta">${esc(r.reason || "")}</span></li>`).join("")}</ul>`);
+        }
+        if (!parts.length) {
+          parts.push(`<div class="step-empty">本次无新增审校变更或还债线索。</div>`);
+        }
+      } else if (step.step === "export_static") {
+        parts.push(`<div class="step-row">
+          <div>输出文件：<code>${esc(d.path || "frontend/data/ledger_snapshot.json")}</code></div>
+          <div class="step-row-meta" style="margin-top:4px;">公开账目总数：<b>${esc(d.total ?? 0)}</b> 条 · 生成时间：${esc(d.generated_at || "-")}</div>
+        </div>`);
+      } else if (step.step === "health_audit") {
+        const sm = d.summary || {};
+        const labels = [
+          ["missing_mentions", "缺失原话凭证"],
+          ["missing_summary", "缺失记账原因"],
+          ["missing_context", "缺失字幕上下文"],
+          ["fulfilled_without_proof", "已还债缺凭证"],
+          ["date_anomalies", "日期倒挂"],
+          ["possible_duplicates", "疑似重复"],
+          ["rejected_still_public", "忽略项仍公开"],
+        ];
+        parts.push(`<div class="step-row">${labels.map(([k, name]) =>
+          `<span class="badge ${Number(sm[k] || 0) > 0 ? "st-pending_review" : ""}" style="margin:2px 4px 2px 0;">${esc(name)}：${esc(sm[k] ?? 0)}</span>`
+        ).join("")}</div>`);
+      }
+
+      if (step.details && Object.keys(step.details).length) {
+        parts.push(`<details class="step-raw"><summary>查看原始 JSON</summary><pre>${esc(JSON.stringify(step.details, null, 2))}</pre></details>`);
+      }
+      return parts.join("") || `<div class="step-empty">暂无更多明细。</div>`;
+    }
+
     // TAB 1 actions
     $("oneClickBtn").onclick = async () => {
       const btn = $("oneClickBtn");
@@ -691,8 +951,19 @@
           }),
         });
         const ul = $("updateStepsList");
-        ul.innerHTML = (res.steps || []).map((s) =>
-          `<li class="step-item ${s.ok ? "ok" : "warn"}"><span><b>${esc(s.label)}</b>：${esc(s.summary)}</span><span style="color:var(--muted);font-size:12px;">${s.elapsed_sec}s</span></li>`
+        ul.innerHTML = (res.steps || []).map((s) => `
+          <details class="step-item ${s.ok ? "ok" : "warn"}">
+            <summary>
+              <span class="step-sum-left">
+                <span class="step-caret">▸</span>
+                <span><b>${esc(s.label)}</b>：${esc(s.summary)}</span>
+              </span>
+              <span class="step-sum-right">
+                <span>${esc(s.elapsed_sec)}s</span>
+              </span>
+            </summary>
+            <div class="step-detail">${renderStepDetailBody(s)}</div>
+          </details>`
         ).join("");
         ul.classList.remove("hidden");
         toast(`一键更新完成（${res.total_elapsed_sec}s）`);

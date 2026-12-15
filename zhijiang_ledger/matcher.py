@@ -84,6 +84,7 @@ def match_fulfillments_from_corpus(
     dismissed_by_item = ledger_db.get_dismissed_fulfillment_map()
     checked = 0
     matched_clues = 0
+    added_clues: List[Dict[str, Any]] = []
     try:
         for item in items:
             title = (item.get("work_title") or "").strip()
@@ -224,6 +225,21 @@ def match_fulfillments_from_corpus(
                 ledger_db.add_fulfillment(int(item["id"]), cf, mark_fulfilled_if_verified=False)
                 matched_clues += 1
                 added_for_item += 1
+                if len(added_clues) < 60:
+                    added_clues.append(
+                        {
+                            "item_id": int(item["id"]),
+                            "work_title": title,
+                            "members": item.get("members", []),
+                            "pub_date": cf.get("pub_date", ""),
+                            "bvid": cf.get("bvid", ""),
+                            "page": int(cf.get("page", 1) or 1),
+                            "start_sec": float(cf.get("start_sec", 0.0) or 0.0),
+                            "video_title": cf.get("title", ""),
+                            "note": cf.get("note", ""),
+                            "match_score": cf.get("match_score", 0.0),
+                        }
+                    )
 
     finally:
         conn.close()
@@ -234,6 +250,7 @@ def match_fulfillments_from_corpus(
         "checked_items": checked,
         "corpus_clues_added": matched_clues,
         "official_work_clues_added": works_matched,
+        "added_clues": added_clues,
     }
 
 

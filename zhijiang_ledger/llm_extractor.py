@@ -135,9 +135,11 @@ def extract_candidates_via_llm(
     merged_total = 0
     rejected_total = 0
     errors: List[str] = []
+    detail_records: List[Dict[str, Any]] = []
 
     for i in range(0, len(cands), step):
         chunk: Sequence[Dict[str, Any]] = cands[i : i + step]
+        cand_by_id = {int(c["id"]): c for c in chunk}
         user_body = "\n---\n".join(_format_compact_candidate(c) for c in chunk)
         api_calls += 1
         try:
@@ -186,6 +188,29 @@ def extract_candidates_via_llm(
                     }
                 )
 
+        for rec in normalized:
+            if len(detail_records) >= 80:
+                break
+            cid = int(rec.get("candidate_id") or 0)
+            src = cand_by_id.get(cid, {})
+            detail_records.append(
+                {
+                    "candidate_id": cid,
+                    "is_valid_promise": bool(rec.get("is_valid_promise")),
+                    "members": rec.get("members") or ([src.get("primary_speaker") or src.get("up_name")] if (src.get("primary_speaker") or src.get("up_name")) else []),
+                    "category": rec.get("category") or "",
+                    "work_title": rec.get("work_title") or "",
+                    "summary": rec.get("summary") or "",
+                    "reason": rec.get("reason") or "",
+                    "quote": rec.get("quote") or src.get("hit_quote") or "",
+                    "pub_date": src.get("pub_date") or "",
+                    "bvid": src.get("bvid") or "",
+                    "page": int(src.get("page") or 1),
+                    "start_sec": float(src.get("hit_start_sec") or 0.0),
+                    "video_title": src.get("video_title") or "",
+                }
+            )
+
         if dry_run:
             valid_total += sum(1 for x in normalized if x.get("is_valid_promise"))
             rejected_total += sum(1 for x in normalized if not x.get("is_valid_promise"))
@@ -214,5 +239,6 @@ def extract_candidates_via_llm(
         "created_items": created_total,
         "merged_items": merged_total,
         "rejected_count": rejected_total,
+        "records": detail_records,
         "errors": errors,
     }

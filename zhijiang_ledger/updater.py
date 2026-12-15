@@ -428,6 +428,40 @@ def run_one_click_update(
             )
             mine_res["effective_since"] = "full_history"
             mine_summary = f"全量重扫 {mine_res.get('scanned_videos', 0)} 场，新增候选 {mine_res.get('inserted', 0)} 条（跳过已有 {mine_res.get('skipped_existing', 0)} 条）"
+        inserted_candidates: List[Dict[str, Any]] = []
+        if int(mine_res.get("inserted", 0)) > 0:
+            with ledger_db.connect() as conn:
+                crows = conn.execute(
+                    """
+                    SELECT id, bvid, page, pub_date, up_name, primary_speaker, video_title,
+                           hit_start_sec, hit_quote, priority_score, matched_keywords_json
+                    FROM candidates
+                    WHERE id > ?
+                    ORDER BY priority_score DESC, id DESC
+                    LIMIT 50
+                    """,
+                    (max_cand_id_before,),
+                ).fetchall()
+                for cr in crows:
+                    try:
+                        kws = json.loads(cr["matched_keywords_json"] or "[]")
+                    except Exception:
+                        kws = []
+                    inserted_candidates.append(
+                        {
+                            "id": int(cr["id"]),
+                            "bvid": cr["bvid"] or "",
+                            "page": int(cr["page"] or 1),
+                            "pub_date": cr["pub_date"] or "",
+                            "speaker": cr["primary_speaker"] or cr["up_name"] or "",
+                            "video_title": cr["video_title"] or "",
+                            "start_sec": float(cr["hit_start_sec"] or 0.0),
+                            "quote": cr["hit_quote"] or "",
+                            "priority_score": int(cr["priority_score"] or 0),
+                            "keywords": kws,
+                        }
+                    )
+        mine_res["inserted_candidates"] = inserted_candidates
         steps.append(
             {
                 "step": "mine",
@@ -435,6 +469,12 @@ def run_one_click_update(
                 "ok": True,
                 "elapsed_sec": round(time.perf_counter() - s0, 2),
                 "summary": mine_summary,
+                "details": {
+                    "effective_since": mine_res.get("effective_since", ""),
+                    "scanned_videos": mine_res.get("scanned_video_list", []),
+                    "inserted_candidates": inserted_candidates,
+                    "keyword_counts": mine_res.get("keyword_counts", {}),
+                },
             }
         )
     else:
@@ -512,6 +552,18 @@ def run_one_click_update(
                 f"提取 {local_extract_res.get('extracted_count', 0)} 条（新建 {local_extract_res.get('created_items', 0)} / "
                 f"合并 {local_extract_res.get('merged_items', 0)}），过滤噪音 {local_extract_res.get('skipped_count', 0)} 条"
             )
+        le_details: Dict[str, Any] = {
+            "mode": (
+                "skipped"
+                if local_extract_res.get("skipped_no_new_candidates")
+                else ("llm" if local_extract_res.get("provider_model") else "local")
+            ),
+            "model": local_extract_res.get("provider_model", ""),
+            "records": local_extract_res.get("records", []),
+            "samples": local_extract_res.get("samples", []),
+            "skipped_samples": local_extract_res.get("skipped_samples", []),
+            "errors": local_extract_res.get("errors", []),
+        }
         steps.append(
             {
                 "step": "local_extract",
@@ -519,6 +571,7 @@ def run_one_click_update(
                 "ok": True,
                 "elapsed_sec": round(time.perf_counter() - s0, 2),
                 "summary": le_summary,
+                "details": le_details,
             }
         )
 
@@ -537,6 +590,10 @@ def run_one_click_update(
             "ok": True,
             "elapsed_sec": round(time.perf_counter() - s0, 2),
             "summary": f"修正换源 {redirect_res.get('redirected', 0)} 条，补全上下文 {backfill_res.get('backfilled_mentions', 0)} 条，清理忽略标记 {backfill_res.get('repaired_rejected_flags', 0)} 条",
+            "details": {
+                "redirects": redirect_res,
+                "backfill": backfill_res,
+            },
         }
     )
 
@@ -564,6 +621,13 @@ def run_one_click_update(
                     f"留审 {review_res.get('kept_for_human_count', 0)} 条，"
                     f"新增还债线索 {review_res.get('fulfillments', {}).get('corpus_clues_added', 0)} 条"
                 ),
+                "details": {
+                    "approved_sample": review_res.get("approved_sample", []),
+                    "merged_pairs": review_res.get("merged_pairs", []),
+                    "kept_sample": review_res.get("kept_sample", []),
+                    "rejected_sample": review_res.get("rejected_sample", []),
+                    "fulfillments": review_res.get("fulfillments", {}),
+                },
             }
         )
     elif run_match and corpus_ok:
@@ -575,6 +639,10 @@ def run_one_click_update(
                 "ok": True,
                 "elapsed_sec": round(time.perf_counter() - s0, 2),
                 "summary": f"扫描 {match_res.get('checked_items', 0)} 条，新增还债线索 {match_res.get('corpus_clues_added', 0)} 条",
+                "details": {
+                    "checked_items": match_res.get("checked_items", 0),
+                    "added_clues": match_res.get("added_clues", []),
+                },
             }
         )
 
@@ -654,6 +722,7 @@ def run_one_click_update(
                 "ok": True,
                 "elapsed_sec": round(time.perf_counter() - s0, 2),
                 "summary": f"已写入 {snap['total']} 条公开账目 -> ledger_snapshot.json",
+                "details": static_res,
             }
         )
 
@@ -671,6 +740,11 @@ def run_one_click_update(
                 if health["healthy"]
                 else f"发现 {health['issues_count']} 处待修项，请在下方健康报告查看"
             ),
+            "details": {
+                "summary": health.get("summary", {}),
+                "details": health.get("details", {}),
+                "checked_at": health.get("checked_at", ""),
+            },
         }
     )
 
@@ -680,6 +754,7 @@ def run_one_click_update(
         "total_elapsed_sec": round(time.perf_counter() - t0, 2),
         "steps": steps,
         "mine": mine_res,
+        "local_extract": local_extract_res,
         "redirects": redirect_res,
         "backfill": backfill_res,
         "auto_review": review_res,

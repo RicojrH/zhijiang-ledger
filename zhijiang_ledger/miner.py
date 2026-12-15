@@ -401,6 +401,7 @@ def mine_candidates(
         inserted, skipped = ledger_db.upsert_candidates(clustered_episodes)
 
         scanned_videos_count = 0
+        scanned_video_list: List[Dict[str, Any]] = []
         if not member_set and not limit_episodes:
             if target_set is not None:
                 scanned_records = [
@@ -415,6 +416,18 @@ def mine_candidates(
                     if (not since_date or meta["pub_date"] >= since_date)
                     and (not until_date or meta["pub_date"] <= until_date)
                 ]
+            scanned_records.sort(key=lambda x: (x[2], x[0], x[1]), reverse=True)
+            scanned_video_list = [
+                {
+                    "bvid": bv,
+                    "page": pg,
+                    "pub_date": pub_dt,
+                    "up_name": video_meta[(bv, pg)]["up_name"],
+                    "title": video_meta[(bv, pg)]["title"],
+                }
+                for bv, pg, pub_dt in scanned_records[:50]
+                if (bv, pg) in video_meta
+            ]
             scanned_videos_count = ledger_db.record_scanned_videos(scanned_records)
 
         return {
@@ -422,6 +435,7 @@ def mine_candidates(
             "inserted": inserted,
             "skipped_existing": skipped,
             "scanned_videos": scanned_videos_count,
+            "scanned_video_list": scanned_video_list,
             "keyword_counts": keyword_counts,
             "tiers": list(tiers),
             "min_priority": min_priority,

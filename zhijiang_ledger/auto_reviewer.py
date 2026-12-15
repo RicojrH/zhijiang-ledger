@@ -67,6 +67,7 @@ def resolve_bvid_redirects(
     checked = 0
     redirected = 0
     missing = 0
+    changes: List[Dict[str, Any]] = []
     try:
         with ledger_db.connect() as lconn:
             rows = lconn.execute(
@@ -106,6 +107,16 @@ def resolve_bvid_redirects(
                         new_bv = rep.strip()
                     if new_bv and _BVID_VALID_RE.match(new_bv):
                         redirected += 1
+                        if len(changes) < 30:
+                            changes.append(
+                                {
+                                    "mention_id": int(r["id"]),
+                                    "old_bvid": bv,
+                                    "old_page": pg,
+                                    "new_bvid": new_bv,
+                                    "new_page": new_pg,
+                                }
+                            )
                         if not dry_run:
                             lconn.execute(
                                 "UPDATE ledger_mentions SET bvid = ?, page = ? WHERE id = ?",
@@ -114,7 +125,7 @@ def resolve_bvid_redirects(
     finally:
         cconn.close()
 
-    return {"checked": checked, "redirected": redirected, "missing_in_corpus": missing}
+    return {"checked": checked, "redirected": redirected, "missing_in_corpus": missing, "changes": changes}
 
 
 def auto_review_items(
@@ -252,14 +263,18 @@ def auto_review_items(
         "corpus_clues_added": 0,
         "official_work_clues_added": 0,
         "auto_verified_fulfilled": 0,
+        "added_clues": [],
+        "auto_verified_list": [],
     }
     if auto_match_fulfillments and corpus_db_path and corpus_db_path.exists() and not dry_run:
         mres = match_fulfillments_from_corpus(corpus_db_path, ledger_db)
         fulfill_report["corpus_clues_added"] = mres["corpus_clues_added"]
         fulfill_report["official_work_clues_added"] = mres["official_work_clues_added"]
+        fulfill_report["added_clues"] = mres.get("added_clues", [])
 
         # 将极高置信度的成果（如正式投稿命中 score>=0.90）自动确认为已还债
         auto_ver = 0
+        auto_ver_list: List[Dict[str, Any]] = []
         with ledger_db.connect() as conn:
             high_clues = conn.execute(
                 """
@@ -272,7 +287,17 @@ def auto_review_items(
         for hc in high_clues:
             ledger_db.verify_fulfillment(int(hc["id"]), verified=True, auto_mark_fulfilled=True)
             auto_ver += 1
+            if len(auto_ver_list) < 30:
+                auto_ver_list.append(
+                    {
+                        "fulfillment_id": int(hc["id"]),
+                        "item_id": int(hc["item_id"]),
+                        "title": hc["title"] or "",
+                        "match_score": float(hc["match_score"] or 0.0),
+                    }
+                )
         fulfill_report["auto_verified_fulfilled"] = auto_ver
+        fulfill_report["auto_verified_list"] = auto_ver_list
 
     return {
         "dry_run": dry_run,
@@ -286,6 +311,7 @@ def auto_review_items(
         "approved_sample": auto_approved[:15],
         "merged_pairs": merged_pairs[:20],
         "kept_sample": kept_for_human[:20],
+        "rejected_sample": auto_rejected[:20],
         "ran_at": now_iso(),
     }
 

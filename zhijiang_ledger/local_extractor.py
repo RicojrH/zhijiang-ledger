@@ -241,18 +241,32 @@ def extract_candidates_locally(
     merged_items = 0
     skipped_count = 0
     samples: List[Dict[str, Any]] = []
+    skipped_samples: List[Dict[str, Any]] = []
 
     for c in cands:
         cid = int(c["id"])
         res = _extract_one_candidate(c, known_works)
         if res is None:
             skipped_count += 1
+            if len(skipped_samples) < 30:
+                skipped_samples.append(
+                    {
+                        "candidate_id": cid,
+                        "pub_date": c.get("pub_date", ""),
+                        "up_name": c.get("primary_speaker") or c.get("up_name", ""),
+                        "bvid": c.get("bvid", ""),
+                        "page": int(c.get("page", 1) or 1),
+                        "start_sec": float(c.get("hit_start_sec", 0.0) or 0.0),
+                        "quote": c.get("hit_quote", ""),
+                        "reason": "未命中明确作品/企划实体",
+                    }
+                )
             if not dry_run:
                 ledger_db.mark_candidate_imported(cid, {"local_rule": "skipped_no_concrete_work"}, status="skipped")
             continue
 
         extracted_count += 1
-        if len(samples) < 15:
+        if len(samples) < 30:
             samples.append(
                 {
                     "candidate_id": cid,
@@ -261,6 +275,10 @@ def extract_candidates_locally(
                     "work_title": res["work_title"],
                     "strength": res["promise_strength"],
                     "pub_date": c.get("pub_date", ""),
+                    "bvid": c.get("bvid", ""),
+                    "page": int(c.get("page", 1) or 1),
+                    "start_sec": float(c.get("hit_start_sec", 0.0) or 0.0),
+                    "quote": res["quote"],
                 }
             )
 
@@ -311,4 +329,5 @@ def extract_candidates_locally(
         "merged_items": merged_items,
         "skipped_count": skipped_count,
         "samples": samples,
+        "skipped_samples": skipped_samples,
     }
