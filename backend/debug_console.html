@@ -587,7 +587,12 @@
         ...opts,
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      if (!res.ok) {
+        const msg = typeof data.detail === "string"
+          ? data.detail
+          : (Array.isArray(data.detail) ? data.detail.map((x) => x.msg || JSON.stringify(x)).join("; ") : `HTTP ${res.status}`);
+        throw new Error(msg);
+      }
       return data;
     }
 
@@ -1145,20 +1150,37 @@
     };
     async function pollCloud() {
       const st = await api("/cloud/status");
-      showLog("cloudLog", (st.logs || []).join("\n"));
+      const lines = st.logs || [];
+      showLog("cloudLog", lines.length ? lines.join("\n") : (st.running ? "云端同步任务运行中，正在连接服务器…" : (st.last_summary || "就绪")));
       if (st.running) {
-        ST.cloudPoll = setTimeout(pollCloud, 1200);
+        $("runCloudBtn").disabled = true;
+        $("runCloudBtn").textContent = "☁️ 同步中…";
+        ST.cloudPoll = setTimeout(pollCloud, 1000);
       } else {
-        toast(st.ok ? "云端同步完成" : `云端同步结束：${st.error || "请查看日志"}`);
+        $("runCloudBtn").disabled = false;
+        $("runCloudBtn").textContent = "☁️ 开始云端同步";
+        if (st.last_error) {
+          toast(`云端同步失败：${st.last_error}`);
+        } else if (st.last_summary) {
+          toast(st.last_summary);
+        }
       }
     }
     $("runCloudBtn").onclick = async () => {
       try {
+        $("runCloudBtn").disabled = true;
+        $("runCloudBtn").textContent = "☁️ 启动中…";
+        showLog("cloudLog", "正在启动云端同步任务…");
         await api("/cloud/run", { method: "POST", body: JSON.stringify({ mode: $("cloudMode").value }) });
         toast("云端同步任务已启动");
         clearTimeout(ST.cloudPoll);
         pollCloud();
-      } catch (e) { toast(e.message); }
+      } catch (e) {
+        $("runCloudBtn").disabled = false;
+        $("runCloudBtn").textContent = "☁️ 开始云端同步";
+        showLog("cloudLog", "启动失败：" + e.message);
+        toast(e.message);
+      }
     };
 
     // Legacy Gemini tools (folded)
