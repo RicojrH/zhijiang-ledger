@@ -767,6 +767,56 @@ def test_zero_ai_local_extractor_end_to_end(tmp_path: Path) -> None:
     assert "晴天" in titles and "钢琴回" in titles
 
 
+def test_openai_compatible_llm_extractor(tmp_path: Path, monkeypatch) -> None:
+    """单元测试：验证 DeepSeek / OpenAI 兼容直连提取器的稀疏输出回填与幂等入库."""
+    from zhijiang_ledger import llm_extractor
+
+    corpus_path = tmp_path / "llm_corpus.db"
+    ledger_path = tmp_path / "llm_ledger.db"
+    _create_mock_corpus(corpus_path)
+    db = LedgerDB(ledger_path)
+    mine_candidates(corpus_path, db, min_priority=70)
+    cands, _ = db.list_candidates(status="pending", min_priority=70, limit=10)
+    target_cid = cands[0]["id"]
+
+    def fake_chat(**kwargs):
+        assert kwargs["model"] == "deepseek-chat"
+        return json.dumps(
+            [
+                {
+                    "candidate_id": target_cid,
+                    "record_kind": "promise",
+                    "members": ["乃琳"],
+                    "category": "song",
+                    "work_title": "Lonely Christmas",
+                    "promise_strength": "firm",
+                    "mention_type": "origin",
+                    "quote": "可以先记账",
+                    "summary": "答应唱粤语版《Lonely Christmas》",
+                    "confidence": 0.95,
+                }
+            ],
+            ensure_ascii=False,
+        )
+
+    monkeypatch.setattr(llm_extractor, "call_openai_compatible_chat", fake_chat)
+    res = llm_extractor.extract_candidates_via_llm(
+        db,
+        api_key="sk-test",
+        base_url="https://api.deepseek.com/v1",
+        model="deepseek-chat",
+        min_priority=70,
+        batch_size=10,
+    )
+    assert res["api_calls"] == 1
+    assert res["valid_promises"] == 1
+    assert res["created_items"] == 1
+    assert res["rejected_count"] == len(cands) - 1
+    assert res["errors"] == []
+    _, remaining = db.list_candidates(status="pending", min_priority=70, limit=10)
+    assert remaining == 0
+
+
 
 
 

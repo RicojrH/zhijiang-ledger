@@ -69,6 +69,9 @@ class LedgerConfig:
     enable_admin: bool = True
     cors_origins: List[str] = field(default_factory=lambda: ["*"])
     feedback_url: str = ""
+    llm_api_key: str = ""
+    llm_base_url: str = "https://api.deepseek.com/v1"
+    llm_model: str = "deepseek-chat"
     meta: Dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -120,5 +123,8 @@ def load_config(env_path: Path | None = None) -> LedgerConfig:
         enable_admin=os.getenv("LEDGER_ENABLE_ADMIN", "1").strip().lower() not in ("0", "false", "no"),
         cors_origins=cors_origins,
         feedback_url=os.getenv("LEDGER_FEEDBACK_URL", "").strip(),
+        llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
+        llm_base_url=os.getenv("LLM_BASE_URL", "https://api.deepseek.com/v1").strip() or "https://api.deepseek.com/v1",
+        llm_model=os.getenv("LLM_MODEL", "deepseek-chat").strip() or "deepseek-chat",
         meta=meta,
     )

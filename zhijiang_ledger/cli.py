@@ -11,6 +11,7 @@ from .auto_reviewer import auto_review_items
 from .config import load_config
 from .db import LedgerDB
 from .gemini_bridge import export_gemini_batches, import_gemini_response
+from .llm_extractor import extract_candidates_via_llm
 from .local_extractor import extract_candidates_locally
 from .matcher import match_fulfillments_from_corpus
 from .miner import mine_candidates
@@ -87,6 +88,26 @@ def cmd_extract_local(args: argparse.Namespace) -> None:
     res = extract_candidates_locally(
         db,
         min_priority=args.min_priority,
+        limit=args.limit,
+        auto_publish=args.auto_publish,
+        dry_run=args.dry_run,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+
+
+def cmd_extract_llm(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    api_key = args.api_key or cfg.llm_api_key
+    base_url = args.base_url or cfg.llm_base_url
+    model = args.model or cfg.llm_model
+    res = extract_candidates_via_llm(
+        db,
+        api_key=api_key,
+        base_url=base_url,
+        model=model,
+        min_priority=args.min_priority,
+        batch_size=args.batch_size,
         limit=args.limit,
         auto_publish=args.auto_publish,
         dry_run=args.dry_run,
@@ -205,6 +226,17 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--auto-publish", action="store_true", help="提取后直接公开为 owed（默认交由 auto-review 审校）")
     sp.add_argument("--dry-run", action="store_true", help="仅预览提取结果，不写数据库")
     sp.set_defaults(func=cmd_extract_local)
+
+    sp = sub.add_parser("extract-llm", help="直连 DeepSeek 等 OpenAI 兼容国内大模型批量提取并入库")
+    sp.add_argument("--api-key", default=None, help="API Key（默认读取 .env 中的 LLM_API_KEY）")
+    sp.add_argument("--base-url", default=None, help="接口地址（默认 https://api.deepseek.com/v1）")
+    sp.add_argument("--model", default=None, help="模型名（默认 deepseek-chat）")
+    sp.add_argument("--min-priority", type=int, default=75, help="最低优先级门槛，默认 75")
+    sp.add_argument("--batch-size", type=int, default=30, help="每次 API 请求打包候选数，默认 30")
+    sp.add_argument("--limit", type=int, default=300, help="本次最多扫描候选数，默认 300")
+    sp.add_argument("--auto-publish", action="store_true", help="提取后直接公开为 owed（默认交由 auto-review 审校）")
+    sp.add_argument("--dry-run", action="store_true", help="仅预览提取结果，不写数据库")
+    sp.set_defaults(func=cmd_extract_llm)
 
     sp = sub.add_parser("match-fulfillments", help="在《枝江数据库》中只读检索疑似已还债成果线索")
     sp.set_defaults(func=cmd_match)

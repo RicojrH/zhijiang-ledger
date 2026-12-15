@@ -20,6 +20,7 @@ from .auto_reviewer import _title_similarity, auto_review_items, resolve_bvid_re
 from .config import PUBLIC_STATUSES, LedgerConfig
 from .db import LedgerDB, now_iso
 from .gemini_bridge import export_gemini_batches
+from .llm_extractor import extract_candidates_via_llm
 from .local_extractor import extract_candidates_locally
 from .matcher import match_fulfillments_from_corpus
 from .miner import fetch_subtitle_context, mine_candidates, open_corpus_readonly
@@ -349,7 +350,7 @@ def run_one_click_update(
             }
         )
 
-    # Step 1.5: 零 AI 本地规则提取（未启用 Gemini 批次导出时默认自动执行，将明确可追踪的新增候选直接结构化入库）
+    # Step 1.5: 自动结构化提取（已配 LLM_API_KEY 时直连 DeepSeek 等国内模型，未配置或异常时自动降级零 AI 本地规则）
     local_extract_res: Dict[str, Any] = {"skipped": True}
     if run_local_extract and not run_export_batches:
         s0 = time.perf_counter()
@@ -362,7 +363,42 @@ def run_one_click_update(
                 "skipped_count": 0,
                 "skipped_no_new_candidates": True,
             }
-            le_summary = "本次无新增候选，跳过本地提取"
+            le_label = "自动结构化提取"
+            le_summary = "本次无新增候选，跳过提取"
+        elif cfg.llm_api_key:
+            try:
+                local_extract_res = extract_candidates_via_llm(
+                    ledger_db,
+                    api_key=cfg.llm_api_key,
+                    base_url=cfg.llm_base_url,
+                    model=cfg.llm_model,
+                    min_priority=max(75, min_priority),
+                    min_candidate_id=(max_cand_id_before + 1) if (did_mine and incremental) else None,
+                    batch_size=30,
+                    limit=300,
+                    auto_publish=False,
+                    dry_run=False,
+                )
+                le_label = f"直连大模型提取 ({cfg.llm_model})"
+                le_summary = (
+                    f"扫描 {local_extract_res.get('scanned_pending', 0)} 条（{local_extract_res.get('api_calls', 0)} 次调用）："
+                    f"有效 {local_extract_res.get('valid_promises', 0)} 条（新建 {local_extract_res.get('created_items', 0)} / "
+                    f"合并 {local_extract_res.get('merged_items', 0)}），过滤 {local_extract_res.get('rejected_count', 0)} 条"
+                )
+            except Exception as exc:
+                local_extract_res = extract_candidates_locally(
+                    ledger_db,
+                    min_priority=max(75, min_priority),
+                    min_candidate_id=(max_cand_id_before + 1) if (did_mine and incremental) else None,
+                    limit=500,
+                    auto_publish=False,
+                    dry_run=False,
+                )
+                le_label = "本地规则提取（大模型降级兜底）"
+                le_summary = (
+                    f"大模型调用失败({exc})，已降级零 AI 本地提取："
+                    f"提取 {local_extract_res.get('extracted_count', 0)} 条，跳过 {local_extract_res.get('skipped_count', 0)} 条"
+                )
         else:
             local_extract_res = extract_candidates_locally(
                 ledger_db,
@@ -372,6 +408,7 @@ def run_one_click_update(
                 auto_publish=False,
                 dry_run=False,
             )
+            le_label = "本地规则结构化提取（零 AI）"
             le_summary = (
                 f"扫描待提取 {local_extract_res.get('scanned_pending', 0)} 条："
                 f"提取 {local_extract_res.get('extracted_count', 0)} 条（新建 {local_extract_res.get('created_items', 0)} / "
@@ -380,7 +417,7 @@ def run_one_click_update(
         steps.append(
             {
                 "step": "local_extract",
-                "label": "本地规则结构化提取（零 AI）",
+                "label": le_label,
                 "ok": True,
                 "elapsed_sec": round(time.perf_counter() - s0, 2),
                 "summary": le_summary,
