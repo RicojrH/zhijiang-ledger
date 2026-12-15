@@ -336,11 +336,14 @@ def sync_ledger_to_cloud(
 
     need_db = mode in ("db_sync_only", "code_and_db", "full_sync")
     need_code = mode in ("code_only", "code_and_db", "full_sync")
+    need_ann = mode in ("announcements_only", "db_sync_only", "code_and_db", "full_sync")
 
     db_path: Optional[Path] = None
     snap_path: Optional[Path] = None
     if need_db:
         db_path, snap_path = _wal_checkpoint_and_export(db, cfg, log_cb)
+
+    ann_path = cfg.project_root / "config" / "announcements.json"
 
     log_cb(f"正在通过 SSH 连接云端服务器 {cloud_host} ...")
     client = _open_ssh_client(cloud_host, password=password)
@@ -351,7 +354,10 @@ def sync_ledger_to_cloud(
             _sftp_upload_atomic(client, db_path, f"{app_dir}/data/ledger.db", log_cb)
             if snap_path.exists():
                 _sftp_upload_atomic(client, snap_path, f"{app_dir}/frontend/data/ledger_snapshot.json", log_cb)
-        _restart_remote_service(client, service_name, log_cb)
+        if need_ann and ann_path.exists():
+            _sftp_upload_atomic(client, ann_path, f"{app_dir}/config/announcements.json", log_cb)
+        if mode != "announcements_only":
+            _restart_remote_service(client, service_name, log_cb)
     finally:
         client.close()
 

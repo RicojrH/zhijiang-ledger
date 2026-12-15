@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from zhijiang_ledger.announcements import load_announcements, save_announcements
 from zhijiang_ledger.auto_reviewer import auto_review_items
 from zhijiang_ledger.cloud_ops import (
     load_cloud_config,
@@ -246,10 +247,24 @@ class SshKeySetupReq(BaseModel):
     ssh_password: str = Field(min_length=1, description="仅本次请求内存使用，绝不落盘")
 
 
+class AnnouncementItemModel(BaseModel):
+    id: str = Field(default="")
+    tag: str = Field(default="公告", max_length=24)
+    level: str = Field(default="info", pattern="^(info|change|warn)$")
+    date: str = Field(default="", max_length=20)
+    pinned: bool = Field(default=False)
+    active: bool = Field(default=True)
+    content: str = Field(default="", max_length=500)
+
+
+class AnnouncementsSaveRequest(BaseModel):
+    items: List[AnnouncementItemModel] = Field(default_factory=list)
+
+
 class CloudPushReq(BaseModel):
     mode: str = Field(
         default="db_sync_only",
-        pattern="^(db_sync_only|code_only|code_and_db|full_sync)$",
+        pattern="^(announcements_only|db_sync_only|code_only|code_and_db|full_sync)$",
     )
     ssh_password: Optional[str] = Field(default=None, description="未配置免密密钥时临时传入，绝不落盘")
 
@@ -777,6 +792,7 @@ def build_admin_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
 
         def _worker() -> None:
             mode_names = {
+                "announcements_only": "仅发布站点公告",
                 "db_sync_only": "仅推送账本数据",
                 "code_only": "仅拉取云端代码",
                 "code_and_db": "推送数据 + 拉取代码",
@@ -816,5 +832,14 @@ def build_admin_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
     def admin_cloud_status() -> Dict[str, Any]:
         with cloud_lock:
             return dict(cloud_state)
+
+    @router.get("/announcements", summary="读取本地 config/announcements.json 全部公告（含未生效）")
+    def admin_get_announcements() -> Dict[str, Any]:
+        return {"items": load_announcements(cfg.project_root, include_inactive=True)}
+
+    @router.put("/announcements", summary="保存公告列表至本地 config/announcements.json")
+    def admin_save_announcements(body: AnnouncementsSaveRequest) -> Dict[str, Any]:
+        saved = save_announcements(cfg.project_root, [it.model_dump() for it in body.items])
+        return {"saved": True, "items": saved}
 
     return router

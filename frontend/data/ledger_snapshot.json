@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-15T03:06:25Z",
+  "generated_at": "2026-12-15T11:25:19Z",
   "meta": {
     "members": [
       {
@@ -191,81 +191,81 @@
     ]
   },
   "stats": {
-    "total_items": 288,
+    "total_items": 283,
     "status_counts": {
-      "owed": 180,
-      "in_progress": 4,
-      "fulfilled": 89,
-      "partial": 6,
-      "cancelled": 9
+      "owed": 150,
+      "in_progress": 3,
+      "fulfilled": 110,
+      "partial": 8,
+      "cancelled": 12
     },
     "category_counts": {
-      "song": 165,
+      "song": 164,
       "dance": 42,
-      "stream_plan": 60,
-      "other": 21
+      "stream_plan": 57,
+      "other": 20
     },
-    "overall_fulfillment_rate": 31.9,
+    "overall_fulfillment_rate": 40.3,
     "member_board": [
       {
         "name": "嘉然",
         "total": 38,
-        "owed": 19,
+        "owed": 16,
         "in_progress": 1,
-        "fulfilled": 16,
+        "fulfilled": 19,
         "partial": 0,
         "cancelled": 2,
-        "fulfillment_rate": 42.1
+        "fulfillment_rate": 50.0
       },
       {
         "name": "贝拉",
-        "total": 71,
-        "owed": 58,
+        "total": 70,
+        "owed": 52,
         "in_progress": 0,
-        "fulfilled": 11,
+        "fulfilled": 15,
         "partial": 1,
-        "cancelled": 1,
-        "fulfillment_rate": 16.2
+        "cancelled": 2,
+        "fulfillment_rate": 22.1
       },
       {
         "name": "乃琳",
-        "total": 87,
-        "owed": 74,
+        "total": 86,
+        "owed": 69,
         "in_progress": 0,
-        "fulfilled": 12,
+        "fulfilled": 15,
         "partial": 0,
-        "cancelled": 1,
-        "fulfillment_rate": 13.8
+        "cancelled": 2,
+        "fulfillment_rate": 17.4
       },
       {
         "name": "向晚",
         "total": 14,
-        "owed": 3,
+        "owed": 0,
         "in_progress": 0,
         "fulfilled": 5,
         "partial": 0,
-        "cancelled": 6,
+        "cancelled": 9,
         "fulfillment_rate": 35.7
       },
       {
         "name": "心宜",
-        "total": 51,
-        "owed": 33,
-        "in_progress": 1,
-        "fulfilled": 15,
-        "partial": 2,
+        "total": 49,
+        "owed": 25,
+        "in_progress": 0,
+        "fulfilled": 21,
+        "partial": 3,
         "cancelled": 0,
-        "fulfillment_rate": 31.4
+        "fulfillment_rate": 45.9
       },
       {
         "name": "思诺",
-        "total": 79,
-        "owed": 43,
+        "total": 77,
+        "owed": 33,
         "in_progress": 2,
-        "fulfilled": 31,
-        "partial": 3,
+        "fulfilled": 38,
+        "partial": 4,
         "cancelled": 0,
-        "fulfillment_rate": 41.1
+        "fulfillment_rate": 51.9
       }
     ],
     "oldest_owed": [
@@ -280,37 +280,6 @@
         "days_owed": 2119
       },
       {
-        "id": 438,
-        "members": [
-          "贝拉"
-        ],
-        "category": "song",
-        "work_title": "梦回还",
-        "first_promised_date": "2021-03-06",
-        "days_owed": 2110
-      },
-      {
-        "id": 435,
-        "members": [
-          "贝拉"
-        ],
-        "category": "dance",
-        "work_title": "木兰行（完整版）",
-        "first_promised_date": "2021-09-10",
-        "days_owed": 1922
-      },
-      {
-        "id": 1360,
-        "members": [
-          "嘉然",
-          "贝拉"
-        ],
-        "category": "song",
-        "work_title": "Never Love Again",
-        "first_promised_date": "2021-09-10",
-        "days_owed": 1922
-      },
-      {
         "id": 189,
         "members": [
           "贝拉"
@@ -319,17 +288,6 @@
         "work_title": "歌剧二（及粉丝点播的外语歌）",
         "first_promised_date": "2021-10-01",
         "days_owed": 1901
-      },
-      {
-        "id": 532,
-        "members": [
-          "贝拉",
-          "乃琳"
-        ],
-        "category": "stream_plan",
-        "work_title": "星光派对",
-        "first_promised_date": "2022-03-19",
-        "days_owed": 1732
       },
       {
         "id": 209,
@@ -387,17 +345,6 @@
         "days_owed": 1688
       },
       {
-        "id": 530,
-        "members": [
-          "嘉然",
-          "乃琳"
-        ],
-        "category": "dance",
-        "work_title": "夏雪",
-        "first_promised_date": "2022-05-02",
-        "days_owed": 1688
-      },
-      {
         "id": 213,
         "members": [
           "贝拉",
@@ -451,17 +398,6 @@
         "work_title": "画展双播",
         "first_promised_date": "2022-05-27",
         "days_owed": 1663
-      },
-      {
-        "id": 1320,
-        "members": [
-          "乃琳",
-          "向晚"
-        ],
-        "category": "other",
-        "work_title": "乃琳与向晚答应合作一段 Rap 节目。",
-        "first_promised_date": "2022-06-13",
-        "days_owed": 1646
       },
       {
         "id": 218,
@@ -702,37 +638,6 @@
         "days_owed": 1352
       },
       {
-        "id": 426,
-        "members": [
-          "贝拉"
-        ],
-        "category": "dance",
-        "work_title": "ANTIFRAGILE",
-        "first_promised_date": "2023-04-06",
-        "days_owed": 1349
-      },
-      {
-        "id": 539,
-        "members": [
-          "向晚"
-        ],
-        "category": "song",
-        "work_title": "Nobody / Mickey",
-        "first_promised_date": "2023-04-19",
-        "days_owed": 1336
-      },
-      {
-        "id": 526,
-        "members": [
-          "贝拉",
-          "向晚"
-        ],
-        "category": "dance",
-        "work_title": "Like It",
-        "first_promised_date": "2023-05-27",
-        "days_owed": 1298
-      },
-      {
         "id": 237,
         "members": [
           "贝拉",
@@ -827,26 +732,6 @@
         "days_owed": 1016
       },
       {
-        "id": 551,
-        "members": [
-          "思诺"
-        ],
-        "category": "song",
-        "work_title": "粤语歌回",
-        "first_promised_date": "2024-07-03",
-        "days_owed": 895
-      },
-      {
-        "id": 264,
-        "members": [
-          "思诺"
-        ],
-        "category": "song",
-        "work_title": "壁上观",
-        "first_promised_date": "2024-09-05",
-        "days_owed": 831
-      },
-      {
         "id": 266,
         "members": [
           "思诺"
@@ -875,7 +760,7 @@
           "思诺"
         ],
         "category": "song",
-        "work_title": "夏日合唱录音室版",
+        "work_title": "夏天的风录音室版",
         "first_promised_date": "2024-10-07",
         "days_owed": 799
       },
@@ -888,16 +773,6 @@
         "work_title": "蛇舞",
         "first_promised_date": "2024-12-11",
         "days_owed": 734
-      },
-      {
-        "id": 319,
-        "members": [
-          "心宜"
-        ],
-        "category": "other",
-        "work_title": "给粉丝读童话故事（《丑小鸭》等）",
-        "first_promised_date": "2024-12-20",
-        "days_owed": 725
       },
       {
         "id": 240,
@@ -1064,16 +939,6 @@
         "days_owed": 601
       },
       {
-        "id": 477,
-        "members": [
-          "心宜"
-        ],
-        "category": "song",
-        "work_title": "zombie boy练唱",
-        "first_promised_date": "2025-06-06",
-        "days_owed": 557
-      },
-      {
         "id": 302,
         "members": [
           "思诺"
@@ -1126,16 +991,6 @@
         "days_owed": 529
       },
       {
-        "id": 538,
-        "members": [
-          "思诺"
-        ],
-        "category": "stream_plan",
-        "work_title": "恐怖游戏回",
-        "first_promised_date": "2025-07-31",
-        "days_owed": 502
-      },
-      {
         "id": 80,
         "members": [
           "嘉然"
@@ -1144,16 +999,6 @@
         "work_title": "触电",
         "first_promised_date": "2025-08-14",
         "days_owed": 488
-      },
-      {
-        "id": 144,
-        "members": [
-          "嘉然"
-        ],
-        "category": "song",
-        "work_title": "吉他弹唱（才艺回）",
-        "first_promised_date": "2025-08-22",
-        "days_owed": 480
       },
       {
         "id": 244,
@@ -1165,26 +1010,6 @@
         "work_title": "乃琳给贝拉做饭",
         "first_promised_date": "2025-08-22",
         "days_owed": 480
-      },
-      {
-        "id": 1350,
-        "members": [
-          "心宜"
-        ],
-        "category": "dance",
-        "work_title": "姐姐真漂亮男团舞",
-        "first_promised_date": "2025-08-26",
-        "days_owed": 476
-      },
-      {
-        "id": 1280,
-        "members": [
-          "思诺"
-        ],
-        "category": "song",
-        "work_title": "演唱欠下的普通朋友",
-        "first_promised_date": "2025-09-17",
-        "days_owed": 454
       },
       {
         "id": 39,
@@ -1287,16 +1112,6 @@
         "days_owed": 390
       },
       {
-        "id": 30,
-        "members": [
-          "心宜"
-        ],
-        "category": "dance",
-        "work_title": "与嘉然合跳古风/热门双人舞",
-        "first_promised_date": "2025-11-25",
-        "days_owed": 385
-      },
-      {
         "id": 375,
         "members": [
           "心宜"
@@ -1328,16 +1143,6 @@
         "days_owed": 363
       },
       {
-        "id": 1347,
-        "members": [
-          "思诺"
-        ],
-        "category": "song",
-        "work_title": "天若有情",
-        "first_promised_date": "2026-01-08",
-        "days_owed": 341
-      },
-      {
         "id": 155,
         "members": [
           "心宜"
@@ -1354,16 +1159,6 @@
         ],
         "category": "stream_plan",
         "work_title": "被窝电台回",
-        "first_promised_date": "2026-01-09",
-        "days_owed": 340
-      },
-      {
-        "id": 338,
-        "members": [
-          "心宜"
-        ],
-        "category": "dance",
-        "work_title": "Rollin'",
         "first_promised_date": "2026-01-09",
         "days_owed": 340
       },
@@ -1469,16 +1264,6 @@
         "days_owed": 322
       },
       {
-        "id": 27,
-        "members": [
-          "思诺"
-        ],
-        "category": "stream_plan",
-        "work_title": "看24年生日会时期的文字记录",
-        "first_promised_date": "2026-01-28",
-        "days_owed": 321
-      },
-      {
         "id": 141,
         "members": [
           "乃琳"
@@ -1499,16 +1284,6 @@
         "days_owed": 270
       },
       {
-        "id": 166,
-        "members": [
-          "思诺"
-        ],
-        "category": "stream_plan",
-        "work_title": "歌回（含苦情歌回）",
-        "first_promised_date": "2026-03-27",
-        "days_owed": 263
-      },
-      {
         "id": 1380,
         "members": [
           "乃琳"
@@ -1525,16 +1300,6 @@
         ],
         "category": "song",
         "work_title": "33号远征队（相关歌曲）",
-        "first_promised_date": "2026-04-16",
-        "days_owed": 243
-      },
-      {
-        "id": 1243,
-        "members": [
-          "乃琳"
-        ],
-        "category": "song",
-        "work_title": "我是一只鱼",
         "first_promised_date": "2026-04-16",
         "days_owed": 243
       },
@@ -1574,7 +1339,7 @@
           "思诺"
         ],
         "category": "song",
-        "work_title": "晚安电台BGM翻唱（含“哪条路通罗马”）",
+        "work_title": "巴拉莱卡",
         "first_promised_date": "2026-04-26",
         "days_owed": 233
       },
@@ -1585,26 +1350,6 @@
         ],
         "category": "song",
         "work_title": "电台情歌",
-        "first_promised_date": "2026-04-27",
-        "days_owed": 232
-      },
-      {
-        "id": 323,
-        "members": [
-          "心宜"
-        ],
-        "category": "dance",
-        "work_title": "你最最最重要（及《创造101》《Yes! OK!》）",
-        "first_promised_date": "2026-04-27",
-        "days_owed": 232
-      },
-      {
-        "id": 324,
-        "members": [
-          "心宜"
-        ],
-        "category": "stream_plan",
-        "work_title": "才艺回节目单（《创造101》《Yes! OK!》《言不由衷》等）",
         "first_promised_date": "2026-04-27",
         "days_owed": 232
       },
@@ -1627,16 +1372,6 @@
         "work_title": "《鸣潮》3.3主线玉露姐姐剧情插曲",
         "first_promised_date": "2026-05-04",
         "days_owed": 225
-      },
-      {
-        "id": 536,
-        "members": [
-          "思诺"
-        ],
-        "category": "song",
-        "work_title": "飘",
-        "first_promised_date": "2026-05-06",
-        "days_owed": 223
       },
       {
         "id": 135,
@@ -1698,16 +1433,6 @@
         "work_title": "葡萄成熟时",
         "first_promised_date": "2026-06-26",
         "days_owed": 172
-      },
-      {
-        "id": 370,
-        "members": [
-          "思诺"
-        ],
-        "category": "song",
-        "work_title": "晴天娃娃",
-        "first_promised_date": "2026-06-29",
-        "days_owed": 169
       },
       {
         "id": 130,
@@ -1810,16 +1535,6 @@
         "days_owed": 104
       },
       {
-        "id": 174,
-        "members": [
-          "思诺"
-        ],
-        "category": "other",
-        "work_title": "做粉丝想吃的菜并发动态",
-        "first_promised_date": "2026-09-03",
-        "days_owed": 103
-      },
-      {
         "id": 123,
         "members": [
           "心宜"
@@ -1910,16 +1625,6 @@
         "days_owed": 70
       },
       {
-        "id": 360,
-        "members": [
-          "心宜"
-        ],
-        "category": "stream_plan",
-        "work_title": "《战双帕弥什》音乐会观影回",
-        "first_promised_date": "2026-10-16",
-        "days_owed": 60
-      },
-      {
         "id": 122,
         "members": [
           "思诺"
@@ -1968,26 +1673,6 @@
         "work_title": "季候风",
         "first_promised_date": "2026-11-05",
         "days_owed": 40
-      },
-      {
-        "id": 410,
-        "members": [
-          "乃琳"
-        ],
-        "category": "song",
-        "work_title": "楼梯间唱歌（三首甜歌）",
-        "first_promised_date": "2026-11-05",
-        "days_owed": 40
-      },
-      {
-        "id": 357,
-        "members": [
-          "心宜"
-        ],
-        "category": "song",
-        "work_title": "麒麟",
-        "first_promised_date": "2026-11-08",
-        "days_owed": 37
       },
       {
         "id": 207,
@@ -2160,9 +1845,38 @@
         "days_owed": 3
       }
     ],
-    "generated_at": "2026-12-15T03:06:25Z"
+    "generated_at": "2026-12-15T11:25:19Z"
   },
-  "total": 288,
+  "announcements": [
+    {
+      "id": "2026-12-15-ledger-maintenance",
+      "tag": "数据来源",
+      "level": "info",
+      "date": "2026-12-15",
+      "pinned": true,
+      "active": true,
+      "content": "乃贝双人欠债记录来自于专栏https://bili2233.cn/mMRoAap ，其余数据基于数据库字幕搭配AI自动筛选以及介绍视频评论区补全。"
+    },
+    {
+      "id": "2026-12-15-ledger-anticrawl",
+      "tag": "最近更新",
+      "level": "change",
+      "date": "2026-12-15",
+      "pinned": true,
+      "active": true,
+      "content": "由真人（我自己）审查了大部分欠账记录，归档了一批已还债数据。（乃贝双人欠债未查，与专栏统计保持一致，快还债！）"
+    },
+    {
+      "id": "2026-12-15-ledger-corpus",
+      "tag": "字幕检索",
+      "level": "info",
+      "date": "2026-12-15",
+      "pinned": false,
+      "active": true,
+      "content": "记账本支持点击卡片查看前后实时字幕上下文，也可通过顶部「字幕检索」前往《枝江数据库》搜全量直播原话。"
+    }
+  ],
+  "total": 283,
   "items": [
     {
       "id": 208,
@@ -6180,258 +5894,6 @@
       "updated_at": "2026-12-15T01:48:54Z"
     },
     {
-      "id": 357,
-      "members": [
-        "心宜"
-      ],
-      "members_key": "心宜",
-      "category": "song",
-      "work_title": "麒麟",
-      "work_aliases": [],
-      "status": "owed",
-      "promise_strength": "firm",
-      "first_promised_date": "2026-11-08",
-      "last_mentioned_date": "2026-11-08",
-      "fulfilled_date": "",
-      "days_owed": 37,
-      "days_to_fulfill": null,
-      "summary": "心宜在周年后日谈中透露，本次周年直播演唱的《麒麟》正是此前记下粉丝推荐后在周年回兑现的选曲。",
-      "note": "",
-      "tags": [
-        "周年直播",
-        "粉丝点歌",
-        "还债"
-      ],
-      "source_type": "gemini",
-      "confidence": 0.92,
-      "is_public": true,
-      "mention_count": 1,
-      "mentions": [
-        {
-          "id": 388,
-          "item_id": 357,
-          "candidate_id": 2043,
-          "mention_type": "remind",
-          "bvid": "BV14bWH6KEjv",
-          "page": 1,
-          "start_sec": 6572.49,
-          "end_sec": 6601.12,
-          "pub_date": "2026-11-08",
-          "up_name": "心宜",
-          "speaker_name": "心宜+嘉然",
-          "video_title": "【直播回放】【3D】周年后日谈：书稿揭秘 2026年11月08日19点场",
-          "quote": "是因为之前啊朋友给我推荐过嗯，要宜宝唱麒麟，我就记下来了",
-          "context_snapshot": [
-            {
-              "t": 6527.8,
-              "speaker": "心宜",
-              "text": "一个人一直在那里哐哐唱苦情是吧",
-              "is_hit": false
-            },
-            {
-              "t": 6530.4,
-              "speaker": "思诺",
-              "text": "对对对",
-              "is_hit": false
-            },
-            {
-              "t": 6531.0,
-              "speaker": "思诺",
-              "text": "有有有考虑过这个问题",
-              "is_hit": false
-            },
-            {
-              "t": 6532.4,
-              "speaker": "思诺",
-              "text": "就是嗯不要一直有这种很悲情的歌出现",
-              "is_hit": false
-            },
-            {
-              "t": 6537.9,
-              "speaker": "思诺",
-              "text": "对对对",
-              "is_hit": false
-            },
-            {
-              "t": 6538.7,
-              "speaker": "心宜",
-              "text": "有考虑过这个问题",
-              "is_hit": false
-            },
-            {
-              "t": 6540.0,
-              "speaker": "心宜",
-              "text": "是的今年轮到诺宝朋友生气",
-              "is_hit": false
-            },
-            {
-              "t": 6542.6,
-              "speaker": "心宜",
-              "text": "我唱歌了",
-              "is_hit": false
-            },
-            {
-              "t": 6543.9,
-              "speaker": "思诺",
-              "text": "对应了一下啊",
-              "is_hit": false
-            },
-            {
-              "t": 6545.1,
-              "speaker": "思诺+乃琳",
-              "text": "新的一周年啊的dram抓嘛嘛嘛",
-              "is_hit": false
-            },
-            {
-              "t": 6548.0,
-              "speaker": "心宜",
-              "text": "下次你站那里唱词不达意",
-              "is_hit": false
-            },
-            {
-              "t": 6549.3,
-              "speaker": "心宜+思诺",
-              "text": "我跳dram可以挺好好",
-              "is_hit": false
-            },
-            {
-              "t": 6552.3,
-              "speaker": "思诺",
-              "text": "大平行世界是吧",
-              "is_hit": false
-            },
-            {
-              "t": 6553.3,
-              "speaker": "思诺",
-              "text": "那好大哥可以啊",
-              "is_hit": false
-            },
-            {
-              "t": 6554.9,
-              "speaker": "思诺",
-              "text": "可以的",
-              "is_hit": false
-            },
-            {
-              "t": 6555.3,
-              "speaker": "心宜",
-              "text": "可以的好",
-              "is_hit": false
-            },
-            {
-              "t": 6556.6,
-              "speaker": "思诺",
-              "text": "那就到了",
-              "is_hit": false
-            },
-            {
-              "t": 6557.2,
-              "speaker": "心宜",
-              "text": "你的麒麟是进入武林世界了",
-              "is_hit": false
-            },
-            {
-              "t": 6560.8,
-              "speaker": "心宜",
-              "text": "麒麟应该是我选的吧",
-              "is_hit": false
-            },
-            {
-              "t": 6563.0,
-              "speaker": "心宜+思诺",
-              "text": "我感觉我像是会选这首歌的人啊",
-              "is_hit": false
-            },
-            {
-              "t": 6565.3,
-              "speaker": "心宜+嘉然",
-              "text": "是因为之前啊朋友给我推荐过嗯",
-              "is_hit": false
-            },
-            {
-              "t": 6571.4,
-              "speaker": "心宜",
-              "text": "要宜宝唱麒麟",
-              "is_hit": false
-            },
-            {
-              "t": 6572.5,
-              "speaker": "心宜+嘉然",
-              "text": "我就记下来了",
-              "is_hit": true
-            },
-            {
-              "t": 6576.1,
-              "speaker": "心宜",
-              "text": "我就记下来了",
-              "is_hit": true
-            },
-            {
-              "t": 6578.1,
-              "speaker": "心宜",
-              "text": "后来呢就说到武侠世界要选一个比较霸气的",
-              "is_hit": false
-            },
-            {
-              "t": 6582.6,
-              "speaker": "心宜",
-              "text": "然后又要选那种古风特别燃的",
-              "is_hit": false
-            },
-            {
-              "t": 6584.8,
-              "speaker": "心宜",
-              "text": "然后我看思诺后面唱冠世一战",
-              "is_hit": false
-            },
-            {
-              "t": 6586.7,
-              "speaker": "心宜",
-              "text": "我说我们要不不不要这个硬碰硬呢",
-              "is_hit": false
-            },
-            {
-              "t": 6590.9,
-              "speaker": "心宜",
-              "text": "你觉得怎么样啊",
-              "is_hit": false
-            },
-            {
-              "t": 6593.2,
-              "speaker": "心宜",
-              "text": "后来就想说",
-              "is_hit": false
-            },
-            {
-              "t": 6595.3,
-              "speaker": "心宜",
-              "text": "后来就想说选一首古风燃曲的话",
-              "is_hit": false
-            },
-            {
-              "t": 6598.2,
-              "speaker": "心宜",
-              "text": "正好我不是会建一个歌单吗",
-              "is_hit": false
-            },
-            {
-              "t": 6600.8,
-              "speaker": "心宜",
-              "text": "见一下大家推荐的歌",
-              "is_hit": false
-            }
-          ],
-          "created_at": "2026-12-15T02:36:36Z",
-          "bili_url": "https://www.bilibili.com/video/BV14bWH6KEjv/?t=6570"
-        }
-      ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
-      "unverified_fulfillment_count": 0,
-      "created_at": "2026-12-15T02:36:36Z",
-      "updated_at": "2026-12-15T02:36:36Z"
-    },
-    {
       "id": 183,
       "members": [
         "思诺"
@@ -6680,13 +6142,13 @@
       "work_aliases": [
         "楼梯间甜歌"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2026-11-05",
       "last_mentioned_date": "2026-11-05",
-      "fulfilled_date": "",
-      "days_owed": 40,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-11-18",
+      "days_owed": null,
+      "days_to_fulfill": 13,
       "summary": "乃琳提及此前欠下的三首甜歌“楼梯间唱歌”账目（弹幕起哄加到六首、九首），表示秋天第一件事就是还债，且已录好一首但不够满意准备重录。",
       "note": "",
       "tags": [
@@ -6976,11 +6438,63 @@
           "bili_url": "https://www.bilibili.com/video/BV1Ss4h66Egd/?t=1432"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 676,
+          "item_id": 410,
+          "fulfill_type": "post",
+          "bvid": "BV1hXs26SEU3",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "呆头鸟～来听歌啦( ´▽｀)我是说歌名叫呆头鸟啦",
+          "pub_date": "2026-11-18",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:28:19Z",
+          "bili_url": "https://www.bilibili.com/video/BV1hXs26SEU3/"
+        },
+        {
+          "id": 677,
+          "item_id": 410,
+          "fulfill_type": "post",
+          "bvid": "BV1ubyWz2E2S",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "(*/ω＼*)是不是嘛对不对嘛",
+          "pub_date": "2026-11-20",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:28:33Z",
+          "bili_url": "https://www.bilibili.com/video/BV1ubyWz2E2S/"
+        },
+        {
+          "id": 678,
+          "item_id": 410,
+          "fulfill_type": "post",
+          "bvid": "BV1tT1SzDEjo",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "成↘️双↘️对➡️↗️↘️",
+          "pub_date": "2026-11-30",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:28:44Z",
+          "bili_url": "https://www.bilibili.com/video/BV1tT1SzDEjo/"
+        }
+      ],
+      "verified_fulfillment_count": 3,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:41:16Z",
-      "updated_at": "2026-12-15T02:45:35Z"
+      "updated_at": "2026-12-15T09:28:44Z"
     },
     {
       "id": 120,
@@ -8148,13 +7662,13 @@
       "work_aliases": [
         "看战双音乐会"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2026-10-16",
       "last_mentioned_date": "2026-10-16",
-      "fulfilled_date": "",
-      "days_owed": 60,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-10-21",
+      "days_owed": null,
+      "days_to_fulfill": 5,
       "summary": "粉丝询问什么时候看《战双帕弥什》音乐会，心宜约定下周看并立刻发给自己记下来。",
       "note": "",
       "tags": [
@@ -8372,11 +7886,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1VeJt6pE94/?t=2809"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 679,
+          "item_id": 360,
+          "fulfill_type": "live_replay",
+          "bvid": "BV1Jin66YETd",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【心宜2D】2026.10.21 一起看战双音乐会～+21日～【录播回放】",
+          "pub_date": "2026-10-21",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:29:29Z",
+          "bili_url": "https://www.bilibili.com/video/BV1Jin66YETd/"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:36:49Z",
-      "updated_at": "2026-12-15T02:36:49Z"
+      "updated_at": "2026-12-15T09:29:29Z"
     },
     {
       "id": 17,
@@ -10421,229 +9953,6 @@
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-14T05:53:31Z",
       "updated_at": "2026-12-14T06:51:56Z"
-    },
-    {
-      "id": 174,
-      "members": [
-        "思诺"
-      ],
-      "members_key": "思诺",
-      "category": "other",
-      "work_title": "做粉丝想吃的菜并发动态",
-      "work_aliases": [
-        "做菜发动态"
-      ],
-      "status": "owed",
-      "promise_strength": "casual",
-      "first_promised_date": "2026-09-03",
-      "last_mentioned_date": "2026-09-03",
-      "fulfilled_date": "",
-      "days_owed": 103,
-      "days_to_fulfill": null,
-      "summary": "聊到做饭话题时，思诺让粉丝挑选想吃的菜，表示记下来以后做了发动态给粉丝看。",
-      "note": "",
-      "tags": [
-        "做饭",
-        "发动态"
-      ],
-      "source_type": "gemini",
-      "confidence": 0.92,
-      "is_public": true,
-      "mention_count": 1,
-      "mentions": [
-        {
-          "id": 178,
-          "item_id": 174,
-          "candidate_id": 5035,
-          "mention_type": "origin",
-          "bvid": "BV1nfto6TEY8",
-          "page": 1,
-          "start_sec": 5155.91,
-          "end_sec": 5180.91,
-          "pub_date": "2026-09-03",
-          "up_name": "思诺",
-          "speaker_name": "思诺",
-          "video_title": "【直播回放】【2D】晚岸歌叙 2026年09月03日16点场",
-          "quote": "我今天在这里记一下小诺想吃的几道菜，我下次再发动态发给你看",
-          "context_snapshot": [
-            {
-              "t": 5112.0,
-              "speaker": "思诺",
-              "text": "就是有动过情调或者有想法的时候",
-              "is_hit": false
-            },
-            {
-              "t": 5116.6,
-              "speaker": "思诺",
-              "text": "我才会去做那种需要长期炖煮的那些菜",
-              "is_hit": false
-            },
-            {
-              "t": 5121.1,
-              "speaker": "思诺",
-              "text": "不然的话我做菜就特别快",
-              "is_hit": false
-            },
-            {
-              "t": 5123.1,
-              "speaker": "其他/原声",
-              "text": "♪ 各安天命 ♪",
-              "is_hit": false
-            },
-            {
-              "t": 5125.3,
-              "speaker": "思诺",
-              "text": "咚咚咚咚",
-              "is_hit": false
-            },
-            {
-              "t": 5126.6,
-              "speaker": "思诺",
-              "text": "但是备菜会有一点需要解释",
-              "is_hit": false
-            },
-            {
-              "t": 5128.6,
-              "speaker": "思诺",
-              "text": "我反而备菜是最最久的",
-              "is_hit": false
-            },
-            {
-              "t": 5131.4,
-              "speaker": "思诺",
-              "text": "要洗要切要摘要包生命",
-              "is_hit": false
-            },
-            {
-              "t": 5135.7,
-              "speaker": "思诺",
-              "text": "♪ 唯有过滚烫心情做一也未觉 ♪",
-              "is_hit": false
-            },
-            {
-              "t": 5140.1,
-              "speaker": "思诺",
-              "text": "♪ 大洋正转 ♪",
-              "is_hit": false
-            },
-            {
-              "t": 5141.5,
-              "speaker": "思诺",
-              "text": "遁入红尘安静",
-              "is_hit": false
-            },
-            {
-              "t": 5144.7,
-              "speaker": "思诺",
-              "text": "你这么厉害吗哈",
-              "is_hit": false
-            },
-            {
-              "t": 5146.5,
-              "speaker": "思诺",
-              "text": "我很小很小的时候",
-              "is_hit": false
-            },
-            {
-              "t": 5148.0,
-              "speaker": "思诺",
-              "text": "我六七岁就开始自己做饭了",
-              "is_hit": false
-            },
-            {
-              "t": 5150.0,
-              "speaker": "思诺",
-              "text": "我六七岁就自己烧面条吃的",
-              "is_hit": false
-            },
-            {
-              "t": 5152.9,
-              "speaker": "思诺",
-              "text": "挑选一下小诺做的菜好吗",
-              "is_hit": false
-            },
-            {
-              "t": 5155.0,
-              "speaker": "思诺",
-              "text": "这样好不好",
-              "is_hit": false
-            },
-            {
-              "t": 5155.9,
-              "speaker": "思诺",
-              "text": "我今天在这里记一下小诺想吃的几道菜",
-              "is_hit": true
-            },
-            {
-              "t": 5160.7,
-              "speaker": "思诺",
-              "text": "我下次再发动态发给你看",
-              "is_hit": false
-            },
-            {
-              "t": 5163.1,
-              "speaker": "思诺",
-              "text": "你看一下我做这个色泽就是标标准好不好",
-              "is_hit": false
-            },
-            {
-              "t": 5168.0,
-              "speaker": "思诺",
-              "text": "陪我爱天爱地买菜是最难的哦",
-              "is_hit": false
-            },
-            {
-              "t": 5171.3,
-              "speaker": "思诺",
-              "text": "买菜对于我来说",
-              "is_hit": false
-            },
-            {
-              "t": 5172.4,
-              "speaker": "思诺",
-              "text": "我就是啥都买哎",
-              "is_hit": false
-            },
-            {
-              "t": 5173.6,
-              "speaker": "思诺",
-              "text": "♪ 终究无法躺在我胸 ♪",
-              "is_hit": false
-            },
-            {
-              "t": 5176.0,
-              "speaker": "思诺",
-              "text": "没有人教过我",
-              "is_hit": false
-            },
-            {
-              "t": 5177.5,
-              "speaker": "思诺",
-              "text": "遇到好一点的伯伯呢",
-              "is_hit": false
-            },
-            {
-              "t": 5179.2,
-              "speaker": "思诺",
-              "text": "就会给我好一点的肉",
-              "is_hit": false
-            },
-            {
-              "t": 5180.5,
-              "speaker": "思诺",
-              "text": "我遇到过一个坏的啵啵",
-              "is_hit": false
-            }
-          ],
-          "created_at": "2026-12-14T13:14:50Z",
-          "bili_url": "https://www.bilibili.com/video/BV1nfto6TEY8/?t=5153"
-        }
-      ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
-      "unverified_fulfillment_count": 0,
-      "created_at": "2026-12-14T13:14:50Z",
-      "updated_at": "2026-12-14T13:14:50Z"
     },
     {
       "id": 124,
@@ -14920,13 +14229,13 @@
       "work_aliases": [
         "亲亲娃娃"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2026-06-29",
       "last_mentioned_date": "2026-06-29",
-      "fulfilled_date": "",
-      "days_owed": 169,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-08-19",
+      "days_owed": null,
+      "days_to_fulfill": 51,
       "summary": "观影回看到粉丝点歌《晴天娃娃》，思诺明确答应去学并记下来。",
       "note": "",
       "tags": [
@@ -15108,11 +14417,29 @@
           "bili_url": "https://www.bilibili.com/video/BV146KD6zEPA/?t=4006"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 673,
+          "item_id": 370,
+          "fulfill_type": "clip",
+          "bvid": "BV1tj8p6REsy",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【思诺】翻唱《晴天娃娃》| 我讨厌下雨天亲爱的你快出现",
+          "pub_date": "2026-08-19",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:21:43Z",
+          "bili_url": "https://www.bilibili.com/video/BV1tj8p6REsy/"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:37:00Z",
-      "updated_at": "2026-12-15T02:37:01Z"
+      "updated_at": "2026-12-15T09:21:43Z"
     },
     {
       "id": 1342,
@@ -17353,13 +16680,13 @@
       "work_aliases": [
         "飘"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2026-05-06",
       "last_mentioned_date": "2026-05-06",
-      "fulfilled_date": "",
-      "days_owed": 223,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-07-28",
+      "days_owed": null,
+      "days_to_fulfill": 83,
       "summary": "思诺提及歌曲《飘》一直欠着没唱",
       "note": "",
       "tags": [],
@@ -17568,11 +16895,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1Q8RxBFETK/?t=6077"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 674,
+          "item_id": 536,
+          "fulfill_type": "clip",
+          "bvid": "BV1a23q6dEmY",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【思诺】翻唱《飘》| 人似浮萍 真爱不过飘零",
+          "pub_date": "2026-07-28",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:22:23Z",
+          "bili_url": "https://www.bilibili.com/video/BV1a23q6dEmY/"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:44:49Z",
-      "updated_at": "2026-12-15T02:45:34Z"
+      "updated_at": "2026-12-15T09:22:23Z"
     },
     {
       "id": 136,
@@ -18269,39 +17614,213 @@
       "updated_at": "2026-12-14T07:27:52Z"
     },
     {
-      "id": 324,
+      "id": 323,
       "members": [
         "心宜"
       ],
       "members_key": "心宜",
-      "category": "stream_plan",
-      "work_title": "才艺回节目单（《创造101》《Yes! OK!》《言不由衷》等）",
+      "category": "dance",
+      "work_title": "你最最最重要（及《创造101》《Yes! OK!》）",
       "work_aliases": [
-        "才艺回"
+        "你最最重要",
+        "创造101",
+        "Yes OK",
+        "才艺回",
+        "才艺回节目单（《创造101》《Yes! OK!》《言不由衷》等）"
       ],
-      "status": "owed",
+      "status": "partial",
       "promise_strength": "firm",
       "first_promised_date": "2026-04-27",
       "last_mentioned_date": "2026-04-27",
-      "fulfilled_date": "",
-      "days_owed": 232,
-      "days_to_fulfill": null,
-      "summary": "心宜在选歌选舞直播中确认已将后续才艺回的完整节目单记下来，涵盖开场结尾唱跳、抒情、粤语、说唱、弹唱和古风等曲目。",
+      "fulfilled_date": "2026-05-26",
+      "days_owed": null,
+      "days_to_fulfill": 29,
+      "summary": "心宜在规划后续才艺回舞蹈节目时，将《你最最最重要》与《创造101》《Yes! OK!》一起记下来准备编排。",
       "note": "",
       "tags": [
+        "选秀主题",
         "才艺回",
         "节目单"
       ],
       "source_type": "gemini",
-      "confidence": 0.96,
+      "confidence": 0.94,
       "is_public": true,
-      "mention_count": 1,
+      "mention_count": 2,
       "mentions": [
         {
-          "id": 354,
-          "item_id": 324,
+          "id": 353,
+          "item_id": 323,
+          "candidate_id": 2106,
+          "mention_type": "origin",
+          "bvid": "BV1GooCBpEsa",
+          "page": 1,
+          "start_sec": 753.29,
+          "end_sec": 778.29,
+          "pub_date": "2026-04-27",
+          "up_name": "心宜",
+          "speaker_name": "心宜",
+          "video_title": "【直播回放】【2D】载歌载舞ing 2026年04月27日16点场 - 0-【2D】载歌载舞ing",
+          "quote": "还有你最最最重要……那当然好，我现在要把它记下来，创造101和Yes OK一起吧",
+          "context_snapshot": [
+            {
+              "t": 708.7,
+              "speaker": "心宜",
+              "text": "一个结尾跳。",
+              "is_hit": false
+            },
+            {
+              "t": 712.0,
+              "speaker": "心宜",
+              "text": "可以啊。",
+              "is_hit": false
+            },
+            {
+              "t": 717.5,
+              "speaker": "心宜",
+              "text": "两个都跳吗？",
+              "is_hit": false
+            },
+            {
+              "t": 718.4,
+              "speaker": "心宜",
+              "text": "对啊，对啊，没有那个呀，",
+              "is_hit": false
+            },
+            {
+              "t": 720.3,
+              "speaker": "心宜",
+              "text": "那个呀，我们是这个是枝江是国内选秀啊，",
+              "is_hit": false
+            },
+            {
+              "t": 725.5,
+              "speaker": "心宜",
+              "text": "嗯，这个国外选秀的，",
+              "is_hit": false
+            },
+            {
+              "t": 728.2,
+              "speaker": "心宜",
+              "text": "这个我们就不跳了，",
+              "is_hit": false
+            },
+            {
+              "t": 729.7,
+              "speaker": "心宜",
+              "text": "好不好？",
+              "is_hit": false
+            },
+            {
+              "t": 732.8,
+              "speaker": "心宜",
+              "text": "后面还有吗？",
+              "is_hit": false
+            },
+            {
+              "t": 735.4,
+              "speaker": "心宜",
+              "text": "还有你最最最重要。",
+              "is_hit": false
+            },
+            {
+              "t": 740.0,
+              "speaker": "心宜",
+              "text": "你最最重要就有点太新了，",
+              "is_hit": false
+            },
+            {
+              "t": 741.8,
+              "speaker": "心宜",
+              "text": "我怕会不会",
+              "is_hit": false
+            },
+            {
+              "t": 745.2,
+              "speaker": "心宜",
+              "text": "会吗？",
+              "is_hit": false
+            },
+            {
+              "t": 748.3,
+              "speaker": "心宜",
+              "text": "你把跳跳很劲很元气，",
+              "is_hit": false
+            },
+            {
+              "t": 750.7,
+              "speaker": "心宜",
+              "text": "那当然好，我现在要把它",
+              "is_hit": false
+            },
+            {
+              "t": 753.3,
+              "speaker": "心宜",
+              "text": "记下来。",
+              "is_hit": true
+            },
+            {
+              "t": 756.6,
+              "speaker": "心宜",
+              "text": "创造一零一。",
+              "is_hit": false
+            },
+            {
+              "t": 760.0,
+              "speaker": "心宜",
+              "text": "和 Yes",
+              "is_hit": false
+            },
+            {
+              "t": 762.7,
+              "speaker": "心宜",
+              "text": "OK，Yes",
+              "is_hit": false
+            },
+            {
+              "t": 764.3,
+              "speaker": "心宜",
+              "text": "OK，和一起吧。",
+              "is_hit": false
+            },
+            {
+              "t": 768.2,
+              "speaker": "心宜",
+              "text": "什么？你这最重要和 Yes OK 是同时期的",
+              "is_hit": false
+            },
+            {
+              "t": 770.7,
+              "speaker": "心宜",
+              "text": "吗？我怎么？",
+              "is_hit": false
+            },
+            {
+              "t": 772.4,
+              "speaker": "心宜",
+              "text": "那我的观看顺序是这样。",
+              "is_hit": false
+            },
+            {
+              "t": 774.2,
+              "speaker": "心宜",
+              "text": "嗯，好的。",
+              "is_hit": false
+            },
+            {
+              "t": 778.0,
+              "speaker": "心宜",
+              "text": "那可能是我观看的先后顺序不太一样。",
+              "is_hit": false
+            }
+          ],
+          "created_at": "2026-12-15T02:32:53Z",
+          "bili_url": "https://www.bilibili.com/video/BV1GooCBpEsa/?t=751"
+        },
+        {
+          "id": 2047,
+          "item_id": 323,
           "candidate_id": 2107,
-          "mention_type": "progress",
+          "mention_type": "remind",
           "bvid": "BV1GooCBpEsa",
           "page": 1,
           "start_sec": 4492.84,
@@ -18491,218 +18010,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1GooCBpEsa/?t=4490"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
-      "unverified_fulfillment_count": 0,
-      "created_at": "2026-12-15T02:32:53Z",
-      "updated_at": "2026-12-15T02:32:53Z"
-    },
-    {
-      "id": 323,
-      "members": [
-        "心宜"
-      ],
-      "members_key": "心宜",
-      "category": "dance",
-      "work_title": "你最最最重要（及《创造101》《Yes! OK!》）",
-      "work_aliases": [
-        "你最最重要",
-        "创造101",
-        "Yes OK"
-      ],
-      "status": "owed",
-      "promise_strength": "firm",
-      "first_promised_date": "2026-04-27",
-      "last_mentioned_date": "2026-04-27",
-      "fulfilled_date": "",
-      "days_owed": 232,
-      "days_to_fulfill": null,
-      "summary": "心宜在规划后续才艺回舞蹈节目时，将《你最最最重要》与《创造101》《Yes! OK!》一起记下来准备编排。",
-      "note": "",
-      "tags": [
-        "选秀主题",
-        "才艺回"
-      ],
-      "source_type": "gemini",
-      "confidence": 0.94,
-      "is_public": true,
-      "mention_count": 1,
-      "mentions": [
+      "fulfillments": [
         {
-          "id": 353,
+          "id": 407,
           "item_id": 323,
-          "candidate_id": 2106,
-          "mention_type": "origin",
-          "bvid": "BV1GooCBpEsa",
+          "fulfill_type": "live_replay",
+          "bvid": "BV1YWVN6uEs8",
           "page": 1,
-          "start_sec": 753.29,
-          "end_sec": 778.29,
-          "pub_date": "2026-04-27",
-          "up_name": "心宜",
-          "speaker_name": "心宜",
-          "video_title": "【直播回放】【2D】载歌载舞ing 2026年04月27日16点场 - 0-【2D】载歌载舞ing",
-          "quote": "还有你最最最重要……那当然好，我现在要把它记下来，创造101和Yes OK一起吧",
-          "context_snapshot": [
-            {
-              "t": 708.7,
-              "speaker": "心宜",
-              "text": "一个结尾跳。",
-              "is_hit": false
-            },
-            {
-              "t": 712.0,
-              "speaker": "心宜",
-              "text": "可以啊。",
-              "is_hit": false
-            },
-            {
-              "t": 717.5,
-              "speaker": "心宜",
-              "text": "两个都跳吗？",
-              "is_hit": false
-            },
-            {
-              "t": 718.4,
-              "speaker": "心宜",
-              "text": "对啊，对啊，没有那个呀，",
-              "is_hit": false
-            },
-            {
-              "t": 720.3,
-              "speaker": "心宜",
-              "text": "那个呀，我们是这个是枝江是国内选秀啊，",
-              "is_hit": false
-            },
-            {
-              "t": 725.5,
-              "speaker": "心宜",
-              "text": "嗯，这个国外选秀的，",
-              "is_hit": false
-            },
-            {
-              "t": 728.2,
-              "speaker": "心宜",
-              "text": "这个我们就不跳了，",
-              "is_hit": false
-            },
-            {
-              "t": 729.7,
-              "speaker": "心宜",
-              "text": "好不好？",
-              "is_hit": false
-            },
-            {
-              "t": 732.8,
-              "speaker": "心宜",
-              "text": "后面还有吗？",
-              "is_hit": false
-            },
-            {
-              "t": 735.4,
-              "speaker": "心宜",
-              "text": "还有你最最最重要。",
-              "is_hit": false
-            },
-            {
-              "t": 740.0,
-              "speaker": "心宜",
-              "text": "你最最重要就有点太新了，",
-              "is_hit": false
-            },
-            {
-              "t": 741.8,
-              "speaker": "心宜",
-              "text": "我怕会不会",
-              "is_hit": false
-            },
-            {
-              "t": 745.2,
-              "speaker": "心宜",
-              "text": "会吗？",
-              "is_hit": false
-            },
-            {
-              "t": 748.3,
-              "speaker": "心宜",
-              "text": "你把跳跳很劲很元气，",
-              "is_hit": false
-            },
-            {
-              "t": 750.7,
-              "speaker": "心宜",
-              "text": "那当然好，我现在要把它",
-              "is_hit": false
-            },
-            {
-              "t": 753.3,
-              "speaker": "心宜",
-              "text": "记下来。",
-              "is_hit": true
-            },
-            {
-              "t": 756.6,
-              "speaker": "心宜",
-              "text": "创造一零一。",
-              "is_hit": false
-            },
-            {
-              "t": 760.0,
-              "speaker": "心宜",
-              "text": "和 Yes",
-              "is_hit": false
-            },
-            {
-              "t": 762.7,
-              "speaker": "心宜",
-              "text": "OK，Yes",
-              "is_hit": false
-            },
-            {
-              "t": 764.3,
-              "speaker": "心宜",
-              "text": "OK，和一起吧。",
-              "is_hit": false
-            },
-            {
-              "t": 768.2,
-              "speaker": "心宜",
-              "text": "什么？你这最重要和 Yes OK 是同时期的",
-              "is_hit": false
-            },
-            {
-              "t": 770.7,
-              "speaker": "心宜",
-              "text": "吗？我怎么？",
-              "is_hit": false
-            },
-            {
-              "t": 772.4,
-              "speaker": "心宜",
-              "text": "那我的观看顺序是这样。",
-              "is_hit": false
-            },
-            {
-              "t": 774.2,
-              "speaker": "心宜",
-              "text": "嗯，好的。",
-              "is_hit": false
-            },
-            {
-              "t": 778.0,
-              "speaker": "心宜",
-              "text": "那可能是我观看的先后顺序不太一样。",
-              "is_hit": false
-            }
-          ],
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【直播回放】【3D才艺回】pick me up！ 2026年05月26日20点场",
+          "pub_date": "2026-05-26",
+          "note": "回放标题/简介命中《才艺回》",
+          "match_source": "auto_corpus",
+          "match_score": 0.85,
+          "verified": true,
           "created_at": "2026-12-15T02:32:53Z",
-          "bili_url": "https://www.bilibili.com/video/BV1GooCBpEsa/?t=751"
+          "bili_url": "https://www.bilibili.com/video/BV1YWVN6uEs8/"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:32:53Z",
-      "updated_at": "2026-12-15T02:32:53Z"
+      "updated_at": "2026-12-15T09:25:05Z"
     },
     {
       "id": 138,
@@ -19133,7 +18463,7 @@
       ],
       "members_key": "思诺",
       "category": "song",
-      "work_title": "晚安电台BGM翻唱（含“哪条路通罗马”）",
+      "work_title": "巴拉莱卡",
       "work_aliases": [
         "晚安电台背景音乐"
       ],
@@ -19341,7 +18671,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-14T05:48:23Z",
-      "updated_at": "2026-12-14T07:27:52Z"
+      "updated_at": "2026-12-15T09:26:28Z"
     },
     {
       "id": 139,
@@ -20756,13 +20086,13 @@
       "work_aliases": [
         "我是一只鱼"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2026-04-16",
       "last_mentioned_date": "2026-04-16",
-      "fulfilled_date": "",
-      "days_owed": 243,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-04-16",
+      "days_owed": null,
+      "days_to_fulfill": 0,
       "summary": "乃琳翻出欠债合集并承诺演唱《我是一只鱼》",
       "note": "",
       "tags": [],
@@ -20917,11 +20247,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1tLdYB2EEU/?t=4531"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 669,
+          "item_id": 1243,
+          "fulfill_type": "clip",
+          "bvid": "BV1bLdYB2EuK",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【乃琳/翻唱】《我是一只鱼》丨没有你 像离开水的鱼  快要活不下去",
+          "pub_date": "2026-04-16",
+          "note": "最早的欠债日期没找到。但是是欠了的。就用还的这场补数据了",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:07:42Z",
+          "bili_url": "https://www.bilibili.com/video/BV1bLdYB2EuK/"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:45:00Z",
-      "updated_at": "2026-12-15T02:45:34Z"
+      "updated_at": "2026-12-15T09:07:42Z"
     },
     {
       "id": 160,
@@ -23355,15 +22703,15 @@
       "work_aliases": [
         "苦情歌回"
       ],
-      "status": "owed",
+      "status": "partial",
       "promise_strength": "casual",
       "first_promised_date": "2026-03-27",
       "last_mentioned_date": "2026-03-27",
-      "fulfilled_date": "",
-      "days_owed": 263,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-04-15",
+      "days_owed": null,
+      "days_to_fulfill": 19,
       "summary": "粉丝询问苦情歌回，思诺回应好久没开歌回了、下周应该就有，并答应让粉丝记账提醒。",
-      "note": "",
+      "note": "苦情歌回好像没有办吧...？",
       "tags": [
         "苦情歌",
         "歌回"
@@ -23555,11 +22903,46 @@
           "bili_url": "https://www.bilibili.com/video/BV18FXKBwE3W/?t=7037"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 670,
+          "item_id": 166,
+          "fulfill_type": "live_replay",
+          "bvid": "BV1pQQnBfEsB",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【直播回放】【3D歌回】周杰伦主题歌回2 2026年04月15日19点场",
+          "pub_date": "2026-04-15",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:09:16Z",
+          "bili_url": "https://www.bilibili.com/video/BV1pQQnBfEsB/"
+        },
+        {
+          "id": 671,
+          "item_id": 166,
+          "fulfill_type": "live_replay",
+          "bvid": "BV1hT3q6pERv",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【直播回放】【3D歌回】我是歌手2.0 2026年07月28日19点场",
+          "pub_date": "2026-07-28",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:09:58Z",
+          "bili_url": "https://www.bilibili.com/video/BV1hT3q6pERv/"
+        }
+      ],
+      "verified_fulfillment_count": 2,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-14T05:55:33Z",
-      "updated_at": "2026-12-14T07:51:29Z"
+      "updated_at": "2026-12-15T09:11:23Z"
     },
     {
       "id": 165,
@@ -25555,169 +24938,6 @@
       "updated_at": "2026-12-14T06:51:56Z"
     },
     {
-      "id": 27,
-      "members": [
-        "思诺"
-      ],
-      "members_key": "思诺",
-      "category": "stream_plan",
-      "work_title": "看24年生日会时期的文字记录",
-      "work_aliases": [
-        "24年生日会文字回顾"
-      ],
-      "status": "owed",
-      "promise_strength": "casual",
-      "first_promised_date": "2026-01-28",
-      "last_mentioned_date": "2026-01-28",
-      "fulfilled_date": "",
-      "days_owed": 321,
-      "days_to_fulfill": null,
-      "summary": "粉丝提醒昨天曾答应记账看24年生日会时期的文字记录，思诺在直播中念出并回应看一下记录。",
-      "note": "",
-      "tags": [
-        "回顾",
-        "旧账催更"
-      ],
-      "source_type": "gemini",
-      "confidence": 0.85,
-      "is_public": true,
-      "mention_count": 1,
-      "mentions": [
-        {
-          "id": 27,
-          "item_id": 27,
-          "candidate_id": 36,
-          "mention_type": "remind",
-          "bvid": "BV13vz9BiEnH",
-          "page": 1,
-          "start_sec": 932.39,
-          "end_sec": 957.39,
-          "pub_date": "2026-01-28",
-          "up_name": "思诺",
-          "speaker_name": "思诺",
-          "video_title": "【直播回放】【2D】发饭晕中~醒了唱歌。 2026年01月28日17点场 - 0-【2D】发饭晕中~醒了唱歌。",
-          "quote": "今天可以看一下24年生日会时期的文字吗，昨天说了可以记账来着……不知道24年的记录看一下啊",
-          "context_snapshot": [
-            {
-              "t": 890.2,
-              "speaker": "思诺",
-              "text": "但是犯完错以后",
-              "is_hit": false
-            },
-            {
-              "t": 892.8,
-              "speaker": "思诺",
-              "text": "我会诚恳的道歉抱歉",
-              "is_hit": false
-            },
-            {
-              "t": 895.6,
-              "speaker": "思诺",
-              "text": "但是呢有一点点不吃",
-              "is_hit": false
-            },
-            {
-              "t": 898.7,
-              "speaker": "其他/原声",
-              "text": "打朋友们",
-              "is_hit": false
-            },
-            {
-              "t": 901.5,
-              "speaker": "思诺",
-              "text": "啊嘶就是揍完我以后可能玩的时候忘了",
-              "is_hit": false
-            },
-            {
-              "t": 910.7,
-              "speaker": "思诺",
-              "text": "就是哎我之前犯过这个错吗",
-              "is_hit": false
-            },
-            {
-              "t": 915.7,
-              "speaker": "思诺",
-              "text": "没有怎么会呢",
-              "is_hit": false
-            },
-            {
-              "t": 918.6,
-              "speaker": "思诺",
-              "text": "嘶然后又去玩了",
-              "is_hit": false
-            },
-            {
-              "t": 920.9,
-              "speaker": "思诺",
-              "text": "不长记性啊哈哈小时候只觉得玩就好玩就行了",
-              "is_hit": false
-            },
-            {
-              "t": 925.9,
-              "speaker": "思诺",
-              "text": "谁想那么多掉的自己",
-              "is_hit": false
-            },
-            {
-              "t": 928.4,
-              "speaker": "思诺",
-              "text": "今天可以看一下24年生日会时期的文字吗",
-              "is_hit": false
-            },
-            {
-              "t": 932.4,
-              "speaker": "思诺",
-              "text": "昨天说了可以记账来着",
-              "is_hit": true
-            },
-            {
-              "t": 934.3,
-              "speaker": "思诺",
-              "text": "另外火锅回你妹说又要问你消失的有哦",
-              "is_hit": false
-            },
-            {
-              "t": 941.1,
-              "speaker": "思诺",
-              "text": "不知道啊",
-              "is_hit": false
-            },
-            {
-              "t": 941.5,
-              "speaker": "思诺",
-              "text": "不知道24年的记录看一下啊",
-              "is_hit": false
-            },
-            {
-              "t": 944.8,
-              "speaker": "思诺",
-              "text": "主要是嘶那段时间你的雨季",
-              "is_hit": false
-            },
-            {
-              "t": 951.7,
-              "speaker": "思诺",
-              "text": "我没有找特别多人诉苦",
-              "is_hit": false
-            },
-            {
-              "t": 955.7,
-              "speaker": "思诺",
-              "text": "我那个时候的倾诉欲还没有那么强",
-              "is_hit": false
-            }
-          ],
-          "created_at": "2026-12-14T05:48:24Z",
-          "bili_url": "https://www.bilibili.com/video/BV13vz9BiEnH/?t=930"
-        }
-      ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
-      "unverified_fulfillment_count": 0,
-      "created_at": "2026-12-14T05:48:24Z",
-      "updated_at": "2026-12-14T06:51:56Z"
-    },
-    {
       "id": 142,
       "members": [
         "思诺"
@@ -26107,7 +25327,7 @@
       "fulfilled_date": "",
       "days_owed": 326,
       "days_to_fulfill": null,
-      "summary": "聊到自家猫咪星星时，乃琳表示后续有机会录下猫咪叫声在日常动态分享，并答应粉丝可以记账。",
+      "summary": "聊到自家猫咪醒醒时，乃琳表示后续有机会录下猫咪叫声在日常动态分享，并答应粉丝可以记账。",
       "note": "",
       "tags": [
         "宠物",
@@ -26328,7 +25548,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-14T05:47:57Z",
-      "updated_at": "2026-12-14T06:51:56Z"
+      "updated_at": "2026-12-15T09:13:17Z"
     },
     {
       "id": 246,
@@ -29242,13 +28462,13 @@
       "work_aliases": [
         "rolling"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2026-01-09",
       "last_mentioned_date": "2026-01-09",
-      "fulfilled_date": "",
-      "days_owed": 340,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-01-21",
+      "days_owed": null,
+      "days_to_fulfill": 12,
       "summary": "粉丝点舞《Rollin'》，心宜立刻打字记下来。",
       "note": "",
       "tags": [
@@ -29436,11 +28656,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1cwrNBQEt8/?t=777"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 409,
+          "item_id": 338,
+          "fulfill_type": "live_replay",
+          "bvid": "BV1m7zEBcEbF",
+          "page": 1,
+          "start_sec": 5523.5,
+          "url": "",
+          "title": "【直播回放】【2D】小时候都听什么歌o.O 2026年01月21日17点场",
+          "pub_date": "2026-01-21",
+          "note": "字幕提及: 「♪ Rolling in the deep ♪」",
+          "match_source": "auto_corpus",
+          "match_score": 0.82,
+          "verified": true,
+          "created_at": "2026-12-15T02:33:52Z",
+          "bili_url": "https://www.bilibili.com/video/BV1m7zEBcEbF/?t=5521"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:33:51Z",
-      "updated_at": "2026-12-15T02:33:52Z"
+      "updated_at": "2026-12-15T05:18:11Z"
     },
     {
       "id": 156,
@@ -30467,13 +29705,13 @@
       "work_aliases": [
         "天若有情"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2026-01-08",
       "last_mentioned_date": "2026-01-08",
-      "fulfilled_date": "",
-      "days_owed": 341,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-03-25",
+      "days_owed": null,
+      "days_to_fulfill": 76,
       "summary": "思诺确认欠了歌曲《天若有情》等",
       "note": "",
       "tags": [],
@@ -30688,11 +29926,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1Uvi9BRE6u/?t=3426"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 672,
+          "item_id": 1347,
+          "fulfill_type": "clip",
+          "bvid": "BV1kkQUBzER5",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【录音室精修】天若有情亦无情 万丈红尘我等你 | 思诺翻唱《天若有情》",
+          "pub_date": "2026-03-25",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:16:28Z",
+          "bili_url": "https://www.bilibili.com/video/BV1kkQUBzER5/"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:45:03Z",
-      "updated_at": "2026-12-15T03:03:39Z"
+      "updated_at": "2026-12-15T09:16:28Z"
     },
     {
       "id": 515,
@@ -32088,13 +31344,13 @@
       "work_aliases": [
         "和然然一起跳的舞"
       ],
-      "status": "in_progress",
+      "status": "fulfilled",
       "promise_strength": "casual",
       "first_promised_date": "2025-11-25",
       "last_mentioned_date": "2025-11-25",
-      "fulfilled_date": "",
-      "days_owed": 385,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-11-12",
+      "days_owed": null,
+      "days_to_fulfill": 352,
       "summary": "心宜提到看了嘉然跳的一支很带感的舞，粉丝问什么时候和嘉然一起跳，心宜回应先记账，等下次大联欢之类的场合。",
       "note": "2026-10-09 进度更新：心宜与嘉然的双人舞已正式开始制作（参考切片 BV138ph6YE46 / BV15xph6KEL8）。",
       "tags": [
@@ -32397,11 +31653,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1rkUDBiERi/?t=1264"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 681,
+          "item_id": 30,
+          "fulfill_type": "official_video",
+          "bvid": "BV1dGW96TEFR",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "双重Killer | 舞步藏锋芒",
+          "pub_date": "2026-11-12",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:54:59Z",
+          "bili_url": "https://www.bilibili.com/video/BV1dGW96TEFR/"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-14T05:48:24Z",
-      "updated_at": "2026-12-14T07:45:47Z"
+      "updated_at": "2026-12-15T09:54:59Z"
     },
     {
       "id": 1262,
@@ -32605,7 +31879,7 @@
       "fulfilled_date": "",
       "days_owed": 394,
       "days_to_fulfill": null,
-      "summary": "乃琳提及欠下的安MB歌回并表示会再学还要还",
+      "summary": "乃琳提及欠下的RNB歌回并表示会再学还要还",
       "note": "",
       "tags": [],
       "source_type": "gemini",
@@ -32793,7 +32067,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:45:12Z",
-      "updated_at": "2026-12-15T03:03:39Z"
+      "updated_at": "2026-12-15T09:18:11Z"
     },
     {
       "id": 110,
@@ -39282,13 +38556,13 @@
       "work_aliases": [
         "普通朋友"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2025-09-17",
       "last_mentioned_date": "2025-09-17",
-      "fulfilled_date": "",
-      "days_owed": 454,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2025-11-11",
+      "days_owed": null,
+      "days_to_fulfill": 55,
       "summary": "思诺确认欠了陶喆的《普通朋友》，承诺下次歌会一定带来。",
       "note": "",
       "tags": [],
@@ -39443,11 +38717,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1M6pxzhEJf/?t=8587"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 495,
+          "item_id": 1280,
+          "fulfill_type": "live_replay",
+          "bvid": "BV1BykrBQEwx",
+          "page": 1,
+          "start_sec": 819.2,
+          "url": "",
+          "title": "【直播回放】【3D】思诺华语歌回【还债版】 2025年11月11日19点场",
+          "pub_date": "2025-11-11",
+          "note": "字幕提及: 「♪ 我无法只是普通朋友 ♪」",
+          "match_source": "auto_corpus",
+          "match_score": 0.82,
+          "verified": true,
+          "created_at": "2026-12-15T02:45:40Z",
+          "bili_url": "https://www.bilibili.com/video/BV1BykrBQEwx/?t=817"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:45:01Z",
-      "updated_at": "2026-12-15T02:45:41Z"
+      "updated_at": "2026-12-15T05:18:15Z"
     },
     {
       "id": 1350,
@@ -39460,13 +38752,13 @@
       "work_aliases": [
         "姐姐真漂亮"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2025-08-26",
       "last_mentioned_date": "2025-08-26",
-      "fulfilled_date": "",
-      "days_owed": 476,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-01-13",
+      "days_owed": null,
+      "days_to_fulfill": 140,
       "summary": "心宜承诺9月份一定要跳《姐姐真漂亮》",
       "note": "",
       "tags": [],
@@ -39681,11 +38973,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1oPvNzmEBn/?t=4335"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 664,
+          "item_id": 1350,
+          "fulfill_type": "live_replay",
+          "bvid": "BV1hsrjBvEy1",
+          "page": 2,
+          "start_sec": 3254.0,
+          "url": "",
+          "title": "【心宜】 2026.01.13 来吧，上才艺！【录播回放】",
+          "pub_date": "2026-01-13",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T08:55:46Z",
+          "bili_url": "https://www.bilibili.com/video/BV1hsrjBvEy1/?p=2&t=3252"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:45:03Z",
-      "updated_at": "2026-12-15T02:45:32Z"
+      "updated_at": "2026-12-15T08:55:46Z"
     },
     {
       "id": 244,
@@ -39760,13 +39070,13 @@
         "才艺回吉他弹唱",
         "吉他弹唱直播"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "casual",
       "first_promised_date": "2025-08-22",
       "last_mentioned_date": "2026-01-21",
-      "fulfilled_date": "",
-      "days_owed": 480,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-07-08",
+      "days_owed": null,
+      "days_to_fulfill": 320,
       "summary": "嘉然在聊完尤克里里弹唱后，表示想听吉他弹唱的话再下次放在才艺回里给大家表演。",
       "note": "",
       "tags": [
@@ -40177,11 +39487,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1oEz7BrE7G/?t=3166"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 680,
+          "item_id": 144,
+          "fulfill_type": "live_replay",
+          "bvid": "BV1KUMG6qEiR",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【直播回放】【3D】枝江弹唱王 2026年07月08日20点场",
+          "pub_date": "2026-07-08",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:30:58Z",
+          "bili_url": "https://www.bilibili.com/video/BV1KUMG6qEiR/"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-14T05:55:23Z",
-      "updated_at": "2026-12-15T03:03:39Z"
+      "updated_at": "2026-12-15T09:30:58Z"
     },
     {
       "id": 80,
@@ -40557,13 +39885,13 @@
         "恐怖游戏",
         "恐怖游戏回"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2025-07-31",
       "last_mentioned_date": "2025-07-31",
-      "fulfilled_date": "",
-      "days_owed": 502,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-03-04",
+      "days_owed": null,
+      "days_to_fulfill": 216,
       "summary": "思诺提及欠了大家的恐怖游戏回没有播",
       "note": "",
       "tags": [],
@@ -41037,11 +40365,46 @@
           "bili_url": "https://www.bilibili.com/video/BV1348yzBEE8/?t=8956"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 665,
+          "item_id": 538,
+          "fulfill_type": "live_replay",
+          "bvid": "BV1pzPizTE6k",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【思诺】2026.03.04 生化危机9【电台直播录像】",
+          "pub_date": "2026-03-04",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T08:57:30Z",
+          "bili_url": "https://www.bilibili.com/video/BV1pzPizTE6k/"
+        },
+        {
+          "id": 666,
+          "item_id": 538,
+          "fulfill_type": "live_replay",
+          "bvid": "BV13XAGzjE48",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【思诺】2026.03.19  不就是生化危机7吗！！【2D直播录像】",
+          "pub_date": "2026-03-19",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T08:59:07Z",
+          "bili_url": "https://www.bilibili.com/video/BV13XAGzjE48/"
+        }
+      ],
+      "verified_fulfillment_count": 2,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:44:49Z",
-      "updated_at": "2026-12-15T02:45:32Z"
+      "updated_at": "2026-12-15T08:59:07Z"
     },
     {
       "id": 1352,
@@ -42502,13 +41865,13 @@
       "work_aliases": [
         "zombie boy"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2025-06-06",
       "last_mentioned_date": "2025-06-06",
-      "fulfilled_date": "",
-      "days_owed": 557,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2025-06-13",
+      "days_owed": null,
+      "days_to_fulfill": 7,
       "summary": "心宜提到最近在练习之前欠下没唱的《zombie boy》",
       "note": "",
       "tags": [],
@@ -42783,11 +42146,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1GqTMz1Ech/?t=2120"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 509,
+          "item_id": 477,
+          "fulfill_type": "live_replay",
+          "bvid": "BV1sNMcz7E8F",
+          "page": 1,
+          "start_sec": 7214.63,
+          "url": "",
+          "title": "【直播回放】【1D】看看天书 2025年06月12日16点场",
+          "pub_date": "2025-06-13",
+          "note": "字幕提及: 「♪ You zombie boy ♪」",
+          "match_source": "auto_corpus",
+          "match_score": 0.82,
+          "verified": true,
+          "created_at": "2026-12-15T02:45:41Z",
+          "bili_url": "https://www.bilibili.com/video/BV1sNMcz7E8F/?t=7212"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:44:49Z",
-      "updated_at": "2026-12-15T02:45:41Z"
+      "updated_at": "2026-12-15T05:18:39Z"
     },
     {
       "id": 519,
@@ -48622,7 +48003,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-14T13:08:08Z",
-      "updated_at": "2026-12-15T02:24:11Z"
+      "updated_at": "2026-12-15T11:23:44Z"
     },
     {
       "id": 40,
@@ -49272,13 +48653,13 @@
       "work_aliases": [
         "小鸭子的故事"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2024-12-20",
       "last_mentioned_date": "2024-12-20",
-      "fulfilled_date": "",
-      "days_owed": 725,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-12-11",
+      "days_owed": null,
+      "days_to_fulfill": 721,
       "summary": "粉丝重提心宜之前答应给心球仪读童话故事的旧账，心宜答应并现场记下大家想听的故事。",
       "note": "",
       "tags": [
@@ -49430,11 +48811,46 @@
           "bili_url": "https://www.bilibili.com/video/BV1AFk2YUEAB/?t=5867"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 667,
+          "item_id": 319,
+          "fulfill_type": "clip",
+          "bvid": "BV166CozsEd9",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【宜宝晚安故事其一】小海豹和小星球",
+          "pub_date": "2026-12-11",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:04:25Z",
+          "bili_url": "https://www.bilibili.com/video/BV166CozsEd9/"
+        },
+        {
+          "id": 668,
+          "item_id": 319,
+          "fulfill_type": "clip",
+          "bvid": "BV1UHCoziEU8",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【宜宝晚安故事其二】上夜班的小太阳",
+          "pub_date": "2026-12-11",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T09:04:42Z",
+          "bili_url": "https://www.bilibili.com/video/BV1UHCoziEU8/"
+        }
+      ],
+      "verified_fulfillment_count": 2,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:31:24Z",
-      "updated_at": "2026-12-15T02:31:24Z"
+      "updated_at": "2026-12-15T09:04:42Z"
     },
     {
       "id": 41,
@@ -49985,7 +49401,7 @@
       ],
       "members_key": "心宜+思诺",
       "category": "song",
-      "work_title": "夏日合唱录音室版",
+      "work_title": "夏天的风录音室版",
       "work_aliases": [
         "夏日合唱录音室版"
       ],
@@ -49996,7 +49412,7 @@
       "fulfilled_date": "",
       "days_owed": 799,
       "days_to_fulfill": null,
-      "summary": "心宜和思诺承认欠了夏日合唱的录音室版本，表示练好会录",
+      "summary": "心宜和思诺承认欠了合唱的录音室版本，表示练好会录",
       "note": "",
       "tags": [],
       "source_type": "gemini",
@@ -50190,7 +49606,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:45:12Z",
-      "updated_at": "2026-12-15T02:45:31Z"
+      "updated_at": "2026-12-15T09:06:25Z"
     },
     {
       "id": 190,
@@ -50427,7 +49843,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-14T13:16:34Z",
-      "updated_at": "2026-12-15T02:24:11Z"
+      "updated_at": "2026-12-15T11:23:44Z"
     },
     {
       "id": 266,
@@ -50730,13 +50146,13 @@
         "必上关",
         "上官"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2024-09-05",
       "last_mentioned_date": "2024-09-05",
-      "fulfilled_date": "",
-      "days_owed": 831,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2026-06-16",
+      "days_owed": null,
+      "days_to_fulfill": 649,
       "summary": "粉丝点歌《壁上观》，思诺表示现在就记下来并已收藏原唱版本。",
       "note": "",
       "tags": [
@@ -50870,11 +50286,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1UCpKe7EcC/?t=5103"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 662,
+          "item_id": 264,
+          "fulfill_type": "official_video",
+          "bvid": "BV1FUJM6GEzs",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "一曲敦煌梦，醒作『壁上观』！",
+          "pub_date": "2026-06-16",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T08:37:29Z",
+          "bili_url": "https://www.bilibili.com/video/BV1FUJM6GEzs/"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:28:21Z",
-      "updated_at": "2026-12-15T02:28:21Z"
+      "updated_at": "2026-12-15T08:37:29Z"
     },
     {
       "id": 42,
@@ -51152,13 +50586,13 @@
         "粤语歌回",
         "睡公主"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2024-07-03",
       "last_mentioned_date": "2024-07-03",
-      "fulfilled_date": "",
-      "days_owed": 895,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2025-01-19",
+      "days_owed": null,
+      "days_to_fulfill": 200,
       "summary": "思诺正在准备粤语歌回（如《睡公主》等），确认会带给大家。",
       "note": "",
       "tags": [],
@@ -51271,11 +50705,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1Ty411B7Bj/?t=4153"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 542,
+          "item_id": 551,
+          "fulfill_type": "live_replay",
+          "bvid": "BV1unwCeKEhr",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【直播回放】【3D】粤语歌回 2025年01月19日20点场",
+          "pub_date": "2025-01-19",
+          "note": "回放标题/简介命中《粤语歌回》",
+          "match_source": "auto_corpus",
+          "match_score": 0.85,
+          "verified": true,
+          "created_at": "2026-12-15T02:45:43Z",
+          "bili_url": "https://www.bilibili.com/video/BV1unwCeKEhr/"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:44:50Z",
-      "updated_at": "2026-12-15T02:45:43Z"
+      "updated_at": "2026-12-15T05:19:01Z"
     },
     {
       "id": 169,
@@ -58606,15 +58058,15 @@
       "work_aliases": [
         "Like It"
       ],
-      "status": "owed",
+      "status": "cancelled",
       "promise_strength": "firm",
       "first_promised_date": "2023-05-27",
       "last_mentioned_date": "2023-05-27",
       "fulfilled_date": "",
-      "days_owed": 1298,
+      "days_owed": null,
       "days_to_fulfill": null,
       "summary": "向晚与贝拉欠下一支双人舞《Like It》",
-      "note": "",
+      "note": "晚晚的账。",
       "tags": [],
       "source_type": "gemini",
       "confidence": 0.9,
@@ -58879,7 +58331,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:44:49Z",
-      "updated_at": "2026-12-15T02:45:29Z"
+      "updated_at": "2026-12-15T08:38:52Z"
     },
     {
       "id": 539,
@@ -58888,20 +58340,20 @@
       ],
       "members_key": "向晚",
       "category": "song",
-      "work_title": "Nobody / Mickey",
+      "work_title": "银色飞行船",
       "work_aliases": [
         "Nobody",
         "Mickey"
       ],
-      "status": "owed",
+      "status": "cancelled",
       "promise_strength": "firm",
       "first_promised_date": "2023-04-19",
       "last_mentioned_date": "2023-04-19",
       "fulfilled_date": "",
-      "days_owed": 1336,
+      "days_owed": null,
       "days_to_fulfill": null,
-      "summary": "向晚承认欠下歌曲《Nobody / Mickey》相关内容",
-      "note": "",
+      "summary": "向晚承认欠下歌曲银色飞行船相关内容",
+      "note": "晚晚的账。这首我真的喜欢。唉。",
       "tags": [],
       "source_type": "gemini",
       "confidence": 0.9,
@@ -58915,13 +58367,13 @@
           "mention_type": "origin",
           "bvid": "BV1Ps4y1A7zb",
           "page": 2,
-          "start_sec": 2737.75,
+          "start_sec": 2737.0,
           "end_sec": 2765.69,
           "pub_date": "2023-04-19",
           "up_name": "向晚",
           "speaker_name": "向晚",
           "video_title": "【A-SOUL】向晚 2023.04.19 这都是全新体验！【直播录像】 - P1 录播",
-          "quote": "乱欠债说大话是吧 就那个米奇nobody kit吧... 我欠着欠着",
+          "quote": "乱欠债说大话是吧 就那个konomichi noborikireba\n吧... 我欠着欠着",
           "context_snapshot": [
             {
               "t": 2695.0,
@@ -59011,13 +58463,13 @@
               "t": 2736.4,
               "speaker": "向晚",
               "text": "好的好的",
-              "is_hit": false
+              "is_hit": true
             },
             {
               "t": 2737.2,
               "speaker": "向晚",
               "text": "我知道了",
-              "is_hit": false
+              "is_hit": true
             },
             {
               "t": 2737.8,
@@ -59035,13 +58487,13 @@
               "t": 2740.2,
               "speaker": "向晚",
               "text": "我是欠了",
-              "is_hit": true
+              "is_hit": false
             },
             {
               "t": 2740.7,
               "speaker": "向晚",
               "text": "我是欠了",
-              "is_hit": true
+              "is_hit": false
             },
             {
               "t": 2741.4,
@@ -59102,12 +58554,6 @@
               "speaker": "向晚",
               "text": "因为我经常说我喜欢出去溜达",
               "is_hit": false
-            },
-            {
-              "t": 2762.9,
-              "speaker": "向晚",
-              "text": "所以跟我一起开始散步的举手",
-              "is_hit": false
             }
           ],
           "created_at": "2026-12-15T02:44:49Z",
@@ -59118,7 +58564,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:44:49Z",
-      "updated_at": "2026-12-15T02:45:29Z"
+      "updated_at": "2026-12-15T08:47:48Z"
     },
     {
       "id": 60,
@@ -59481,13 +58927,13 @@
         "antifragile",
         "ANTIFRAGILE舞蹈"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2023-04-06",
       "last_mentioned_date": "2023-04-06",
-      "fulfilled_date": "",
-      "days_owed": 1349,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2023-06-21",
+      "days_owed": null,
+      "days_to_fulfill": 76,
       "summary": "贝拉在直播最后换上团服准备跳此前答应过的《ANTIFRAGILE》，并明确表示这是还债。",
       "note": "",
       "tags": [
@@ -59789,11 +59235,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1Rm4y1q7gn/?t=4591"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 663,
+          "item_id": 426,
+          "fulfill_type": "clip",
+          "bvid": "BV1Tm4y1e7cV",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【贝拉】丝滑翻跳『ANTIFRAGILE 』丨活力满满！😘",
+          "pub_date": "2023-06-21",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T08:52:57Z",
+          "bili_url": "https://www.bilibili.com/video/BV1Tm4y1e7cV/"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:41:16Z",
-      "updated_at": "2026-12-15T02:45:29Z"
+      "updated_at": "2026-12-15T08:52:57Z"
     },
     {
       "id": 61,
@@ -60352,7 +59816,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T01:48:54Z",
-      "updated_at": "2026-12-15T02:45:46Z"
+      "updated_at": "2026-12-15T11:23:44Z"
     },
     {
       "id": 62,
@@ -60733,7 +60197,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:45:07Z",
-      "updated_at": "2026-12-15T02:45:46Z"
+      "updated_at": "2026-12-15T11:23:44Z"
     },
     {
       "id": 203,
@@ -65606,15 +65070,15 @@
       "category": "other",
       "work_title": "乃琳与向晚答应合作一段 Rap 节目。",
       "work_aliases": [],
-      "status": "owed",
+      "status": "cancelled",
       "promise_strength": "firm",
       "first_promised_date": "2022-06-13",
       "last_mentioned_date": "2022-06-13",
       "fulfilled_date": "",
-      "days_owed": 1646,
+      "days_owed": null,
       "days_to_fulfill": null,
       "summary": "乃琳与向晚答应合作一段 Rap 节目。",
-      "note": "",
+      "note": "晚晚的账。",
       "tags": [
         "Rap",
         "双人节目"
@@ -65804,7 +65268,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:45:02Z",
-      "updated_at": "2026-12-15T02:45:28Z"
+      "updated_at": "2026-12-15T08:36:48Z"
     },
     {
       "id": 217,
@@ -66195,15 +65659,15 @@
       "work_aliases": [
         "夏雪"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2022-05-02",
       "last_mentioned_date": "2022-05-02",
       "fulfilled_date": "",
-      "days_owed": 1688,
+      "days_owed": null,
       "days_to_fulfill": null,
       "summary": "嘉然和乃琳（或提及的成员）补上了之前欠下的双人舞《夏雪》",
-      "note": "",
+      "note": "找不到什么时候欠的捏",
       "tags": [],
       "source_type": "gemini",
       "confidence": 0.9,
@@ -66432,7 +65896,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:44:49Z",
-      "updated_at": "2026-12-15T02:45:28Z"
+      "updated_at": "2026-12-15T09:52:42Z"
     },
     {
       "id": 236,
@@ -67533,7 +66997,7 @@
       "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:29:41Z",
-      "updated_at": "2026-12-15T03:03:56Z"
+      "updated_at": "2026-12-15T05:23:11Z"
     },
     {
       "id": 212,
@@ -68982,275 +68446,6 @@
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T01:48:54Z",
       "updated_at": "2026-12-15T01:48:54Z"
-    },
-    {
-      "id": 532,
-      "members": [
-        "贝拉",
-        "乃琳"
-      ],
-      "members_key": "贝拉+乃琳",
-      "category": "stream_plan",
-      "work_title": "星光派对",
-      "work_aliases": [
-        "星光派对"
-      ],
-      "status": "owed",
-      "promise_strength": "firm",
-      "first_promised_date": "2022-03-19",
-      "last_mentioned_date": "2022-03-19",
-      "fulfilled_date": "",
-      "days_owed": 1732,
-      "days_to_fulfill": null,
-      "summary": "乃琳提及嘉然与贝拉（乐乐）欠下并需要补上《星光派对》及相关拍照",
-      "note": "",
-      "tags": [],
-      "source_type": "gemini",
-      "confidence": 0.9,
-      "is_public": true,
-      "mention_count": 1,
-      "mentions": [
-        {
-          "id": 583,
-          "item_id": 532,
-          "candidate_id": 7200,
-          "mention_type": "origin",
-          "bvid": "BV1MR4y1c7iN",
-          "page": 1,
-          "start_sec": 6220.27,
-          "end_sec": 6247.91,
-          "pub_date": "2022-03-19",
-          "up_name": "贝拉",
-          "speaker_name": "乃琳",
-          "video_title": "【直播回放】【3D】一起来更新A-SOUL百科 2022年3月18日19点场",
-          "quote": "我也非常期待然比会跟乐乐补上那个星光派对... 欠下了，欠下了",
-          "context_snapshot": [
-            {
-              "t": 6176.9,
-              "speaker": "嘉然",
-              "text": "意思就好了啊！",
-              "is_hit": false
-            },
-            {
-              "t": 6177.6,
-              "speaker": "嘉然",
-              "text": "欢迎直播，",
-              "is_hit": false
-            },
-            {
-              "t": 6179.2,
-              "speaker": "乃琳",
-              "text": "那就给我打电话了。",
-              "is_hit": false
-            },
-            {
-              "t": 6181.1,
-              "speaker": "乃琳",
-              "text": "嗯嗯，然后我们清空一下投票器，",
-              "is_hit": false
-            },
-            {
-              "t": 6183.1,
-              "speaker": "乃琳+嘉然",
-              "text": "接下来是第三个，有望成为枝江的 queen，",
-              "is_hit": false
-            },
-            {
-              "t": 6187.4,
-              "speaker": "乃琳",
-              "text": "来，大家开始投票吧。",
-              "is_hit": false
-            },
-            {
-              "t": 6189.1,
-              "speaker": "乃琳",
-              "text": "正确的，",
-              "is_hit": false
-            },
-            {
-              "t": 6190.7,
-              "speaker": "乃琳",
-              "text": "正确，我也觉得正确的，",
-              "is_hit": false
-            },
-            {
-              "t": 6192.2,
-              "speaker": "乃琳",
-              "text": "有望。",
-              "is_hit": false
-            },
-            {
-              "t": 6193.2,
-              "speaker": "贝拉+乃琳",
-              "text": "他已经是啦，对啊，这但是上次只有三分，",
-              "is_hit": false
-            },
-            {
-              "t": 6196.4,
-              "speaker": "嘉然",
-              "text": "一年一年只有一次，谢谢大家，",
-              "is_hit": false
-            },
-            {
-              "t": 6198.6,
-              "speaker": "向晚",
-              "text": "还有只有三分钟体验。",
-              "is_hit": false
-            },
-            {
-              "t": 6200.4,
-              "speaker": "乃琳+嘉然",
-              "text": "对，但是那个卡只要你想拿出来，",
-              "is_hit": false
-            },
-            {
-              "t": 6202.6,
-              "speaker": "贝拉",
-              "text": "随时都可以。",
-              "is_hit": false
-            },
-            {
-              "t": 6203.3,
-              "speaker": "向晚+乃琳",
-              "text": "对的，大家领取完毕。",
-              "is_hit": false
-            },
-            {
-              "t": 6205.2,
-              "speaker": "向晚",
-              "text": "如果大家想要看，就是",
-              "is_hit": false
-            },
-            {
-              "t": 6207.1,
-              "speaker": "嘉然+向晚",
-              "text": "嘉然是如果成为枝江的 queen 的话，",
-              "is_hit": false
-            },
-            {
-              "t": 6209.2,
-              "speaker": "向晚+嘉然",
-              "text": "可以搜索一下嘉然生日会的这个录播啊。",
-              "is_hit": false
-            },
-            {
-              "t": 6212.3,
-              "speaker": "嘉然",
-              "text": "对。",
-              "is_hit": false
-            },
-            {
-              "t": 6212.8,
-              "speaker": "贝拉+嘉然",
-              "text": "好，搜索嘉然酷颖就可以了。",
-              "is_hit": false
-            },
-            {
-              "t": 6214.8,
-              "speaker": "向晚",
-              "text": "谢谢大家，谢谢。",
-              "is_hit": false
-            },
-            {
-              "t": 6216.4,
-              "speaker": "乃琳+向晚",
-              "text": "我也非常期待然比会跟乐乐补上那个星光派对。",
-              "is_hit": false
-            },
-            {
-              "t": 6220.3,
-              "speaker": "乃琳",
-              "text": "嗯，完了，欠下了，欠下了，",
-              "is_hit": true
-            },
-            {
-              "t": 6221.9,
-              "speaker": "乃琳",
-              "text": "欠下了。",
-              "is_hit": true
-            },
-            {
-              "t": 6222.9,
-              "speaker": "向晚",
-              "text": "早就帮你欠了，还有拍照呢。",
-              "is_hit": true
-            },
-            {
-              "t": 6225.1,
-              "speaker": "乃琳",
-              "text": "大家也是认可的。",
-              "is_hit": false
-            },
-            {
-              "t": 6226.1,
-              "speaker": "贝拉",
-              "text": "他们一眼就看出来我在提漂亮呀。",
-              "is_hit": false
-            },
-            {
-              "t": 6228.5,
-              "speaker": "乃琳",
-              "text": "那我打勾了。",
-              "is_hit": false
-            },
-            {
-              "t": 6229.3,
-              "speaker": "乃琳",
-              "text": "刚才什么都没有说，没",
-              "is_hit": false
-            },
-            {
-              "t": 6232.2,
-              "speaker": "贝拉",
-              "text": "有意见是吧？",
-              "is_hit": false
-            },
-            {
-              "t": 6233.1,
-              "speaker": "乃琳",
-              "text": "哪有？我跟内部",
-              "is_hit": false
-            },
-            {
-              "t": 6234.3,
-              "speaker": "贝拉",
-              "text": "是不是觉得人家占了你的亏，",
-              "is_hit": false
-            },
-            {
-              "t": 6236.3,
-              "speaker": "贝拉",
-              "text": "所以要这样对他呀？",
-              "is_hit": false
-            },
-            {
-              "t": 6238.3,
-              "speaker": "贝拉+乃琳",
-              "text": "你又来了，又来了。",
-              "is_hit": false
-            },
-            {
-              "t": 6241.5,
-              "speaker": "贝拉",
-              "text": "我要死。",
-              "is_hit": false
-            },
-            {
-              "t": 6244.2,
-              "speaker": "嘉然+乃琳",
-              "text": "高的，那我们接下来是嘉心糖，",
-              "is_hit": false
-            }
-          ],
-          "created_at": "2026-12-15T02:44:49Z",
-          "bili_url": "https://www.bilibili.com/video/BV1MR4y1c7iN/?t=6218"
-        }
-      ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
-      "unverified_fulfillment_count": 0,
-      "created_at": "2026-12-15T02:44:49Z",
-      "updated_at": "2026-12-15T02:45:28Z"
     },
     {
       "id": 74,
@@ -71254,13 +70449,13 @@
       "work_aliases": [
         "Never Love Again"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2021-09-10",
       "last_mentioned_date": "2021-09-10",
-      "fulfilled_date": "",
-      "days_owed": 1922,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2025-05-11",
+      "days_owed": null,
+      "days_to_fulfill": 1339,
       "summary": "嘉然和贝拉确认《Never Love Again》一直在练且欠着",
       "note": "",
       "tags": [],
@@ -71499,11 +70694,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1m44y1t7cw/?t=1383"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 617,
+          "item_id": 1360,
+          "fulfill_type": "live_replay",
+          "bvid": "BV12TVfzfEyH",
+          "page": 1,
+          "start_sec": 3276.72,
+          "url": "",
+          "title": "【直播回放】【3D】查询唱K的精神状态 2025年05月10日19点场",
+          "pub_date": "2025-05-11",
+          "note": "字幕提及: 「♪ I'll never love again ♪」",
+          "match_source": "auto_corpus",
+          "match_score": 0.82,
+          "verified": true,
+          "created_at": "2026-12-15T02:45:48Z",
+          "bili_url": "https://www.bilibili.com/video/BV12TVfzfEyH/?t=3274"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:45:03Z",
-      "updated_at": "2026-12-15T02:45:48Z"
+      "updated_at": "2026-12-15T05:22:41Z"
     },
     {
       "id": 435,
@@ -71516,13 +70729,13 @@
       "work_aliases": [
         "木兰行完整版"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2021-09-10",
       "last_mentioned_date": "2021-09-10",
-      "fulfilled_date": "",
-      "days_owed": 1922,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2022-02-26",
+      "days_owed": null,
+      "days_to_fulfill": 169,
       "summary": "贝拉承认欠下《木兰行》完整版舞蹈，并说明想等有了更合适的新衣服再跳给大家看。",
       "note": "",
       "tags": [
@@ -71824,11 +71037,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1m44y1t7cw/?t=1575"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 661,
+          "item_id": 435,
+          "fulfill_type": "live_replay",
+          "bvid": "BV1bL4y1g7EV",
+          "page": 1,
+          "start_sec": 0.0,
+          "url": "",
+          "title": "【高燃❗️ 国风舞蹈五连跳】强者贝拉！决战云巅！【直播剪辑】",
+          "pub_date": "2022-02-26",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T08:35:00Z",
+          "bili_url": "https://www.bilibili.com/video/BV1bL4y1g7EV/"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:41:17Z",
-      "updated_at": "2026-12-15T02:45:27Z"
+      "updated_at": "2026-12-15T08:35:00Z"
     },
     {
       "id": 87,
@@ -73321,13 +72552,13 @@
       "work_aliases": [
         "亲情线上一曲"
       ],
-      "status": "owed",
+      "status": "fulfilled",
       "promise_strength": "firm",
       "first_promised_date": "2021-03-06",
       "last_mentioned_date": "2021-03-06",
-      "fulfilled_date": "",
-      "days_owed": 2110,
-      "days_to_fulfill": null,
+      "fulfilled_date": "2021-03-06",
+      "days_owed": null,
+      "days_to_fulfill": 0,
       "summary": "贝拉在夜谈会直播中站出来演唱《梦回还》，明确表示自己“来还债的”。",
       "note": "",
       "tags": [
@@ -73628,11 +72859,29 @@
           "bili_url": "https://www.bilibili.com/video/BV1xv411h7Wq/?p=2&t=3397"
         }
       ],
-      "fulfillments": [],
-      "verified_fulfillment_count": 0,
+      "fulfillments": [
+        {
+          "id": 660,
+          "item_id": 438,
+          "fulfill_type": "live_replay",
+          "bvid": "BV1xv411h7Wq",
+          "page": 2,
+          "start_sec": 3476.0,
+          "url": "",
+          "title": "【A-SOUL夜谈】第二期 3.6 A-SOUL夜谈会来喽【直播录像】",
+          "pub_date": "2021-03-06",
+          "note": "",
+          "match_source": "manual",
+          "match_score": 1.0,
+          "verified": true,
+          "created_at": "2026-12-15T08:33:43Z",
+          "bili_url": "https://www.bilibili.com/video/BV1xv411h7Wq/?p=2&t=3474"
+        }
+      ],
+      "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:41:17Z",
-      "updated_at": "2026-12-15T02:45:27Z"
+      "updated_at": "2026-12-15T08:33:43Z"
     },
     {
       "id": 1334,

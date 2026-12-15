@@ -5,8 +5,9 @@ from __future__ import annotations
 import os
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 
+from zhijiang_ledger.announcements import load_announcements
 from zhijiang_ledger.config import LedgerConfig
 from zhijiang_ledger.db import LedgerDB
 from zhijiang_ledger.live_corpus import LiveSubtitleOverlay
@@ -92,18 +93,27 @@ def build_public_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
     def get_meta() -> Dict[str, Any]:
         return _build_meta()
 
+    @router.get("/announcements", summary="站点公告与更新动态（实时读取 config/announcements.json）")
+    def get_announcements(response: Response) -> Dict[str, Any]:
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+        return {"items": load_announcements(cfg.project_root)}
+
     @router.get("/stats")
     def get_stats(
         request: Request,
+        response: Response,
         track: bool = Query(default=False, description="是否将本次请求计入页面访问统计"),
     ) -> Dict[str, Any]:
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
         stats = dict(overlay.get_cached_public_stats())
         stats["visitors"] = _get_visitors(request, track=track)
+        stats["announcements"] = load_announcements(cfg.project_root)
         return stats
 
     @router.get("/bootstrap")
     def get_bootstrap(
         request: Request,
+        response: Response,
         member: Optional[str] = Query(default=None),
         category: Optional[str] = Query(default=None),
         status: Optional[str] = Query(default=None),
@@ -127,11 +137,15 @@ def build_public_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
             limit=limit,
             offset=offset,
         )
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
         stats = dict(overlay.get_cached_public_stats())
         stats["visitors"] = _get_visitors(request, track=track)
+        anns = load_announcements(cfg.project_root)
+        stats["announcements"] = anns
         return {
             "meta": _build_meta(),
             "stats": stats,
+            "announcements": anns,
             **page_data,
         }
 

@@ -50,6 +50,13 @@
   --st-partial-ink: #276282;  --st-partial-bg: #eff7fb;
   --st-cancel-ink: #6a7180;   --st-cancel-bg: #f1f2f5;
 
+  --tag-change-bg: #eff7f1;
+  --tag-change-ink: #24633e;
+  --tag-change-border: #c5e3cf;
+  --tag-warn-bg: #fdf6ea;
+  --tag-warn-ink: #965712;
+  --tag-warn-border: #f0d7ae;
+
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -98,6 +105,13 @@ html[data-theme="dark"] {
   --st-done-ink: #7fd4a2;     --st-done-bg: rgba(54, 168, 106, 0.14);
   --st-partial-ink: #8bcce9;  --st-partial-bg: rgba(70, 160, 204, 0.14);
   --st-cancel-ink: #9ea4b0;   --st-cancel-bg: rgba(255, 255, 255, 0.06);
+
+  --tag-change-bg: rgba(56, 193, 122, 0.13);
+  --tag-change-ink: #7ee4ae;
+  --tag-change-border: rgba(56, 193, 122, 0.28);
+  --tag-warn-bg: rgba(245, 179, 66, 0.13);
+  --tag-warn-ink: #f8ce84;
+  --tag-warn-border: rgba(245, 179, 66, 0.28);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
@@ -435,6 +449,134 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   padding: 4px 6px;
 }
 .reset-link:hover { text-decoration: underline; }
+
+.announcement-card {
+  margin-top: 0;
+  margin-bottom: 14px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 6%, var(--surface)) 0%, var(--surface) 48%);
+  border: 1px solid var(--border);
+  border-left: 3px solid color-mix(in srgb, var(--accent) 68%, transparent);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.announcement-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.announcement-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.announcement-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  flex-shrink: 0;
+}
+
+.announcement-meta {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.announcement-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.announcement-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.announcement-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+}
+
+.announcement-tag.tag-info {
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.announcement-tag.tag-change {
+  background: var(--tag-change-bg);
+  color: var(--tag-change-ink);
+  border-color: var(--tag-change-border);
+}
+
+.announcement-tag.tag-warn {
+  background: var(--tag-warn-bg);
+  color: var(--tag-warn-ink);
+  border-color: var(--tag-warn-border);
+}
+
+.announcement-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.announcement-text a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.announcement-date {
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.announcement-toggle {
+  margin-top: 7px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--accent-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.announcement-toggle:hover {
+  text-decoration: underline;
+}
 
 .notice-banner {
   margin-top: 10px;
@@ -1269,6 +1411,9 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   .modal-body { padding: 14px 16px 18px; }
   .modal-card { padding: 18px 16px; }
   .info-row { flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; }
+  .announcement-card { padding: 10px 12px; margin-bottom: 10px; }
+  .announcement-item { flex-wrap: wrap; gap: 4px 7px; font-size: 12.5px; }
+  .announcement-date { margin-left: auto; }
   .footer-inner { flex-direction: column; align-items: flex-start; }
   .footer-metrics { flex-wrap: wrap; line-height: 1.5; }
   .site-footer { padding: 16px 14px calc(22px + env(safe-area-inset-bottom, 0px)); }

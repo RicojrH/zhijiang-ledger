@@ -57,6 +57,8 @@
     staticData: null,
     meta: null,
     stats: null,
+    announcements: [],
+    announcementsExpanded: false,
     items: [],
     total: 0,
     openItemId: null,
@@ -273,6 +275,9 @@
           STATE.mode = "api";
           STATE.meta = data.meta || {};
           STATE.stats = data.stats || {};
+          STATE.announcements = Array.isArray(data.announcements)
+            ? data.announcements
+            : (Array.isArray(data.stats?.announcements) ? data.stats.announcements : []);
           STATE.items = data.items || [];
           STATE.total = data.total || 0;
           PAGE_CACHE.set(qs, { items: STATE.items, total: STATE.total });
@@ -287,6 +292,19 @@
           STATE.mode = "api";
           STATE.meta = await metaRes.json();
           STATE.stats = await statsRes.json();
+          if (Array.isArray(STATE.stats?.announcements)) {
+            STATE.announcements = STATE.stats.announcements;
+          } else {
+            try {
+              const annRes = await fetch(apiUrl("api/v1/announcements"), { cache: "no-store" });
+              if (annRes.ok) {
+                const annData = await annRes.json();
+                STATE.announcements = Array.isArray(annData.items) ? annData.items : [];
+              }
+            } catch {
+              STATE.announcements = [];
+            }
+          }
         }
       } catch {
         await loadStaticMode();
@@ -322,6 +340,7 @@
     if (psEl) psEl.value = String(STATE.filters.pageSize);
 
     renderToolbarFilters();
+    renderAnnouncements(STATE.announcements);
     renderBoards();
     renderVisitorMetrics(STATE.stats?.visitors);
     syncFilterUI();
@@ -347,10 +366,73 @@
       STATE.staticData = snap;
       STATE.meta = snap.meta || {};
       STATE.stats = snap.stats || {};
+      STATE.announcements = Array.isArray(snap.announcements)
+        ? snap.announcements
+        : (Array.isArray(snap.stats?.announcements) ? snap.stats.announcements : []);
     } catch {
       STATE.meta = { members: ["嘉然", "贝拉", "乃琳", "向晚", "心宜", "思诺"].map((n) => ({ name: n })), categories: [] };
       STATE.stats = { total_items: 0, status_counts: {}, overall_fulfillment_rate: 0, member_board: [], oldest_owed: [] };
       STATE.staticData = { items: [] };
+    }
+  }
+
+  function isMobileViewport() {
+    return Boolean(window.matchMedia && window.matchMedia("(max-width: 640px)").matches);
+  }
+
+  function formatAnnouncementContent(text) {
+    const escaped = esc(text || "");
+    return escaped.replace(
+      /(https?:\/\/[^\s<>"']+)/g,
+      (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`
+    );
+  }
+
+  function renderAnnouncements(items) {
+    const card = document.getElementById("announcementCard");
+    const listEl = document.getElementById("announcementList");
+    const metaEl = document.getElementById("announcementMeta");
+    const toggleBtn = document.getElementById("announcementToggle");
+    if (!card || !listEl) return;
+
+    const list = Array.isArray(items) ? items : [];
+    if (!list.length) {
+      card.classList.add("hidden");
+      listEl.innerHTML = "";
+      return;
+    }
+
+    card.classList.remove("hidden");
+    const previewCount = isMobileViewport() ? 1 : 3;
+    const expanded = STATE.announcementsExpanded;
+    const visible = expanded ? list : list.slice(0, previewCount);
+
+    if (metaEl) {
+      metaEl.textContent = list.length > 1 ? `共 ${list.length} 条动态` : (list[0].date || "");
+    }
+
+    listEl.innerHTML = visible
+      .map((it) => {
+        const level = ["info", "change", "warn"].includes(it.level) ? it.level : "info";
+        const tag = esc(it.tag || "公告");
+        const dateHtml = it.date ? `<span class="announcement-date">${esc(it.date)}</span>` : "";
+        return `
+          <li class="announcement-item">
+            <span class="announcement-tag tag-${level}">${tag}</span>
+            <span class="announcement-text">${formatAnnouncementContent(it.content)}</span>
+            ${dateHtml}
+          </li>
+        `;
+      })
+      .join("");
+
+    if (toggleBtn) {
+      if (list.length > previewCount) {
+        toggleBtn.classList.remove("hidden");
+        toggleBtn.textContent = expanded ? "收起较早公告" : `展开全部 ${list.length} 条公告`;
+      } else {
+        toggleBtn.classList.add("hidden");
+      }
     }
   }
 
@@ -620,6 +702,11 @@
     });
     document.getElementById("backTopBtn").addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("announcementToggle")?.addEventListener("click", () => {
+      STATE.announcementsExpanded = !STATE.announcementsExpanded;
+      renderAnnouncements(STATE.announcements);
     });
 
     document.getElementById("sortSelect").addEventListener("change", (e) => {

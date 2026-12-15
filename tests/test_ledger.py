@@ -873,6 +873,82 @@ def test_admin_llm_config_and_local_extract_routes(tmp_path: Path, monkeypatch) 
     assert "scanned_pending" in r_loc.json()
 
 
+def test_public_announcements_endpoint_and_frontend(tmp_path: Path, monkeypatch) -> None:
+    proj_root = tmp_path / "proj"
+    (proj_root / "config").mkdir(parents=True, exist_ok=True)
+    ann_file = proj_root / "config" / "announcements.json"
+    ann_file.write_text(
+        json.dumps(
+            {
+                "items": [
+                    {"id": "1", "tag": "普通", "level": "info", "date": "2026-12-10", "pinned": False, "active": True, "content": "普通动态"},
+                    {"id": "2", "tag": "置顶", "level": "warn", "date": "2026-12-01", "pinned": True, "active": True, "content": "置顶公告"},
+                    {"id": "3", "tag": "隐藏", "level": "change", "date": "2026-12-15", "pinned": True, "active": False, "content": "已下线"},
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    base_cfg = load_config()
+    monkeypatch.setenv("LEDGER_ANNOUNCEMENTS_PATH", str(ann_file))
+    cfg = LedgerConfig(
+        project_root=base_cfg.project_root,
+        corpus_db_path=tmp_path / "missing_corpus.db",
+        ledger_db_path=tmp_path / "ledger.db",
+        exports_dir=tmp_path / "exports",
+        imports_dir=tmp_path / "imports",
+        enable_admin=False,
+        meta=base_cfg.meta,
+    )
+    app = create_app(enable_admin=False, anti_scrape=False, serve_frontend=True, cfg=cfg)
+    client = TestClient(app)
+
+    r_ann = client.get("/api/v1/announcements")
+    assert r_ann.status_code == 200
+    items = r_ann.json()["items"]
+    assert [x["id"] for x in items] == ["2", "1"]
+
+    r_boot = client.get("/api/v1/bootstrap")
+    assert r_boot.status_code == 200
+    boot_json = r_boot.json()
+    assert len(boot_json["announcements"]) == 2
+    assert boot_json["stats"]["announcements"][0]["id"] == "2"
+
+    r_stats = client.get("/api/v1/stats")
+    assert r_stats.status_code == 200
+    assert len(r_stats.json()["announcements"]) == 2
+
+    r_html = client.get("/")
+    assert r_html.status_code == 200
+    assert "announcementCard" in r_html.text
+
+    # 管理后台接口与 /debug 控制台
+    admin_app = create_app(enable_admin=True, anti_scrape=False, serve_frontend=False, cfg=cfg)
+    admin_client = TestClient(admin_app)
+    r_dbg = admin_client.get("/debug")
+    assert r_dbg.status_code == 200
+    assert "站点公告与更新动态管理" in r_dbg.text
+
+    r_get_admin = admin_client.get("/api/v1/admin/announcements")
+    assert r_get_admin.status_code == 200
+    assert len(r_get_admin.json()["items"]) == 3  # 含未生效项
+
+    r_put_admin = admin_client.put(
+        "/api/v1/admin/announcements",
+        json={
+            "items": [
+                {"id": "new-1", "tag": "新公告", "level": "change", "date": "2026-12-15", "pinned": True, "active": True, "content": "后台保存测试"}
+            ]
+        },
+    )
+    assert r_put_admin.status_code == 200
+    assert r_put_admin.json()["saved"] is True
+    assert client.get("/api/v1/announcements").json()["items"][0]["content"] == "后台保存测试"
+
+
+
 
 
 

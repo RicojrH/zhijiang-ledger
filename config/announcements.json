@@ -1,0 +1,31 @@
+{
+  "items": [
+    {
+      "id": "2026-12-15-ledger-maintenance",
+      "tag": "数据来源",
+      "level": "info",
+      "date": "2026-12-15",
+      "pinned": true,
+      "active": true,
+      "content": "乃贝双人欠债记录来自于专栏https://bili2233.cn/mMRoAap ，其余数据基于数据库字幕搭配AI自动筛选以及介绍视频评论区补全。"
+    },
+    {
+      "id": "2026-12-15-ledger-anticrawl",
+      "tag": "最近更新",
+      "level": "change",
+      "date": "2026-12-15",
+      "pinned": true,
+      "active": true,
+      "content": "由真人（我自己）审查了大部分欠账记录，归档了一批已还债数据。（乃贝双人欠债未查，与专栏统计保持一致，快还债！）"
+    },
+    {
+      "id": "2026-12-15-ledger-corpus",
+      "tag": "字幕检索",
+      "level": "info",
+      "date": "2026-12-15",
+      "pinned": false,
+      "active": true,
+      "content": "记账本支持点击卡片查看前后实时字幕上下文，也可通过顶部「字幕检索」前往《枝江数据库》搜全量直播原话。"
+    }
+  ]
+}

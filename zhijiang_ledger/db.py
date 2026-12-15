@@ -1112,6 +1112,9 @@ class LedgerDB:
         return cnt
 
     def export_public_snapshot(self, output_path: Path, meta: Dict[str, Any]) -> Dict[str, Any]:
+        from .announcements import load_announcements
+        from .config import PROJECT_ROOT
+
         items, total = self.query_items(public_only=True, sort="newest", limit=50000, offset=0)
         stats = self.get_stats(include_admin=False)
         payload = {
@@ -1119,6 +1122,7 @@ class LedgerDB:
             "generated_at": now_iso(),
             "meta": meta,
             "stats": stats,
+            "announcements": load_announcements(PROJECT_ROOT),
             "total": total,
             "items": items,
         }

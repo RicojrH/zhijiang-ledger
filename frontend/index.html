@@ -18,7 +18,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261214p" />
+  <link rel="stylesheet" href="./styles.css?v=20261215b" />
 </head>
 <body>
   <div class="spectrum-bar" aria-hidden="true"></div>
@@ -77,6 +77,18 @@
   </header>
 
   <main class="main-wrap">
+    <div class="announcement-card hidden" id="announcementCard" aria-label="站点公告与更新动态">
+      <div class="announcement-head">
+        <div class="announcement-title">
+          <span class="announcement-dot" aria-hidden="true"></span>
+          <span>站点公告 · 更新动态</span>
+        </div>
+        <span class="announcement-meta" id="announcementMeta"></span>
+      </div>
+      <ul class="announcement-list" id="announcementList"></ul>
+      <button type="button" class="announcement-toggle hidden" id="announcementToggle">展开更多公告</button>
+    </div>
+
     <!-- 1. 极简两行筛选控制栏（直接贴合画布，无多余嵌套盒子） -->
     <section class="toolbar" id="filterBar" aria-label="账目筛选与搜索">
       <div class="toolbar-primary">
@@ -342,6 +354,6 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="./config.js?v=20261214p"></script>
-  <script src="./app.js?v=20261214p"></script>
+  <script src="./app.js?v=20261215a"></script>
 </body>
 </html>

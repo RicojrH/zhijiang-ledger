@@ -198,7 +198,7 @@
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="update">一键更新</button>
       <button type="button" class="tab-btn" data-tab="items">账目管理</button>
-      <button type="button" class="tab-btn" data-tab="settings">模型与云端设置</button>
+      <button type="button" class="tab-btn" data-tab="settings">模型 · 公告 · 云端</button>
     </div>
   </header>
 
@@ -383,6 +383,7 @@
             <button type="button" class="btn sec sm" id="saveCloudBtn">保存云端配置</button>
             <select id="cloudMode">
               <option value="db_sync_only">仅推送数据库与快照（推荐）</option>
+              <option value="announcements_only">仅发布站点公告</option>
               <option value="code_and_db">拉取 GitHub 代码 + 推送数据</option>
               <option value="code_only">仅拉取 GitHub 代码</option>
               <option value="full_sync">全量同步并重启</option>
@@ -398,6 +399,22 @@
             </div>
           </details>
         </div>
+      </div>
+
+      <!-- 站点公告管理 -->
+      <div class="panel">
+        <div class="row-between" style="flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">站点公告与更新动态管理（config/announcements.json）</h3>
+            <p class="sub-desc" style="margin:3px 0 0;">在线编辑、增删、置顶或隐藏记账本首页公告；保存后本地立即生效，点「保存并发布到云端」可同步至线上。</p>
+          </div>
+          <div class="row" style="gap:8px;">
+            <button type="button" class="btn sec sm" id="addAnnBtn">+ 新增公告</button>
+            <button type="button" class="btn sec sm" id="saveAnnLocalBtn">仅保存到本地</button>
+            <button type="button" class="btn sm" id="saveAnnCloudBtn">☁️ 保存并发布到云端</button>
+          </div>
+        </div>
+        <div id="annEditorList" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
 
       <!-- 折叠：旧版 Gemini 网页版批次粘贴兼容 -->
@@ -601,7 +618,7 @@
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
       ["update", "items", "settings"].forEach((t) => $(`tab-${t}`).classList.toggle("hidden", t !== name));
       if (name === "items" && !skipAutoLoad && !ST.items.length) loadItems();
-      if (name === "settings") { loadLlmConfig(); loadCloudConfig(); loadBatches(); }
+      if (name === "settings") { loadLlmConfig(); loadCloudConfig(); loadAnnouncementsEditor(); loadBatches(); }
     }
     document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
@@ -1192,6 +1209,96 @@
         toast(e.message);
       }
     };
+
+    // Announcements Editor
+    let annItems = [];
+    async function loadAnnouncementsEditor() {
+      try {
+        const data = await api("/announcements");
+        annItems = data.items || [];
+        renderAnnouncementsEditor();
+      } catch (e) {
+        toast("读取公告失败：" + e.message);
+      }
+    }
+    function renderAnnouncementsEditor() {
+      const wrap = $("annEditorList");
+      if (!wrap) return;
+      if (!annItems.length) {
+        wrap.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:8px 0;">暂无公告，点击右上角「+ 新增公告」添加。</div>';
+        return;
+      }
+      wrap.innerHTML = annItems.map((it, idx) => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:#fafaf9;display:flex;flex-direction:column;gap:8px;">
+          <div class="row" style="gap:8px;">
+            <input type="text" data-ann-idx="${idx}" data-ann-field="tag" value="${esc(it.tag)}" placeholder="标签如：最近变动" style="width:110px;padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:13px;" />
+            <select data-ann-idx="${idx}" data-ann-field="level" style="padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:13px;">
+              <option value="info" ${it.level === "info" ? "selected" : ""}>蓝灰 (info/预告)</option>
+              <option value="change" ${it.level === "change" ? "selected" : ""}>浅绿 (change/变动)</option>
+              <option value="warn" ${it.level === "warn" ? "selected" : ""}>暖黄 (warn/维护)</option>
+            </select>
+            <input type="date" data-ann-idx="${idx}" data-ann-field="date" value="${esc(it.date)}" style="padding:4px 8px;border:1px solid var(--border-strong);border-radius:6px;font-size:13px;" />
+            <label style="font-size:12.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="checkbox" data-ann-idx="${idx}" data-ann-field="pinned" ${it.pinned ? "checked" : ""} /> 置顶
+            </label>
+            <label style="font-size:12.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="checkbox" data-ann-idx="${idx}" data-ann-field="active" ${it.active !== false ? "checked" : ""} /> 生效显示
+            </label>
+            <button type="button" class="btn sec sm" data-ann-del="${idx}" style="margin-left:auto;color:var(--danger);">删除</button>
+          </div>
+          <input type="text" data-ann-idx="${idx}" data-ann-field="content" value="${esc(it.content)}" placeholder="输入公告正文（支持 http/https 链接自动可点击）…" style="width:100%;padding:7px 10px;border:1px solid var(--border-strong);border-radius:6px;font-size:13.5px;" />
+        </div>
+      `).join("");
+
+      wrap.querySelectorAll("[data-ann-idx]").forEach((el) => {
+        const idx = Number(el.dataset.annIdx);
+        const field = el.dataset.annField;
+        const evt = el.type === "text" ? "input" : "change";
+        el.addEventListener(evt, () => {
+          if (!annItems[idx]) return;
+          annItems[idx][field] = el.type === "checkbox" ? el.checked : el.value;
+        });
+      });
+      wrap.querySelectorAll("[data-ann-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          annItems.splice(Number(btn.dataset.annDel), 1);
+          renderAnnouncementsEditor();
+        });
+      });
+    }
+    $("addAnnBtn").onclick = () => {
+      const today = new Date().toISOString().slice(0, 10);
+      annItems.unshift({
+        id: `${today}-${Date.now()}`,
+        tag: "最近变动",
+        level: "change",
+        date: today,
+        pinned: false,
+        active: true,
+        content: "",
+      });
+      renderAnnouncementsEditor();
+    };
+    async function saveAnnouncements(publishCloud) {
+      try {
+        const data = await api("/announcements", {
+          method: "PUT",
+          body: JSON.stringify({ items: annItems }),
+        });
+        annItems = data.items || [];
+        renderAnnouncementsEditor();
+        if (publishCloud) {
+          $("cloudMode").value = "announcements_only";
+          $("runCloudBtn").click();
+        } else {
+          toast("公告已保存到本地 config/announcements.json");
+        }
+      } catch (e) {
+        toast("保存公告失败：" + e.message);
+      }
+    }
+    $("saveAnnLocalBtn").onclick = () => saveAnnouncements(false);
+    $("saveAnnCloudBtn").onclick = () => saveAnnouncements(true);
 
     // Legacy Gemini tools (folded)
     async function loadBatches() {
