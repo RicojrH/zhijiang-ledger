@@ -508,7 +508,8 @@
   </div>
 
   <script>
-    const API = "/api/v1/admin";
+    const BASE = location.pathname.replace(/\/debug\/?$/, "");
+    const API = `${BASE}/api/v1/admin`;
     const ST = { status: "owed", member: "", q: "", items: [], selected: new Set(), cloudPoll: null };
     const ST_LABEL = {
       pending_review: "待审核", owed: "欠着", in_progress: "练习中",
