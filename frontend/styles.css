@@ -1393,10 +1393,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
     gap: 7px;
   }
   .search-field { width: 100%; grid-column: 1 / -1; }
-  /* 16px 字号防止 iOS Safari 聚焦输入框/下拉框时强制放大页面 */
+  /* 16px 字号防止 iOS Safari 聚焦输入框时强制放大页面；下拉框与《枝江数据库》一致用 12.5px */
   .search-field input { height: 42px; font-size: 16px; }
   .search-field input::placeholder { font-size: 13.5px; }
-  .tool-select { width: 100%; min-width: 0; height: 38px; padding: 0 6px; font-size: 16px; }
+  .tool-select { width: 100%; min-width: 0; height: 34px; padding: 0 8px; font-size: 12.5px; }
   .secondary-right { width: 100%; }
   .cat-bar { max-width: 100%; flex-wrap: wrap; }
   .member-pill { height: 30px; padding: 0 10px; font-size: 12.5px; }
