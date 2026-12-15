@@ -817,6 +817,62 @@ def test_openai_compatible_llm_extractor(tmp_path: Path, monkeypatch) -> None:
     assert remaining == 0
 
 
+def test_admin_llm_config_and_local_extract_routes(tmp_path: Path, monkeypatch) -> None:
+    """单元测试：验证重构后的 /debug 与 LLM 配置/连通测试/零AI本地提取接口."""
+    from backend.routers import admin as admin_mod
+
+    corpus_path = tmp_path / "admin_llm_corpus.db"
+    ledger_path = tmp_path / "admin_llm_ledger.db"
+    proj_root = tmp_path / "proj"
+    (proj_root / "frontend" / "data").mkdir(parents=True, exist_ok=True)
+    _create_mock_corpus(corpus_path)
+
+    base_cfg = load_config()
+    cfg = LedgerConfig(
+        project_root=proj_root,
+        corpus_db_path=corpus_path,
+        ledger_db_path=ledger_path,
+        exports_dir=tmp_path / "exports",
+        imports_dir=tmp_path / "imports",
+        enable_admin=True,
+        meta=base_cfg.meta,
+    )
+    app = create_app(enable_admin=True, anti_scrape=False, serve_frontend=False, cfg=cfg)
+    client = TestClient(app)
+
+    # 1. /debug 页面可用且包含新版三栏结构
+    dbg = client.get("/debug")
+    assert dbg.status_code == 200
+    assert "模型与云端设置" in dbg.text
+    assert "DeepSeek" in dbg.text
+
+    # 2. 保存与读取 LLM 配置（写入 .env 且脱敏）
+    r_save = client.post(
+        "/api/v1/admin/llm/config",
+        json={"api_key": "sk-1234567890abcdef", "base_url": "https://api.deepseek.com/v1", "model": "deepseek-chat"},
+    )
+    assert r_save.status_code == 200
+    body = r_save.json()
+    assert body["configured"] is True
+    assert "****" in body["api_key_masked"]
+    assert "sk-1234567890abcdef" not in body["api_key_masked"]
+    assert (proj_root / ".env").exists()
+
+    # 3. 连通性测试（mock）
+    monkeypatch.setattr(admin_mod, "call_openai_compatible_chat", lambda **kw: "OK")
+    r_test = client.post("/api/v1/admin/llm/test", json={})
+    assert r_test.status_code == 200
+    assert r_test.json()["reply"] == "OK"
+
+    # 4. 清空 Key 切回零 AI 模式 + 调用 /extract/local
+    r_clr = client.post("/api/v1/admin/llm/config", json={"clear_key": True})
+    assert r_clr.status_code == 200 and r_clr.json()["configured"] is False
+
+    r_loc = client.post("/api/v1/admin/extract/local", json={"dry_run": True})
+    assert r_loc.status_code == 200
+    assert "scanned_pending" in r_loc.json()
+
+
 
 
 

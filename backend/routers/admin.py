@@ -30,6 +30,8 @@ from zhijiang_ledger.gemini_bridge import (
     format_candidates_for_gemini,
     import_gemini_response,
 )
+from zhijiang_ledger.llm_extractor import call_openai_compatible_chat, extract_candidates_via_llm
+from zhijiang_ledger.local_extractor import extract_candidates_locally
 from zhijiang_ledger.matcher import lookup_bvid_info, match_fulfillments_from_corpus
 from zhijiang_ledger.miner import fetch_subtitle_context, mine_candidates
 from zhijiang_ledger.updater import (
@@ -179,10 +181,43 @@ class OneClickUpdateReq(BaseModel):
     export_max_batches: int = 5
     approve_min_conf: float = 0.85
     run_mine: bool = True
+    run_local_extract: bool = True
     run_match: bool = True
     run_auto_review: bool = True
     run_export_batches: bool = True
     run_export_static: bool = True
+
+
+class LlmConfigReq(BaseModel):
+    api_key: Optional[str] = None
+    base_url: str = "https://api.deepseek.com/v1"
+    model: str = "deepseek-chat"
+    clear_key: bool = False
+
+
+class LlmTestReq(BaseModel):
+    api_key: Optional[str] = None
+    base_url: Optional[str] = None
+    model: Optional[str] = None
+
+
+class LocalExtractReq(BaseModel):
+    min_priority: int = 75
+    limit: int = 500
+    auto_publish: bool = False
+    dry_run: bool = False
+    run_auto_review: bool = True
+    refresh_static: bool = True
+
+
+class LlmExtractReq(BaseModel):
+    min_priority: int = 75
+    batch_size: int = 30
+    limit: int = 300
+    auto_publish: bool = False
+    dry_run: bool = False
+    run_auto_review: bool = True
+    refresh_static: bool = True
 
 
 class AutoReviewReq(BaseModel):
@@ -520,11 +555,140 @@ def build_admin_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
             export_max_batches=req.export_max_batches,
             approve_min_conf=req.approve_min_conf,
             run_mine=req.run_mine,
+            run_local_extract=req.run_local_extract,
             run_match=req.run_match,
             run_auto_review=req.run_auto_review,
             run_export_batches=req.run_export_batches,
             run_export_static=req.run_export_static,
         )
+
+    # --- DeepSeek / 国内大模型配置、连通测试与直连/零AI提取 ---
+    def _mask_key(key: str) -> str:
+        k = (key or "").strip()
+        if not k:
+            return ""
+        if len(k) <= 8:
+            return k[:2] + "****"
+        return f"{k[:6]}****{k[-4:]}"
+
+    def _upsert_env_file(env_path: Path, updates: Dict[str, str]) -> None:
+        lines: List[str] = env_path.read_text(encoding="utf-8").splitlines() if env_path.exists() else []
+        remaining = dict(updates)
+        new_lines: List[str] = []
+        for raw in lines:
+            stripped = raw.strip()
+            if stripped and not stripped.startswith("#") and "=" in raw:
+                k = raw.split("=", 1)[0].strip()
+                if k in remaining:
+                    new_lines.append(f"{k}={remaining.pop(k)}")
+                    continue
+            new_lines.append(raw)
+        for k, v in remaining.items():
+            new_lines.append(f"{k}={v}")
+        env_path.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
+
+    @router.get("/llm/config")
+    def admin_get_llm_config() -> Dict[str, Any]:
+        return {
+            "configured": bool(cfg.llm_api_key),
+            "api_key_masked": _mask_key(cfg.llm_api_key),
+            "base_url": cfg.llm_base_url,
+            "model": cfg.llm_model,
+        }
+
+    @router.post("/llm/config")
+    def admin_save_llm_config(req: LlmConfigReq) -> Dict[str, Any]:
+        new_key = "" if req.clear_key else ((req.api_key or "").strip() or cfg.llm_api_key)
+        new_url = (req.base_url or "https://api.deepseek.com/v1").strip()
+        new_model = (req.model or "deepseek-chat").strip()
+        cfg.llm_api_key = new_key
+        cfg.llm_base_url = new_url
+        cfg.llm_model = new_model
+        _upsert_env_file(
+            cfg.project_root / ".env",
+            {
+                "LLM_API_KEY": new_key,
+                "LLM_BASE_URL": new_url,
+                "LLM_MODEL": new_model,
+            },
+        )
+        return {
+            "ok": True,
+            "configured": bool(cfg.llm_api_key),
+            "api_key_masked": _mask_key(cfg.llm_api_key),
+            "base_url": cfg.llm_base_url,
+            "model": cfg.llm_model,
+        }
+
+    @router.post("/llm/test")
+    def admin_test_llm(req: LlmTestReq) -> Dict[str, Any]:
+        api_key = (req.api_key or "").strip() or cfg.llm_api_key
+        base_url = (req.base_url or "").strip() or cfg.llm_base_url
+        model = (req.model or "").strip() or cfg.llm_model
+        if not api_key:
+            raise HTTPException(status_code=400, detail="请先填写 API Key")
+        try:
+            reply = call_openai_compatible_chat(
+                api_key=api_key,
+                base_url=base_url,
+                model=model,
+                system_prompt="你是连通性测试助手。",
+                user_prompt="请只回复两个字母：OK",
+                timeout=20.0,
+            )
+            return {"ok": True, "model": model, "base_url": base_url, "reply": reply[:60]}
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"连通测试失败: {exc}") from exc
+
+    @router.post("/extract/local")
+    def admin_extract_local(req: LocalExtractReq) -> Dict[str, Any]:
+        res = extract_candidates_locally(
+            db,
+            min_priority=req.min_priority,
+            limit=req.limit,
+            auto_publish=req.auto_publish,
+            dry_run=req.dry_run,
+        )
+        if not req.dry_run and req.run_auto_review and res.get("created_items", 0) > 0:
+            res["auto_review"] = auto_review_items(
+                db,
+                cfg.corpus_db_path if cfg.corpus_db_path.exists() else None,
+                auto_match_fulfillments=cfg.corpus_db_path.exists(),
+                dry_run=False,
+            )
+        if not req.dry_run and req.refresh_static:
+            out = cfg.project_root / "frontend" / "data" / "ledger_snapshot.json"
+            snap = db.export_public_snapshot(out, cfg.meta)
+            res["snapshot_total"] = snap["total"]
+        return res
+
+    @router.post("/extract/llm")
+    def admin_extract_llm(req: LlmExtractReq) -> Dict[str, Any]:
+        if not cfg.llm_api_key:
+            raise HTTPException(status_code=400, detail="未配置 LLM_API_KEY，请先在「模型与云端设置」中保存 Key")
+        res = extract_candidates_via_llm(
+            db,
+            api_key=cfg.llm_api_key,
+            base_url=cfg.llm_base_url,
+            model=cfg.llm_model,
+            min_priority=req.min_priority,
+            batch_size=req.batch_size,
+            limit=req.limit,
+            auto_publish=req.auto_publish,
+            dry_run=req.dry_run,
+        )
+        if not req.dry_run and req.run_auto_review and res.get("created_items", 0) > 0:
+            res["auto_review"] = auto_review_items(
+                db,
+                cfg.corpus_db_path if cfg.corpus_db_path.exists() else None,
+                auto_match_fulfillments=cfg.corpus_db_path.exists(),
+                dry_run=False,
+            )
+        if not req.dry_run and req.refresh_static:
+            out = cfg.project_root / "frontend" / "data" / "ledger_snapshot.json"
+            snap = db.export_public_snapshot(out, cfg.meta)
+            res["snapshot_total"] = snap["total"]
+        return res
 
     @router.post("/auto-review")
     def admin_auto_review(req: AutoReviewReq) -> Dict[str, Any]:
