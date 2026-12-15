@@ -187,10 +187,10 @@
       </div>
       <div class="pills">
         <button type="button" class="pill pri" id="pEngine" title="点击配置 DeepSeek / 国内大模型">引擎 —</button>
-        <span class="pill ok" id="pHealth">体检 —</span>
-        <span class="pill" id="pPublic">公开 —</span>
-        <button type="button" class="pill warn" id="pPending">待审 —</button>
-        <button type="button" class="pill warn" id="pUnver">待确认线索 —</button>
+        <button type="button" class="pill ok" id="pHealth" title="点击查看健康体检详情">体检 —</button>
+        <button type="button" class="pill" id="pPublic" title="点击查看公开账目">公开 —</button>
+        <button type="button" class="pill warn" id="pPending" title="点击查看待审核条目">待审 —</button>
+        <button type="button" class="pill warn" id="pUnver" title="点击查看带待确认还债线索的条目">待确认线索 —</button>
         <a class="pill" href="./" target="_blank" rel="noopener noreferrer">打开公开站 ↗</a>
       </div>
     </div>
@@ -306,11 +306,29 @@
             <button type="button" class="btn sm" id="bulkFulfilledBtn">批量标已还</button>
             <button type="button" class="btn sm red" id="bulkRejectBtn">批量忽略</button>
           </div>
-          <span id="itemsCountInfo" style="font-size:12px;color:var(--muted);"></span>
+          <div class="row" style="font-size:12px;color:var(--muted);">
+            <span id="itemsCountInfo"></span>
+            <select id="pageSizeSel" style="padding:3px 6px;font-size:12px;">
+              <option value="30" selected>30 条/页</option>
+              <option value="50">50 条/页</option>
+              <option value="100">100 条/页</option>
+            </select>
+            <button type="button" class="btn sec sm" id="prevPageTopBtn">上一页</button>
+            <span id="pageInfoTop">1 / 1</span>
+            <button type="button" class="btn sec sm" id="nextPageTopBtn">下一页</button>
+          </div>
         </div>
       </div>
 
       <div id="itemsList"></div>
+      <div id="bottomPager" class="panel row-between hidden" style="padding:10px 16px;">
+        <span id="itemsCountBottom" style="font-size:12.5px;color:var(--muted);"></span>
+        <div class="row">
+          <button type="button" class="btn sec sm" id="prevPageBtn">← 上一页</button>
+          <span id="pageInfoBottom" style="font-size:12.5px;font-weight:600;">第 1 / 1 页</span>
+          <button type="button" class="btn sec sm" id="nextPageBtn">下一页 →</button>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 3: 模型与云端设置 -->
@@ -363,9 +381,10 @@
           <div class="row" style="margin-bottom:10px;">
             <button type="button" class="btn sec sm" id="saveCloudBtn">保存云端配置</button>
             <select id="cloudMode">
-              <option value="data">仅推送数据库与快照（推荐）</option>
-              <option value="all">拉取 GitHub 代码 + 推送数据</option>
-              <option value="code">仅拉取 GitHub 代码</option>
+              <option value="db_sync_only">仅推送数据库与快照（推荐）</option>
+              <option value="code_and_db">拉取 GitHub 代码 + 推送数据</option>
+              <option value="code_only">仅拉取 GitHub 代码</option>
+              <option value="full_sync">全量同步并重启</option>
             </select>
             <button type="button" class="btn" id="runCloudBtn">☁️ 开始云端同步</button>
           </div>
@@ -533,7 +552,7 @@
   <script>
     const BASE = location.pathname.replace(/\/debug\/?$/, "");
     const API = `${BASE}/api/v1/admin`;
-    const ST = { status: "owed", member: "", q: "", items: [], selected: new Set(), cloudPoll: null };
+    const ST = { status: "owed", member: "", q: "", page: 1, pageSize: 30, total: 0, items: [], selected: new Set(), cloudPoll: null };
     const ST_LABEL = {
       pending_review: "待审核", owed: "欠着", in_progress: "练习中",
       fulfilled: "已还债", partial: "部分还债", cancelled: "已鸽", rejected: "已忽略",
@@ -572,10 +591,10 @@
       return data;
     }
 
-    function switchTab(name) {
+    function switchTab(name, skipAutoLoad = false) {
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
       ["update", "items", "settings"].forEach((t) => $(`tab-${t}`).classList.toggle("hidden", t !== name));
-      if (name === "items" && !ST.items.length) loadItems();
+      if (name === "items" && !skipAutoLoad && !ST.items.length) loadItems();
       if (name === "settings") { loadLlmConfig(); loadCloudConfig(); loadBatches(); }
     }
     document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
@@ -618,9 +637,21 @@
       $("mHealthSub").textContent = ok ? "全部完整" : "点「体检并修复」查看";
     }
 
+    function jumpToItems(statusVal) {
+      ST.status = statusVal;
+      ST.page = 1;
+      $("qInput").value = "";
+      $("memberFilter").value = "";
+      syncChips();
+      switchTab("items", true);
+      loadItems();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     $("pEngine").onclick = () => switchTab("settings");
-    $("pPending").onclick = () => { ST.status = "pending_review"; syncChips(); switchTab("items"); loadItems(); };
-    $("pUnver").onclick = () => { ST.status = "__unverified__"; syncChips(); switchTab("items"); loadItems(); };
+    $("pHealth").onclick = () => { switchTab("update"); $("quickHealthBtn").click(); };
+    $("pPublic").onclick = () => jumpToItems("owed");
+    $("pPending").onclick = () => jumpToItems("pending_review");
+    $("pUnver").onclick = () => jumpToItems("__unverified__");
 
     // TAB 1 actions
     $("oneClickBtn").onclick = async () => {
@@ -703,12 +734,44 @@
       document.querySelectorAll("#statusChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.st === ST.status));
     }
     document.querySelectorAll("#statusChips .chip").forEach((c) => {
-      c.onclick = () => { ST.status = c.dataset.st; syncChips(); loadItems(); };
+      c.onclick = () => { ST.status = c.dataset.st; ST.page = 1; syncChips(); loadItems(); };
     });
-    $("searchBtn").onclick = () => loadItems();
+    $("searchBtn").onclick = () => { ST.page = 1; loadItems(); };
     $("refreshItemsBtn").onclick = () => loadItems();
-    $("qInput").addEventListener("keydown", (e) => { if (e.key === "Enter") loadItems(); });
-    $("memberFilter").onchange = () => loadItems();
+    $("qInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { ST.page = 1; loadItems(); } });
+    $("memberFilter").onchange = () => { ST.page = 1; loadItems(); };
+    $("pageSizeSel").onchange = () => { ST.pageSize = Number($("pageSizeSel").value || 30); ST.page = 1; loadItems(); };
+
+    function goPage(delta) {
+      const totalPages = Math.max(1, Math.ceil(ST.total / ST.pageSize));
+      const next = Math.min(totalPages, Math.max(1, ST.page + delta));
+      if (next === ST.page) return;
+      ST.page = next;
+      loadItems();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    $("prevPageTopBtn").onclick = () => goPage(-1);
+    $("nextPageTopBtn").onclick = () => goPage(1);
+    $("prevPageBtn").onclick = () => goPage(-1);
+    $("nextPageBtn").onclick = () => goPage(1);
+
+    function updatePagerUi() {
+      const totalPages = Math.max(1, Math.ceil(ST.total / ST.pageSize));
+      const start = ST.total ? (ST.page - 1) * ST.pageSize + 1 : 0;
+      const end = Math.min(ST.total, ST.page * ST.pageSize);
+      const info = `第 ${start}-${end} 条 / 共 ${ST.total} 条`;
+      $("itemsCountInfo").textContent = info;
+      $("itemsCountBottom").textContent = info;
+      $("pageInfoTop").textContent = `${ST.page} / ${totalPages}`;
+      $("pageInfoBottom").textContent = `第 ${ST.page} / ${totalPages} 页`;
+      const isFirst = ST.page <= 1;
+      const isLast = ST.page >= totalPages;
+      $("prevPageTopBtn").disabled = isFirst;
+      $("prevPageBtn").disabled = isFirst;
+      $("nextPageTopBtn").disabled = isLast;
+      $("nextPageBtn").disabled = isLast;
+      $("bottomPager").classList.toggle("hidden", ST.total === 0);
+    }
 
     function updateSelectedUi() {
       $("selectedCount").textContent = ST.selected.size;
@@ -738,17 +801,19 @@
       ST.q = $("qInput").value.trim();
       ST.member = $("memberFilter").value;
       ST.selected.clear();
-      const params = new URLSearchParams({ limit: "100" });
+      const offset = (ST.page - 1) * ST.pageSize;
+      const params = new URLSearchParams({ limit: String(ST.pageSize), offset: String(offset) });
       if (ST.q) params.set("q", ST.q);
       if (ST.member) params.set("member", ST.member);
       if (ST.status === "__unverified__") {
-        params.set("only_unverified_clues", "true");
+        params.set("has_unverified_fulfillment", "true");
       } else if (ST.status) {
         params.set("status", ST.status);
       }
       const data = await api("/items?" + params.toString());
       ST.items = data.items || [];
-      $("itemsCountInfo").textContent = `显示 ${ST.items.length} / 共 ${data.total ?? ST.items.length} 条`;
+      ST.total = Number(data.total ?? ST.items.length);
+      updatePagerUi();
       renderItems();
       updateSelectedUi();
     }
