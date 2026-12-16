@@ -590,6 +590,8 @@
     `;
 
     // 成员还账进度卡：每个人的主题色代表已还债，纯白色代表未还
+    const boardMore = document.getElementById("memberBoardMoreToggle");
+    if (boardMore) boardMore.checked = STATE.showMoreMembers;
     const boardEl = document.getElementById("memberBoard");
     const boardList = (st.member_board || []).filter(
       (m) => STATE.showMoreMembers || !EXTRA_MEMBERS.has(m.name)
@@ -832,6 +834,10 @@
         fetchAndRenderItems();
       }
       searchEl.focus();
+    });
+
+    document.getElementById("memberBoardMoreToggle")?.addEventListener("change", (e) => {
+      setShowMoreMembers(e.target.checked);
     });
 
     const resetAll = () => {

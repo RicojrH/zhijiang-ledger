@@ -18,7 +18,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261216m3" />
+  <link rel="stylesheet" href="./styles.css?v=20261216m4" />
 </head>
 <body>
   <div class="spectrum-bar" aria-hidden="true"></div>
@@ -201,9 +201,15 @@
 
       <div class="boards-grid">
         <div class="board-panel">
-          <div class="panel-head">
-            <h3>成员还账进度</h3>
-            <span class="panel-hint">主题色为已还债 · 白色为未还 · 点击筛选</span>
+          <div class="panel-head panel-head-members">
+            <div class="panel-head-title-group">
+              <h3>成员还账进度</h3>
+              <span class="panel-hint">主题色为已还债 · 白色为未还 · 点击筛选</span>
+            </div>
+            <label class="more-members-check more-members-check-compact" title="勾选后显示向晚（与顶部筛选区同步）">
+              <input type="checkbox" id="memberBoardMoreToggle" class="more-members-toggle" />
+              <span>显示更多人物</span>
+            </label>
           </div>
           <div class="member-progress-grid" id="memberBoard"></div>
         </div>
@@ -444,6 +450,6 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="./config.js?v=20261214p"></script>
-  <script src="./app.js?v=20261216m3"></script>
+  <script src="./app.js?v=20261216m4"></script>
 </body>
 </html>

@@ -462,6 +462,11 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   margin: 0;
   cursor: pointer;
 }
+.more-members-check-compact {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
 
 .secondary-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cat-bar {
@@ -1100,6 +1105,8 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
 .panel-head h3 { margin: 0; font-size: 15px; font-weight: 700; display: inline-flex; align-items: baseline; gap: 6px; }
 .panel-count { font-size: 12px; font-weight: 600; font-family: var(--font-mono); color: var(--ink-muted); }
 .panel-hint { font-size: 12px; color: var(--ink-muted); }
+.panel-head-members { align-items: center; }
+.panel-head-title-group { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
 .expand-btn {
   padding: 3px 10px;
   border-radius: 999px;
