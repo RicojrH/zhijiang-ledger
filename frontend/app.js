@@ -632,7 +632,7 @@
   function setMobileTab(tabName) {
     const next = tabName === "boards" ? "boards" : "items";
     document.body.dataset.mobileTab = next;
-    document.querySelectorAll("[data-mobile-tab]").forEach((btn) => {
+    document.querySelectorAll(".mobile-tab-item[data-mobile-tab]").forEach((btn) => {
       const act = btn.dataset.mobileTab === next;
       btn.classList.toggle("active", act);
       if (act) btn.setAttribute("aria-current", "page");
@@ -816,7 +816,7 @@
 
     // 移动端底部双视图切换
     setMobileTab("items");
-    document.querySelectorAll("[data-mobile-tab]").forEach((btn) => {
+    document.querySelectorAll(".mobile-tab-item[data-mobile-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         setMobileTab(btn.dataset.mobileTab);
         window.scrollTo({ top: 0, behavior: "smooth" });
