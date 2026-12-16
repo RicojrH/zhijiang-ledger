@@ -13,9 +13,12 @@ def resolve_announcements_path(project_root: Path) -> Path:
     return Path(env_path) if env_path else (project_root / "config" / "announcements.json")
 
 
+ALLOWED_ANNOUNCEMENT_LEVELS = ("info", "change", "warn", "danger", "purple", "pink", "teal", "gray")
+
+
 def _normalize_item(item: Dict[str, Any]) -> Dict[str, Any]:
     level = str(item.get("level", "info")).strip().lower()
-    if level not in ("info", "change", "warn"):
+    if level not in ALLOWED_ANNOUNCEMENT_LEVELS:
         level = "info"
     return {
         "id": str(item.get("id", "")).strip(),
