@@ -405,6 +405,7 @@
     card.classList.remove("hidden");
     const previewCount = isMobileViewport() ? 1 : 3;
     const expanded = STATE.announcementsExpanded;
+    card.classList.toggle("is-expanded", expanded);
     const visible = expanded ? list : list.slice(0, previewCount);
 
     if (metaEl) {
@@ -469,13 +470,31 @@
         )
         .join("");
 
-    // 3. 4大精简品类
+    // 3. 4大精简品类（桌面端 + 移动端筛选抽屉同步渲染）
     const categories = STATE.meta?.categories || [];
     document.getElementById("categoryChips").innerHTML =
       `<button type="button" class="cat-pill" data-category="">全部</button>` +
       categories
         .map((c) => `<button type="button" class="cat-pill" data-category="${esc(c.id)}">${esc(SHORT_CAT[c.id] || c.label)}</button>`)
         .join("");
+
+    const mfCatEl = document.getElementById("mfCategoryChips");
+    if (mfCatEl) {
+      mfCatEl.innerHTML =
+        `<button type="button" class="mf-chip" data-mf-category="">全部品类</button>` +
+        categories
+          .map((c) => `<button type="button" class="mf-chip" data-mf-category="${esc(c.id)}">${esc(c.label || SHORT_CAT[c.id] || c.id)}</button>`)
+          .join("");
+      mfCatEl.querySelectorAll("[data-mf-category]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.mfCategory;
+          STATE.filters.category = STATE.filters.category === val ? "" : val;
+          STATE.filters.page = 1;
+          syncFilterUI();
+          fetchAndRenderItems();
+        });
+      });
+    }
 
     document.querySelectorAll("[data-status]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -567,6 +586,7 @@
         const m = btn.dataset.boardMember;
         STATE.filters.member = m;
         STATE.filters.page = 1;
+        setMobileTab("items");
         syncFilterUI();
         fetchAndRenderItems();
         smoothScrollToEl(document.getElementById("filterBar"));
@@ -609,6 +629,26 @@
     }
   }
 
+  function setMobileTab(tabName) {
+    const next = tabName === "boards" ? "boards" : "items";
+    document.body.dataset.mobileTab = next;
+    document.querySelectorAll("[data-mobile-tab]").forEach((btn) => {
+      const act = btn.dataset.mobileTab === next;
+      btn.classList.toggle("active", act);
+      if (act) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
+    });
+  }
+
+  function syncModalBodyLock() {
+    const ids = ["detailModal", "qaModal", "aboutModal", "mobileFilterModal"];
+    const anyOpen = ids.some((id) => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains("hidden");
+    });
+    document.body.classList.toggle("modal-open", anyOpen);
+  }
+
   function syncFilterUI() {
     applyDynamicAccent();
     document.querySelectorAll("[data-status]").forEach((b) => {
@@ -625,15 +665,54 @@
     document.querySelectorAll("[data-board-member]").forEach((b) => {
       b.classList.toggle("active", b.dataset.boardMember === STATE.filters.member);
     });
+    document.querySelectorAll("[data-mf-category]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mfCategory === STATE.filters.category);
+    });
+    document.querySelectorAll("[data-mf-sort]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mfSort === STATE.filters.sort);
+    });
+    document.querySelectorAll("[data-mf-year]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mfYear === STATE.filters.year);
+    });
+    document.querySelectorAll("[data-mf-pagesize]").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.mfPagesize) === Number(STATE.filters.pageSize));
+    });
+
+    const drawerActiveCount =
+      (STATE.filters.category ? 1 : 0) +
+      (STATE.filters.year ? 1 : 0) +
+      (STATE.filters.sort && STATE.filters.sort !== "newest" ? 1 : 0) +
+      (STATE.filters.pageSize && STATE.filters.pageSize !== 20 ? 1 : 0);
+    const mfBtn = document.getElementById("mobileFilterBtn");
+    const mfBadge = document.getElementById("mobileFilterBadge");
+    if (mfBtn) mfBtn.classList.toggle("has-active", drawerActiveCount > 0);
+    if (mfBadge) {
+      mfBadge.textContent = String(drawerActiveCount);
+      mfBadge.classList.toggle("hidden", drawerActiveCount === 0);
+    }
+
     const hasAny = Boolean(
       STATE.filters.member ||
       STATE.filters.category ||
       STATE.filters.status ||
       STATE.filters.year ||
-      STATE.filters.q.trim()
+      STATE.filters.q.trim() ||
+      (STATE.filters.sort && STATE.filters.sort !== "newest")
     );
     document.getElementById("resetFiltersBtn").classList.toggle("hidden", !hasAny);
+    document.getElementById("mobileResetInlineBtn")?.classList.toggle("hidden", !hasAny);
     syncTimeOrderButton();
+
+    if (isMobileViewport()) {
+      for (const selector of ["#memberChips .member-pill.active", "#statusTabs .status-tab.active"]) {
+        const activeEl = document.querySelector(selector);
+        const container = activeEl?.parentElement;
+        if (activeEl && container && container.scrollWidth > container.clientWidth) {
+          const targetLeft = activeEl.offsetLeft - (container.clientWidth - activeEl.offsetWidth) / 2;
+          container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+        }
+      }
+    }
   }
 
   function syncTimeOrderButton() {
@@ -715,19 +794,82 @@
       STATE.filters.q = "";
       STATE.filters.sort = "newest";
       STATE.filters.page = 1;
+      STATE.filters.pageSize = 20;
       searchEl.value = "";
       updateSearchAffordance();
       document.getElementById("yearSelect").value = "";
       document.getElementById("sortSelect").value = "newest";
+      const psEl = document.getElementById("pageSizeSelect");
+      if (psEl) psEl.value = "20";
+      setMobileTab("items");
       syncFilterUI();
       fetchAndRenderItems();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
     document.getElementById("resetFiltersBtn").addEventListener("click", resetAll);
+    document.getElementById("mobileResetInlineBtn")?.addEventListener("click", resetAll);
     document.getElementById("emptyResetBtn").addEventListener("click", resetAll);
     document.getElementById("brandHome").addEventListener("click", resetAll);
     document.getElementById("brandHome").addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); resetAll(); }
+    });
+
+    // 移动端底部双视图切换
+    setMobileTab("items");
+    document.querySelectorAll("[data-mobile-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setMobileTab(btn.dataset.mobileTab);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    // 移动端筛选与排序抽屉
+    const mfModal = document.getElementById("mobileFilterModal");
+    const openMfModal = () => {
+      syncFilterUI();
+      mfModal?.classList.remove("hidden");
+      syncModalBodyLock();
+    };
+    const closeMfModal = () => {
+      mfModal?.classList.add("hidden");
+      syncModalBodyLock();
+    };
+    document.getElementById("mobileFilterBtn")?.addEventListener("click", openMfModal);
+    document.getElementById("closeMobileFilterBtn")?.addEventListener("click", closeMfModal);
+    document.getElementById("mfDoneBtn")?.addEventListener("click", closeMfModal);
+    mfModal?.addEventListener("click", (e) => { if (e.target === mfModal) closeMfModal(); });
+    document.getElementById("mfResetBtn")?.addEventListener("click", () => {
+      resetAll();
+      closeMfModal();
+    });
+    document.querySelectorAll("[data-mf-sort]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        STATE.filters.sort = btn.dataset.mfSort;
+        document.getElementById("sortSelect").value = STATE.filters.sort;
+        STATE.filters.page = 1;
+        syncFilterUI();
+        fetchAndRenderItems();
+      });
+    });
+    document.querySelectorAll("[data-mf-year]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        STATE.filters.year = btn.dataset.mfYear;
+        document.getElementById("yearSelect").value = STATE.filters.year;
+        STATE.filters.page = 1;
+        syncFilterUI();
+        fetchAndRenderItems();
+      });
+    });
+    document.querySelectorAll("[data-mf-pagesize]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = Number(btn.dataset.mfPagesize || 20);
+        STATE.filters.pageSize = [20, 40, 60, 100].includes(next) ? next : 20;
+        const psEl = document.getElementById("pageSizeSelect");
+        if (psEl) psEl.value = String(STATE.filters.pageSize);
+        STATE.filters.page = 1;
+        syncFilterUI();
+        fetchAndRenderItems();
+      });
     });
 
     document.getElementById("jumpBoardsBtn").addEventListener("click", () => {
@@ -793,6 +935,7 @@
       modal.classList.add("hidden");
       STATE.openItemId = null;
       syncUrlFromFilters();
+      syncModalBodyLock();
     };
     document.getElementById("closeModalBtn").addEventListener("click", closeModal);
     modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
@@ -801,21 +944,41 @@
     });
 
     // Q&A 与关于作者弹窗（与《枝江字幕检索》同款交互）
-    document.getElementById("qaBtn")?.addEventListener("click", () => qaModal?.classList.remove("hidden"));
-    document.getElementById("closeQaModalBtn")?.addEventListener("click", () => qaModal?.classList.add("hidden"));
-    qaModal?.addEventListener("click", (e) => { if (e.target === qaModal) qaModal.classList.add("hidden"); });
+    document.getElementById("qaBtn")?.addEventListener("click", () => {
+      qaModal?.classList.remove("hidden");
+      syncModalBodyLock();
+    });
+    document.getElementById("closeQaModalBtn")?.addEventListener("click", () => {
+      qaModal?.classList.add("hidden");
+      syncModalBodyLock();
+    });
+    qaModal?.addEventListener("click", (e) => {
+      if (e.target === qaModal) {
+        qaModal.classList.add("hidden");
+        syncModalBodyLock();
+      }
+    });
 
     const openAbout = (e) => {
       if (e) e.preventDefault();
       qaModal?.classList.add("hidden");
       aboutModal?.classList.remove("hidden");
+      syncModalBodyLock();
     };
     document.getElementById("aboutBtn")?.addEventListener("click", openAbout);
     document.getElementById("footerAboutBtn")?.addEventListener("click", openAbout);
     document.getElementById("qaToAboutBtn")?.addEventListener("click", openAbout);
     document.getElementById("noticeFeedbackBtn")?.addEventListener("click", openAbout);
-    document.getElementById("closeAboutModalBtn")?.addEventListener("click", () => aboutModal?.classList.add("hidden"));
-    aboutModal?.addEventListener("click", (e) => { if (e.target === aboutModal) aboutModal.classList.add("hidden"); });
+    document.getElementById("closeAboutModalBtn")?.addEventListener("click", () => {
+      aboutModal?.classList.add("hidden");
+      syncModalBodyLock();
+    });
+    aboutModal?.addEventListener("click", (e) => {
+      if (e.target === aboutModal) {
+        aboutModal.classList.add("hidden");
+        syncModalBodyLock();
+      }
+    });
     document.getElementById("copyEmailBtn")?.addEventListener("click", (e) => {
       const email = e.currentTarget.dataset.copy || "ricohejr@gmail.com";
       copyText(email, "已复制反馈邮箱");
@@ -823,8 +986,9 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (qaModal && !qaModal.classList.contains("hidden")) qaModal.classList.add("hidden");
-        else if (aboutModal && !aboutModal.classList.contains("hidden")) aboutModal.classList.add("hidden");
+        if (mfModal && !mfModal.classList.contains("hidden")) closeMfModal();
+        else if (qaModal && !qaModal.classList.contains("hidden")) { qaModal.classList.add("hidden"); syncModalBodyLock(); }
+        else if (aboutModal && !aboutModal.classList.contains("hidden")) { aboutModal.classList.add("hidden"); syncModalBodyLock(); }
         else if (!modal.classList.contains("hidden")) closeModal();
         else if (document.activeElement === searchEl) searchEl.blur();
       } else if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName || "")) {
@@ -965,8 +1129,8 @@
           <div class="foot-links">
             <button type="button" class="text-act primary" data-open-id="${it.id}">详情与上下文</button>
             ${jump?.href ? `<a class="text-act" href="${esc(jump.href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">B 站原片 ↗</a>` : ""}
-            ${m0?.bvid ? `<a class="text-act" href="${esc(buildCorpusSessionUrl(m0.bvid))}" target="_blank" rel="noopener noreferrer">查本场字幕</a>` : ""}
-            <button type="button" class="text-act" data-share-id="${it.id}">复制链接</button>
+            ${m0?.bvid ? `<a class="text-act is-secondary-mobile" href="${esc(buildCorpusSessionUrl(m0.bvid))}" target="_blank" rel="noopener noreferrer">查本场字幕</a>` : ""}
+            <button type="button" class="text-act is-secondary-mobile" data-share-id="${it.id}">复制链接</button>
           </div>
           <span class="strength-tag">${esc(STRENGTH_LABEL[it.promise_strength] || "")}</span>
         </div>
@@ -1035,9 +1199,10 @@
     }
     const cur = STATE.filters.page;
 
+    const span = isMobileViewport() ? 1 : 2;
     const pages = [];
     for (let p = 1; p <= totalPages; p++) {
-      if (p === 1 || p === totalPages || Math.abs(p - cur) <= 2) pages.push(p);
+      if (p === 1 || p === totalPages || Math.abs(p - cur) <= span) pages.push(p);
       else if (pages[pages.length - 1] !== "...") pages.push("...");
     }
 
@@ -1162,6 +1327,7 @@
     if (item) {
       renderDetailModalContent(item, { loadingContext: STATE.mode === "api" });
       document.getElementById("detailModal").classList.remove("hidden");
+      syncModalBodyLock();
     }
 
     if (STATE.mode === "api") {
@@ -1172,6 +1338,7 @@
           if (STATE.openItemId === itemId) {
             renderDetailModalContent(fresh, { loadingContext: false });
             document.getElementById("detailModal").classList.remove("hidden");
+            syncModalBodyLock();
           }
           return;
         }

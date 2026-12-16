@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-15T11:25:19Z",
+  "generated_at": "2026-12-16T04:32:51Z",
   "meta": {
     "members": [
       {
@@ -191,21 +191,21 @@
     ]
   },
   "stats": {
-    "total_items": 283,
+    "total_items": 286,
     "status_counts": {
-      "owed": 150,
+      "owed": 153,
       "in_progress": 3,
       "fulfilled": 110,
       "partial": 8,
       "cancelled": 12
     },
     "category_counts": {
-      "song": 164,
+      "song": 165,
       "dance": 42,
-      "stream_plan": 57,
+      "stream_plan": 59,
       "other": 20
     },
-    "overall_fulfillment_rate": 40.3,
+    "overall_fulfillment_rate": 39.9,
     "member_board": [
       {
         "name": "嘉然",
@@ -259,13 +259,13 @@
       },
       {
         "name": "思诺",
-        "total": 77,
-        "owed": 33,
+        "total": 80,
+        "owed": 36,
         "in_progress": 2,
         "fulfilled": 38,
         "partial": 4,
         "cancelled": 0,
-        "fulfillment_rate": 51.9
+        "fulfillment_rate": 50.0
       }
     ],
     "oldest_owed": [
@@ -277,7 +277,7 @@
         "category": "song",
         "work_title": "单相思完整版",
         "first_promised_date": "2021-02-25",
-        "days_owed": 2119
+        "days_owed": 2120
       },
       {
         "id": 189,
@@ -287,7 +287,7 @@
         "category": "song",
         "work_title": "歌剧二（及粉丝点播的外语歌）",
         "first_promised_date": "2021-10-01",
-        "days_owed": 1901
+        "days_owed": 1902
       },
       {
         "id": 209,
@@ -298,7 +298,7 @@
         "category": "other",
         "work_title": "模仿狐兔（尼克桥洞下拿录音笔）",
         "first_promised_date": "2022-03-30",
-        "days_owed": 1721
+        "days_owed": 1722
       },
       {
         "id": 210,
@@ -309,7 +309,7 @@
         "category": "song",
         "work_title": "很刀的曲子（未定曲名）",
         "first_promised_date": "2022-04-10",
-        "days_owed": 1710
+        "days_owed": 1711
       },
       {
         "id": 211,
@@ -320,7 +320,7 @@
         "category": "song",
         "work_title": "十几首双人曲（未定曲名）",
         "first_promised_date": "2022-04-23",
-        "days_owed": 1697
+        "days_owed": 1698
       },
       {
         "id": 212,
@@ -331,7 +331,7 @@
         "category": "dance",
         "work_title": "双人探戈（未定舞名）",
         "first_promised_date": "2022-04-28",
-        "days_owed": 1692
+        "days_owed": 1693
       },
       {
         "id": 236,
@@ -342,7 +342,7 @@
         "category": "song",
         "work_title": "《多情种》",
         "first_promised_date": "2022-05-02",
-        "days_owed": 1688
+        "days_owed": 1689
       },
       {
         "id": 213,
@@ -353,7 +353,7 @@
         "category": "song",
         "work_title": "《秒针》",
         "first_promised_date": "2022-05-14",
-        "days_owed": 1676
+        "days_owed": 1677
       },
       {
         "id": 214,
@@ -364,7 +364,7 @@
         "category": "song",
         "work_title": "《一格格》",
         "first_promised_date": "2022-05-14",
-        "days_owed": 1676
+        "days_owed": 1677
       },
       {
         "id": 215,
@@ -375,7 +375,7 @@
         "category": "song",
         "work_title": "《人非草木》",
         "first_promised_date": "2022-05-14",
-        "days_owed": 1676
+        "days_owed": 1677
       },
       {
         "id": 216,
@@ -386,7 +386,7 @@
         "category": "song",
         "work_title": "《风吹一夏》",
         "first_promised_date": "2022-05-14",
-        "days_owed": 1676
+        "days_owed": 1677
       },
       {
         "id": 217,
@@ -397,7 +397,7 @@
         "category": "stream_plan",
         "work_title": "画展双播",
         "first_promised_date": "2022-05-27",
-        "days_owed": 1663
+        "days_owed": 1664
       },
       {
         "id": 218,
@@ -408,7 +408,7 @@
         "category": "stream_plan",
         "work_title": "恐怖游戏双播",
         "first_promised_date": "2022-06-17",
-        "days_owed": 1642
+        "days_owed": 1643
       },
       {
         "id": 219,
@@ -419,7 +419,7 @@
         "category": "other",
         "work_title": "一起泡澡（约定活动）",
         "first_promised_date": "2022-06-19",
-        "days_owed": 1640
+        "days_owed": 1641
       },
       {
         "id": 220,
@@ -430,7 +430,7 @@
         "category": "song",
         "work_title": "《深渊的等待》（唱+录+跳）",
         "first_promised_date": "2022-07-02",
-        "days_owed": 1627
+        "days_owed": 1628
       },
       {
         "id": 221,
@@ -441,7 +441,7 @@
         "category": "song",
         "work_title": "一首咸咸的歌（未定曲名）",
         "first_promised_date": "2022-07-03",
-        "days_owed": 1626
+        "days_owed": 1627
       },
       {
         "id": 222,
@@ -452,7 +452,7 @@
         "category": "song",
         "work_title": "《歌剧魅影》",
         "first_promised_date": "2022-07-23",
-        "days_owed": 1606
+        "days_owed": 1607
       },
       {
         "id": 223,
@@ -463,7 +463,7 @@
         "category": "song",
         "work_title": "《偿还》（复刻版）",
         "first_promised_date": "2022-07-23",
-        "days_owed": 1606
+        "days_owed": 1607
       },
       {
         "id": 191,
@@ -473,7 +473,7 @@
         "category": "song",
         "work_title": "黄梅戏《女驸马》",
         "first_promised_date": "2022-07-24",
-        "days_owed": 1605
+        "days_owed": 1606
       },
       {
         "id": 224,
@@ -484,7 +484,7 @@
         "category": "dance",
         "work_title": "几首百老汇爵士双人舞（未定舞名）",
         "first_promised_date": "2022-08-17",
-        "days_owed": 1581
+        "days_owed": 1582
       },
       {
         "id": 225,
@@ -495,7 +495,7 @@
         "category": "dance",
         "work_title": "《All That Jazz》",
         "first_promised_date": "2022-08-17",
-        "days_owed": 1581
+        "days_owed": 1582
       },
       {
         "id": 226,
@@ -506,7 +506,7 @@
         "category": "dance",
         "work_title": "《Mercy》",
         "first_promised_date": "2022-08-17",
-        "days_owed": 1581
+        "days_owed": 1582
       },
       {
         "id": 227,
@@ -517,7 +517,7 @@
         "category": "dance",
         "work_title": "《Paris》",
         "first_promised_date": "2022-08-17",
-        "days_owed": 1581
+        "days_owed": 1582
       },
       {
         "id": 228,
@@ -528,7 +528,7 @@
         "category": "dance",
         "work_title": "《copycat》",
         "first_promised_date": "2022-09-10",
-        "days_owed": 1557
+        "days_owed": 1558
       },
       {
         "id": 229,
@@ -539,7 +539,7 @@
         "category": "song",
         "work_title": "《梦遣探花人》",
         "first_promised_date": "2022-10-15",
-        "days_owed": 1522
+        "days_owed": 1523
       },
       {
         "id": 230,
@@ -550,7 +550,7 @@
         "category": "other",
         "work_title": "模仿《老嫂子手把手教球合集》视频",
         "first_promised_date": "2022-10-15",
-        "days_owed": 1522
+        "days_owed": 1523
       },
       {
         "id": 231,
@@ -561,7 +561,7 @@
         "category": "song",
         "work_title": "《漠河舞厅》（含带念白版）",
         "first_promised_date": "2022-11-26",
-        "days_owed": 1480
+        "days_owed": 1481
       },
       {
         "id": 232,
@@ -572,7 +572,7 @@
         "category": "song",
         "work_title": "《沈园外》",
         "first_promised_date": "2022-12-07",
-        "days_owed": 1469
+        "days_owed": 1470
       },
       {
         "id": 233,
@@ -583,7 +583,7 @@
         "category": "song",
         "work_title": "《山鬼》",
         "first_promised_date": "2022-12-07",
-        "days_owed": 1469
+        "days_owed": 1470
       },
       {
         "id": 234,
@@ -594,7 +594,7 @@
         "category": "song",
         "work_title": "《静悄悄》（很刀版）",
         "first_promised_date": "2022-12-07",
-        "days_owed": 1469
+        "days_owed": 1470
       },
       {
         "id": 1574,
@@ -604,7 +604,7 @@
         "category": "dance",
         "work_title": "hot男团舞翻跳",
         "first_promised_date": "2022-12-15",
-        "days_owed": 1461
+        "days_owed": 1462
       },
       {
         "id": 62,
@@ -614,7 +614,7 @@
         "category": "stream_plan",
         "work_title": "动物叫声/拟声词模仿教学环节",
         "first_promised_date": "2023-01-15",
-        "days_owed": 1430
+        "days_owed": 1431
       },
       {
         "id": 235,
@@ -625,7 +625,7 @@
         "category": "song",
         "work_title": "《恋爱告急》（重唱 / 或改为欠舞）",
         "first_promised_date": "2023-03-09",
-        "days_owed": 1377
+        "days_owed": 1378
       },
       {
         "id": 61,
@@ -635,7 +635,7 @@
         "category": "stream_plan",
         "work_title": "与粉丝共创歌曲舞台/镜头设计企划",
         "first_promised_date": "2023-04-03",
-        "days_owed": 1352
+        "days_owed": 1353
       },
       {
         "id": 237,
@@ -646,7 +646,7 @@
         "category": "song",
         "work_title": "三首双人曲（未定曲名，2023年中团播）",
         "first_promised_date": "2023-06-30",
-        "days_owed": 1264
+        "days_owed": 1265
       },
       {
         "id": 56,
@@ -656,7 +656,7 @@
         "category": "stream_plan",
         "work_title": "三行情诗大会",
         "first_promised_date": "2023-07-28",
-        "days_owed": 1236
+        "days_owed": 1237
       },
       {
         "id": 399,
@@ -666,7 +666,7 @@
         "category": "song",
         "work_title": "丁香花",
         "first_promised_date": "2023-10-06",
-        "days_owed": 1166
+        "days_owed": 1167
       },
       {
         "id": 51,
@@ -676,7 +676,7 @@
         "category": "song",
         "work_title": "但求疼",
         "first_promised_date": "2023-11-05",
-        "days_owed": 1136
+        "days_owed": 1137
       },
       {
         "id": 289,
@@ -686,7 +686,7 @@
         "category": "song",
         "work_title": "修炼爱情",
         "first_promised_date": "2023-11-05",
-        "days_owed": 1136
+        "days_owed": 1137
       },
       {
         "id": 238,
@@ -697,7 +697,7 @@
         "category": "song",
         "work_title": "《绅士》（搞笑版）",
         "first_promised_date": "2024-01-25",
-        "days_owed": 1055
+        "days_owed": 1056
       },
       {
         "id": 193,
@@ -707,7 +707,7 @@
         "category": "stream_plan",
         "work_title": "进度条投票器操控唱法企划（阴着唱/阳着唱）",
         "first_promised_date": "2024-01-26",
-        "days_owed": 1054
+        "days_owed": 1055
       },
       {
         "id": 239,
@@ -718,7 +718,7 @@
         "category": "dance",
         "work_title": "《繁花》",
         "first_promised_date": "2024-02-01",
-        "days_owed": 1048
+        "days_owed": 1049
       },
       {
         "id": 43,
@@ -729,7 +729,7 @@
         "category": "song",
         "work_title": "Love The Way You Lie",
         "first_promised_date": "2024-03-04",
-        "days_owed": 1016
+        "days_owed": 1017
       },
       {
         "id": 266,
@@ -739,7 +739,7 @@
         "category": "song",
         "work_title": "南海姑娘",
         "first_promised_date": "2024-09-05",
-        "days_owed": 831
+        "days_owed": 832
       },
       {
         "id": 190,
@@ -751,7 +751,7 @@
         "category": "dance",
         "work_title": "Rollin'（或再挑新舞合跳）",
         "first_promised_date": "2024-09-18",
-        "days_owed": 818
+        "days_owed": 819
       },
       {
         "id": 1651,
@@ -762,7 +762,7 @@
         "category": "song",
         "work_title": "夏天的风录音室版",
         "first_promised_date": "2024-10-07",
-        "days_owed": 799
+        "days_owed": 800
       },
       {
         "id": 41,
@@ -772,7 +772,7 @@
         "category": "song",
         "work_title": "蛇舞",
         "first_promised_date": "2024-12-11",
-        "days_owed": 734
+        "days_owed": 735
       },
       {
         "id": 240,
@@ -783,7 +783,7 @@
         "category": "dance",
         "work_title": "三支宅舞（未定舞名，四周年团播）",
         "first_promised_date": "2024-12-21",
-        "days_owed": 724
+        "days_owed": 725
       },
       {
         "id": 241,
@@ -794,7 +794,7 @@
         "category": "song",
         "work_title": "《不该》（录音室）",
         "first_promised_date": "2024-12-21",
-        "days_owed": 724
+        "days_owed": 725
       },
       {
         "id": 40,
@@ -804,7 +804,7 @@
         "category": "stream_plan",
         "work_title": "现代苦情歌回",
         "first_promised_date": "2025-01-15",
-        "days_owed": 699
+        "days_owed": 700
       },
       {
         "id": 170,
@@ -814,7 +814,7 @@
         "category": "song",
         "work_title": "言不由衷",
         "first_promised_date": "2025-01-18",
-        "days_owed": 696
+        "days_owed": 697
       },
       {
         "id": 197,
@@ -824,7 +824,7 @@
         "category": "song",
         "work_title": "泪桥",
         "first_promised_date": "2025-01-18",
-        "days_owed": 696
+        "days_owed": 697
       },
       {
         "id": 521,
@@ -836,7 +836,7 @@
         "category": "stream_plan",
         "work_title": "跑步约定/宅舞",
         "first_promised_date": "2025-02-07",
-        "days_owed": 676
+        "days_owed": 677
       },
       {
         "id": 1604,
@@ -846,7 +846,17 @@
         "category": "song",
         "work_title": "破茧 / 到不了录音",
         "first_promised_date": "2025-02-09",
-        "days_owed": 674
+        "days_owed": 675
+      },
+      {
+        "id": 1860,
+        "members": [
+          "思诺"
+        ],
+        "category": "stream_plan",
+        "work_title": "孙燕姿主题歌回",
+        "first_promised_date": "2025-03-14",
+        "days_owed": 642
       },
       {
         "id": 1398,
@@ -856,7 +866,7 @@
         "category": "stream_plan",
         "work_title": "看电影番剧回",
         "first_promised_date": "2025-03-27",
-        "days_owed": 628
+        "days_owed": 629
       },
       {
         "id": 194,
@@ -866,7 +876,7 @@
         "category": "other",
         "work_title": "弹丸论破",
         "first_promised_date": "2025-04-12",
-        "days_owed": 612
+        "days_owed": 613
       },
       {
         "id": 195,
@@ -876,7 +886,7 @@
         "category": "other",
         "work_title": "奇异人生",
         "first_promised_date": "2025-04-12",
-        "days_owed": 612
+        "days_owed": 613
       },
       {
         "id": 202,
@@ -886,7 +896,7 @@
         "category": "stream_plan",
         "work_title": "《看不见的客人》观影回",
         "first_promised_date": "2025-04-12",
-        "days_owed": 612
+        "days_owed": 613
       },
       {
         "id": 1353,
@@ -896,7 +906,7 @@
         "category": "song",
         "work_title": "笑忘书",
         "first_promised_date": "2025-04-15",
-        "days_owed": 609
+        "days_owed": 610
       },
       {
         "id": 93,
@@ -906,7 +916,7 @@
         "category": "song",
         "work_title": "归零",
         "first_promised_date": "2025-04-17",
-        "days_owed": 607
+        "days_owed": 608
       },
       {
         "id": 199,
@@ -916,7 +926,7 @@
         "category": "other",
         "work_title": "这里没有游戏",
         "first_promised_date": "2025-04-23",
-        "days_owed": 601
+        "days_owed": 602
       },
       {
         "id": 200,
@@ -926,7 +936,7 @@
         "category": "other",
         "work_title": "奇异人生",
         "first_promised_date": "2025-04-23",
-        "days_owed": 601
+        "days_owed": 602
       },
       {
         "id": 310,
@@ -936,7 +946,7 @@
         "category": "song",
         "work_title": "Knockin' on Heaven's Door",
         "first_promised_date": "2025-04-23",
-        "days_owed": 601
+        "days_owed": 602
       },
       {
         "id": 302,
@@ -946,7 +956,7 @@
         "category": "song",
         "work_title": "阿斯巴甜",
         "first_promised_date": "2025-06-20",
-        "days_owed": 543
+        "days_owed": 544
       },
       {
         "id": 242,
@@ -957,7 +967,7 @@
         "category": "song",
         "work_title": "《万叹》（录音室）",
         "first_promised_date": "2025-06-21",
-        "days_owed": 542
+        "days_owed": 543
       },
       {
         "id": 243,
@@ -968,7 +978,7 @@
         "category": "dance",
         "work_title": "《killer》（舞台录制版）",
         "first_promised_date": "2025-06-21",
-        "days_owed": 542
+        "days_owed": 543
       },
       {
         "id": 198,
@@ -978,7 +988,7 @@
         "category": "stream_plan",
         "work_title": "通宵回（直播至凌晨4-5点）",
         "first_promised_date": "2025-06-27",
-        "days_owed": 536
+        "days_owed": 537
       },
       {
         "id": 1352,
@@ -988,7 +998,7 @@
         "category": "song",
         "work_title": "南山南与她来听我的演唱会",
         "first_promised_date": "2025-07-04",
-        "days_owed": 529
+        "days_owed": 530
       },
       {
         "id": 80,
@@ -998,7 +1008,7 @@
         "category": "song",
         "work_title": "触电",
         "first_promised_date": "2025-08-14",
-        "days_owed": 488
+        "days_owed": 489
       },
       {
         "id": 244,
@@ -1009,7 +1019,7 @@
         "category": "other",
         "work_title": "乃琳给贝拉做饭",
         "first_promised_date": "2025-08-22",
-        "days_owed": 480
+        "days_owed": 481
       },
       {
         "id": 39,
@@ -1019,7 +1029,7 @@
         "category": "song",
         "work_title": "对山歌（伴奏完整版）",
         "first_promised_date": "2025-09-25",
-        "days_owed": 446
+        "days_owed": 447
       },
       {
         "id": 37,
@@ -1029,7 +1039,7 @@
         "category": "song",
         "work_title": "野心家",
         "first_promised_date": "2025-09-26",
-        "days_owed": 445
+        "days_owed": 446
       },
       {
         "id": 38,
@@ -1039,7 +1049,7 @@
         "category": "song",
         "work_title": "走，我们一起去看海",
         "first_promised_date": "2025-09-26",
-        "days_owed": 445
+        "days_owed": 446
       },
       {
         "id": 1392,
@@ -1049,7 +1059,7 @@
         "category": "song",
         "work_title": "500英里",
         "first_promised_date": "2025-10-23",
-        "days_owed": 418
+        "days_owed": 419
       },
       {
         "id": 79,
@@ -1059,7 +1069,7 @@
         "category": "song",
         "work_title": "晚婚",
         "first_promised_date": "2025-10-26",
-        "days_owed": 415
+        "days_owed": 416
       },
       {
         "id": 33,
@@ -1069,7 +1079,7 @@
         "category": "song",
         "work_title": "木兰行",
         "first_promised_date": "2025-10-27",
-        "days_owed": 414
+        "days_owed": 415
       },
       {
         "id": 101,
@@ -1079,7 +1089,7 @@
         "category": "song",
         "work_title": "联动合作歌曲投稿",
         "first_promised_date": "2025-11-12",
-        "days_owed": 398
+        "days_owed": 399
       },
       {
         "id": 109,
@@ -1089,7 +1099,7 @@
         "category": "song",
         "work_title": "Lighters",
         "first_promised_date": "2025-11-12",
-        "days_owed": 398
+        "days_owed": 399
       },
       {
         "id": 1633,
@@ -1099,7 +1109,7 @@
         "category": "song",
         "work_title": "R&B歌回",
         "first_promised_date": "2025-11-16",
-        "days_owed": 394
+        "days_owed": 395
       },
       {
         "id": 1262,
@@ -1109,7 +1119,7 @@
         "category": "song",
         "work_title": "红歌会",
         "first_promised_date": "2025-11-20",
-        "days_owed": 390
+        "days_owed": 391
       },
       {
         "id": 375,
@@ -1119,7 +1129,7 @@
         "category": "stream_plan",
         "work_title": "国风主题歌回",
         "first_promised_date": "2025-11-25",
-        "days_owed": 385
+        "days_owed": 386
       },
       {
         "id": 245,
@@ -1130,7 +1140,7 @@
         "category": "dance",
         "work_title": "《Trouble Maker》",
         "first_promised_date": "2025-12-11",
-        "days_owed": 369
+        "days_owed": 370
       },
       {
         "id": 515,
@@ -1140,7 +1150,7 @@
         "category": "song",
         "work_title": "赛百味",
         "first_promised_date": "2025-12-17",
-        "days_owed": 363
+        "days_owed": 364
       },
       {
         "id": 155,
@@ -1150,7 +1160,7 @@
         "category": "song",
         "work_title": "Moon and Back",
         "first_promised_date": "2026-01-09",
-        "days_owed": 340
+        "days_owed": 341
       },
       {
         "id": 156,
@@ -1160,7 +1170,7 @@
         "category": "stream_plan",
         "work_title": "被窝电台回",
         "first_promised_date": "2026-01-09",
-        "days_owed": 340
+        "days_owed": 341
       },
       {
         "id": 28,
@@ -1170,7 +1180,7 @@
         "category": "song",
         "work_title": "Ferrari",
         "first_promised_date": "2026-01-12",
-        "days_owed": 337
+        "days_owed": 338
       },
       {
         "id": 154,
@@ -1180,7 +1190,7 @@
         "category": "song",
         "work_title": "千纸鹤",
         "first_promised_date": "2026-01-12",
-        "days_owed": 337
+        "days_owed": 338
       },
       {
         "id": 149,
@@ -1190,7 +1200,7 @@
         "category": "song",
         "work_title": "一路逆风",
         "first_promised_date": "2026-01-14",
-        "days_owed": 335
+        "days_owed": 336
       },
       {
         "id": 150,
@@ -1200,7 +1210,7 @@
         "category": "song",
         "work_title": "于是",
         "first_promised_date": "2026-01-14",
-        "days_owed": 335
+        "days_owed": 336
       },
       {
         "id": 146,
@@ -1210,7 +1220,7 @@
         "category": "stream_plan",
         "work_title": "爵士歌回",
         "first_promised_date": "2026-01-15",
-        "days_owed": 334
+        "days_owed": 335
       },
       {
         "id": 148,
@@ -1220,7 +1230,7 @@
         "category": "song",
         "work_title": "亲亲（deca joins）",
         "first_promised_date": "2026-01-15",
-        "days_owed": 334
+        "days_owed": 335
       },
       {
         "id": 246,
@@ -1231,7 +1241,7 @@
         "category": "dance",
         "work_title": "华尔兹双人舞",
         "first_promised_date": "2026-01-16",
-        "days_owed": 333
+        "days_owed": 334
       },
       {
         "id": 4,
@@ -1241,7 +1251,7 @@
         "category": "other",
         "work_title": "录猫咪叫声日常动态分享",
         "first_promised_date": "2026-01-23",
-        "days_owed": 326
+        "days_owed": 327
       },
       {
         "id": 1246,
@@ -1251,7 +1261,7 @@
         "category": "stream_plan",
         "work_title": "画画回",
         "first_promised_date": "2026-01-25",
-        "days_owed": 324
+        "days_owed": 325
       },
       {
         "id": 142,
@@ -1261,7 +1271,7 @@
         "category": "stream_plan",
         "work_title": "2027年1月27日三周年歌回",
         "first_promised_date": "2026-01-27",
-        "days_owed": 322
+        "days_owed": 323
       },
       {
         "id": 141,
@@ -1271,7 +1281,7 @@
         "category": "other",
         "work_title": "小琳厨房回归（做饭并发动态）",
         "first_promised_date": "2026-01-29",
-        "days_owed": 320
+        "days_owed": 321
       },
       {
         "id": 26,
@@ -1281,7 +1291,7 @@
         "category": "stream_plan",
         "work_title": "直播模特教学",
         "first_promised_date": "2026-03-20",
-        "days_owed": 270
+        "days_owed": 271
       },
       {
         "id": 1380,
@@ -1291,7 +1301,7 @@
         "category": "song",
         "work_title": "莫问归期",
         "first_promised_date": "2026-04-09",
-        "days_owed": 250
+        "days_owed": 251
       },
       {
         "id": 160,
@@ -1301,7 +1311,7 @@
         "category": "song",
         "work_title": "33号远征队（相关歌曲）",
         "first_promised_date": "2026-04-16",
-        "days_owed": 243
+        "days_owed": 244
       },
       {
         "id": 158,
@@ -1311,7 +1321,7 @@
         "category": "song",
         "work_title": "光",
         "first_promised_date": "2026-04-17",
-        "days_owed": 242
+        "days_owed": 243
       },
       {
         "id": 159,
@@ -1321,7 +1331,7 @@
         "category": "song",
         "work_title": "鹿港小镇",
         "first_promised_date": "2026-04-17",
-        "days_owed": 242
+        "days_owed": 243
       },
       {
         "id": 1244,
@@ -1331,7 +1341,7 @@
         "category": "dance",
         "work_title": "舞娘",
         "first_promised_date": "2026-04-22",
-        "days_owed": 237
+        "days_owed": 238
       },
       {
         "id": 24,
@@ -1341,7 +1351,7 @@
         "category": "song",
         "work_title": "巴拉莱卡",
         "first_promised_date": "2026-04-26",
-        "days_owed": 233
+        "days_owed": 234
       },
       {
         "id": 137,
@@ -1351,7 +1361,7 @@
         "category": "song",
         "work_title": "电台情歌",
         "first_promised_date": "2026-04-27",
-        "days_owed": 232
+        "days_owed": 233
       },
       {
         "id": 23,
@@ -1361,7 +1371,7 @@
         "category": "stream_plan",
         "work_title": "与魏佳老师（维嘉老师）联动打游戏",
         "first_promised_date": "2026-04-30",
-        "days_owed": 229
+        "days_owed": 230
       },
       {
         "id": 136,
@@ -1371,7 +1381,7 @@
         "category": "song",
         "work_title": "《鸣潮》3.3主线玉露姐姐剧情插曲",
         "first_promised_date": "2026-05-04",
-        "days_owed": 225
+        "days_owed": 226
       },
       {
         "id": 135,
@@ -1381,7 +1391,7 @@
         "category": "dance",
         "work_title": "多情种（另一版古典舞编舞）",
         "first_promised_date": "2026-05-14",
-        "days_owed": 215
+        "days_owed": 216
       },
       {
         "id": 134,
@@ -1391,7 +1401,7 @@
         "category": "stream_plan",
         "work_title": "第7年生日会（融入数字7元素）",
         "first_promised_date": "2026-05-16",
-        "days_owed": 213
+        "days_owed": 214
       },
       {
         "id": 21,
@@ -1401,7 +1411,7 @@
         "category": "stream_plan",
         "work_title": "ACG动漫游戏歌会",
         "first_promised_date": "2026-06-03",
-        "days_owed": 195
+        "days_owed": 196
       },
       {
         "id": 247,
@@ -1412,7 +1422,7 @@
         "category": "song",
         "work_title": "《因为爱情》（两个女声版本）",
         "first_promised_date": "2026-06-12",
-        "days_owed": 186
+        "days_owed": 187
       },
       {
         "id": 131,
@@ -1422,7 +1432,7 @@
         "category": "stream_plan",
         "work_title": "复盘一下杂谈栏目3.0",
         "first_promised_date": "2026-06-25",
-        "days_owed": 173
+        "days_owed": 174
       },
       {
         "id": 1342,
@@ -1432,7 +1442,7 @@
         "category": "song",
         "work_title": "葡萄成熟时",
         "first_promised_date": "2026-06-26",
-        "days_owed": 172
+        "days_owed": 173
       },
       {
         "id": 130,
@@ -1442,7 +1452,7 @@
         "category": "dance",
         "work_title": "当当（舞蹈复跳）",
         "first_promised_date": "2026-07-02",
-        "days_owed": 166
+        "days_owed": 167
       },
       {
         "id": 75,
@@ -1452,7 +1462,7 @@
         "category": "song",
         "work_title": "蝴蝶",
         "first_promised_date": "2026-07-03",
-        "days_owed": 165
+        "days_owed": 166
       },
       {
         "id": 129,
@@ -1462,7 +1472,7 @@
         "category": "song",
         "work_title": "梦中人",
         "first_promised_date": "2026-07-03",
-        "days_owed": 165
+        "days_owed": 166
       },
       {
         "id": 20,
@@ -1472,7 +1482,7 @@
         "category": "song",
         "work_title": "天使",
         "first_promised_date": "2026-07-08",
-        "days_owed": 160
+        "days_owed": 161
       },
       {
         "id": 128,
@@ -1482,7 +1492,7 @@
         "category": "song",
         "work_title": "九万字",
         "first_promised_date": "2026-07-16",
-        "days_owed": 152
+        "days_owed": 153
       },
       {
         "id": 369,
@@ -1492,7 +1502,7 @@
         "category": "song",
         "work_title": "Loving Strangers",
         "first_promised_date": "2026-07-17",
-        "days_owed": 151
+        "days_owed": 152
       },
       {
         "id": 177,
@@ -1502,7 +1512,17 @@
         "category": "other",
         "work_title": "赛博朋克2077",
         "first_promised_date": "2026-08-05",
-        "days_owed": 132
+        "days_owed": 133
+      },
+      {
+        "id": 1861,
+        "members": [
+          "思诺"
+        ],
+        "category": "stream_plan",
+        "work_title": "鸣潮主题歌回",
+        "first_promised_date": "2026-08-20",
+        "days_owed": 118
       },
       {
         "id": 126,
@@ -1512,7 +1532,7 @@
         "category": "song",
         "work_title": "《鸣潮》3.6主线插曲（云烟无涯）",
         "first_promised_date": "2026-08-24",
-        "days_owed": 113
+        "days_owed": 114
       },
       {
         "id": 125,
@@ -1522,7 +1542,7 @@
         "category": "song",
         "work_title": "一千万种可能（《鸣潮》椿角色EP）",
         "first_promised_date": "2026-08-28",
-        "days_owed": 109
+        "days_owed": 110
       },
       {
         "id": 175,
@@ -1532,7 +1552,7 @@
         "category": "song",
         "work_title": "天上掉下个林妹妹",
         "first_promised_date": "2026-09-02",
-        "days_owed": 104
+        "days_owed": 105
       },
       {
         "id": 123,
@@ -1542,7 +1562,7 @@
         "category": "song",
         "work_title": "Liability",
         "first_promised_date": "2026-09-19",
-        "days_owed": 87
+        "days_owed": 88
       },
       {
         "id": 92,
@@ -1552,7 +1572,7 @@
         "category": "song",
         "work_title": "推开世界的门",
         "first_promised_date": "2026-09-22",
-        "days_owed": 84
+        "days_owed": 85
       },
       {
         "id": 173,
@@ -1562,7 +1582,7 @@
         "category": "stream_plan",
         "work_title": "双人画画软件企划（与贝极星或双播一起画画）",
         "first_promised_date": "2026-09-25",
-        "days_owed": 81
+        "days_owed": 82
       },
       {
         "id": 186,
@@ -1572,7 +1592,7 @@
         "category": "song",
         "work_title": "差不多姑娘（变速版）",
         "first_promised_date": "2026-09-28",
-        "days_owed": 78
+        "days_owed": 79
       },
       {
         "id": 187,
@@ -1582,7 +1602,7 @@
         "category": "song",
         "work_title": "周大侠",
         "first_promised_date": "2026-09-28",
-        "days_owed": 78
+        "days_owed": 79
       },
       {
         "id": 185,
@@ -1592,7 +1612,7 @@
         "category": "stream_plan",
         "work_title": "继续玩《超级大负翁》未完成部分",
         "first_promised_date": "2026-09-30",
-        "days_owed": 76
+        "days_owed": 77
       },
       {
         "id": 14,
@@ -1602,7 +1622,7 @@
         "category": "dance",
         "work_title": "寄明月",
         "first_promised_date": "2026-10-06",
-        "days_owed": 70
+        "days_owed": 71
       },
       {
         "id": 15,
@@ -1612,7 +1632,7 @@
         "category": "stream_plan",
         "work_title": "微醺电台回",
         "first_promised_date": "2026-10-06",
-        "days_owed": 70
+        "days_owed": 71
       },
       {
         "id": 16,
@@ -1622,7 +1642,7 @@
         "category": "stream_plan",
         "work_title": "弹唱回",
         "first_promised_date": "2026-10-06",
-        "days_owed": 70
+        "days_owed": 71
       },
       {
         "id": 122,
@@ -1632,7 +1652,7 @@
         "category": "song",
         "work_title": "《鸣潮》2.4版本歌曲",
         "first_promised_date": "2026-10-18",
-        "days_owed": 58
+        "days_owed": 59
       },
       {
         "id": 121,
@@ -1642,7 +1662,7 @@
         "category": "stream_plan",
         "work_title": "不同风格歌曲主题直播",
         "first_promised_date": "2026-10-19",
-        "days_owed": 57
+        "days_owed": 58
       },
       {
         "id": 76,
@@ -1652,7 +1672,7 @@
         "category": "song",
         "work_title": "爱很简单",
         "first_promised_date": "2026-11-03",
-        "days_owed": 42
+        "days_owed": 43
       },
       {
         "id": 119,
@@ -1662,7 +1682,7 @@
         "category": "song",
         "work_title": "夜车",
         "first_promised_date": "2026-11-05",
-        "days_owed": 40
+        "days_owed": 41
       },
       {
         "id": 120,
@@ -1672,6 +1692,16 @@
         "category": "song",
         "work_title": "季候风",
         "first_promised_date": "2026-11-05",
+        "days_owed": 41
+      },
+      {
+        "id": 1862,
+        "members": [
+          "思诺"
+        ],
+        "category": "song",
+        "work_title": "吉他弹唱",
+        "first_promised_date": "2026-11-06",
         "days_owed": 40
       },
       {
@@ -1682,7 +1712,7 @@
         "category": "stream_plan",
         "work_title": "笛子回（笛子弹唱回）",
         "first_promised_date": "2026-11-09",
-        "days_owed": 36
+        "days_owed": 37
       },
       {
         "id": 182,
@@ -1692,7 +1722,7 @@
         "category": "stream_plan",
         "work_title": "分享《影之刃零》其他结局看法",
         "first_promised_date": "2026-11-11",
-        "days_owed": 34
+        "days_owed": 35
       },
       {
         "id": 205,
@@ -1702,7 +1732,7 @@
         "category": "stream_plan",
         "work_title": "钢琴回",
         "first_promised_date": "2026-11-12",
-        "days_owed": 33
+        "days_owed": 34
       },
       {
         "id": 91,
@@ -1712,7 +1742,7 @@
         "category": "song",
         "work_title": "你的心",
         "first_promised_date": "2026-11-12",
-        "days_owed": 33
+        "days_owed": 34
       },
       {
         "id": 118,
@@ -1722,7 +1752,7 @@
         "category": "dance",
         "work_title": "MASAYUME CHASING",
         "first_promised_date": "2026-11-12",
-        "days_owed": 33
+        "days_owed": 34
       },
       {
         "id": 89,
@@ -1732,7 +1762,7 @@
         "category": "song",
         "work_title": "绝对占有相对自由",
         "first_promised_date": "2026-11-22",
-        "days_owed": 23
+        "days_owed": 24
       },
       {
         "id": 90,
@@ -1742,7 +1772,7 @@
         "category": "song",
         "work_title": "我恨明月不照我",
         "first_promised_date": "2026-11-22",
-        "days_owed": 23
+        "days_owed": 24
       },
       {
         "id": 117,
@@ -1752,7 +1782,7 @@
         "category": "stream_plan",
         "work_title": "火锅回",
         "first_promised_date": "2026-11-27",
-        "days_owed": 18
+        "days_owed": 19
       },
       {
         "id": 116,
@@ -1762,7 +1792,7 @@
         "category": "song",
         "work_title": "剑匣破",
         "first_promised_date": "2026-11-29",
-        "days_owed": 16
+        "days_owed": 17
       },
       {
         "id": 115,
@@ -1772,7 +1802,7 @@
         "category": "song",
         "work_title": "Lonely Christmas",
         "first_promised_date": "2026-12-02",
-        "days_owed": 13
+        "days_owed": 14
       },
       {
         "id": 88,
@@ -1782,7 +1812,7 @@
         "category": "stream_plan",
         "work_title": "恐怖游戏回",
         "first_promised_date": "2026-12-03",
-        "days_owed": 12
+        "days_owed": 13
       },
       {
         "id": 192,
@@ -1792,7 +1822,7 @@
         "category": "song",
         "work_title": "大人中、瘦子、独上C楼",
         "first_promised_date": "2026-12-05",
-        "days_owed": 10
+        "days_owed": 11
       },
       {
         "id": 114,
@@ -1802,7 +1832,7 @@
         "category": "song",
         "work_title": "游仙",
         "first_promised_date": "2026-12-09",
-        "days_owed": 6
+        "days_owed": 7
       },
       {
         "id": 113,
@@ -1812,7 +1842,7 @@
         "category": "stream_plan",
         "work_title": "不唱完20首歌不下播挑战",
         "first_promised_date": "2026-12-11",
-        "days_owed": 4
+        "days_owed": 5
       },
       {
         "id": 204,
@@ -1822,7 +1852,7 @@
         "category": "dance",
         "work_title": "MOTTAI（宅舞）",
         "first_promised_date": "2026-12-11",
-        "days_owed": 4
+        "days_owed": 5
       },
       {
         "id": 206,
@@ -1832,7 +1862,7 @@
         "category": "other",
         "work_title": "机箱小手办照片",
         "first_promised_date": "2026-12-12",
-        "days_owed": 3
+        "days_owed": 4
       },
       {
         "id": 208,
@@ -1842,10 +1872,10 @@
         "category": "stream_plan",
         "work_title": "re小作文与生日会等经典直播回",
         "first_promised_date": "2026-12-12",
-        "days_owed": 3
+        "days_owed": 4
       }
     ],
-    "generated_at": "2026-12-15T11:25:19Z"
+    "generated_at": "2026-12-16T04:32:51Z"
   },
   "announcements": [
     {
@@ -1873,10 +1903,10 @@
       "date": "2026-12-15",
       "pinned": false,
       "active": true,
-      "content": "记账本支持点击卡片查看前后实时字幕上下文，也可通过顶部「字幕检索」前往《枝江数据库》搜全量直播原话。"
+      "content": "找不到账可点击顶部「字幕检索」进行搜索，记账本项目仍不算成熟，数据库（字幕检索）网站已经完备！"
     }
   ],
-  "total": 283,
+  "total": 286,
   "items": [
     {
       "id": 208,
@@ -1896,7 +1926,7 @@
       "first_promised_date": "2026-12-12",
       "last_mentioned_date": "2026-12-12",
       "fulfilled_date": "",
-      "days_owed": 3,
+      "days_owed": 4,
       "days_to_fulfill": null,
       "summary": "在RERE首播突击中，弹幕询问之后是否还会re其他经典直播（如小作文回、生日会、健身环等），嘉然回应“可以哦，可以哦”。",
       "note": "评论区补充催账",
@@ -2121,7 +2151,7 @@
       "first_promised_date": "2026-12-12",
       "last_mentioned_date": "2026-12-12",
       "fulfilled_date": "",
-      "days_owed": 3,
+      "days_owed": 4,
       "days_to_fulfill": null,
       "summary": "弹幕催账“之前说好的机箱手办还没有拍给糖糖看”，嘉然口头形容了白色带灯展示盒与盲盒小手办，尚未拍照分享。",
       "note": "评论区补充催账",
@@ -2303,7 +2333,7 @@
       "first_promised_date": "2026-12-11",
       "last_mentioned_date": "2026-12-11",
       "fulfilled_date": "",
-      "days_owed": 4,
+      "days_owed": 5,
       "days_to_fulfill": null,
       "summary": "生日会后日谈聊到学舞经历时，心宜看到弹幕提到宅舞，主动表示可以欠一个宅舞并让观众帮忙记一下。",
       "note": "",
@@ -2489,7 +2519,7 @@
       "first_promised_date": "2026-12-11",
       "last_mentioned_date": "2026-12-11",
       "fulfilled_date": "",
-      "days_owed": 4,
+      "days_owed": 5,
       "days_to_fulfill": null,
       "summary": "思诺主动立下Flag并让粉丝记账，承诺下次直播一定要唱完20首歌才下播。",
       "note": "",
@@ -2682,7 +2712,7 @@
       "first_promised_date": "2026-12-09",
       "last_mentioned_date": "2026-12-09",
       "fulfilled_date": "",
-      "days_owed": 6,
+      "days_owed": 7,
       "days_to_fulfill": null,
       "summary": "心宜清唱一首含“月色初上，蝉鸣正闹”歌词的歌曲时忘词（心宜生日原创应援曲《游仙》），主动提议先记个账，以后2D直播时唱一唱。",
       "note": "",
@@ -2892,7 +2922,7 @@
       "first_promised_date": "2026-12-05",
       "last_mentioned_date": "2026-12-05",
       "fulfilled_date": "",
-      "days_owed": 10,
+      "days_owed": 11,
       "days_to_fulfill": null,
       "summary": "思诺答应学粉丝点播的R&B歌曲，表示一共欠三首并自己先记下账，保证一定会学不会赖账。",
       "note": "",
@@ -3145,7 +3175,7 @@
       "first_promised_date": "2026-12-03",
       "last_mentioned_date": "2026-12-03",
       "fulfilled_date": "",
-      "days_owed": 12,
+      "days_owed": 13,
       "days_to_fulfill": null,
       "summary": "乃琳重提此前欠下的恐怖游戏回，表示目前没找到合适游戏，商量先用恐怖电影回过渡，有合适游戏再把恐怖游戏回抬上来。",
       "note": "",
@@ -3458,7 +3488,7 @@
       "first_promised_date": "2026-12-02",
       "last_mentioned_date": "2026-12-02",
       "fulfilled_date": "",
-      "days_owed": 13,
+      "days_owed": 14,
       "days_to_fulfill": null,
       "summary": "聊到圣诞节目排期不够唱歌，粉丝点歌粤语版《Lonely Christmas》，乃琳答应先记账以后唱。",
       "note": "",
@@ -3644,7 +3674,7 @@
       "first_promised_date": "2026-11-29",
       "last_mentioned_date": "2026-11-29",
       "fulfilled_date": "",
-      "days_owed": 16,
+      "days_owed": 17,
       "days_to_fulfill": null,
       "summary": "粉丝点了一首含说唱、武侠风（思诺还提到会加戏腔）的歌曲《剑匣破》，思诺觉得旋律没问题并确认已记账，嘱咐小记账员记得提醒自己。",
       "note": "",
@@ -3825,7 +3855,7 @@
       "first_promised_date": "2026-11-27",
       "last_mentioned_date": "2026-11-27",
       "fulfilled_date": "",
-      "days_owed": 18,
+      "days_owed": 19,
       "days_to_fulfill": null,
       "summary": "聊到吃泡面的小锅时，弹幕提议来个火锅回，嘉然答应“下次再开个火锅回，收到收到”并接受记账。",
       "note": "",
@@ -4024,7 +4054,7 @@
       "first_promised_date": "2026-11-22",
       "last_mentioned_date": "2026-11-22",
       "fulfilled_date": "",
-      "days_owed": 23,
+      "days_owed": 24,
       "days_to_fulfill": null,
       "summary": "粉丝点歌《我恨明月不照我》，思诺透露这首歌自己已经录完了。",
       "note": "",
@@ -4305,7 +4335,7 @@
       "first_promised_date": "2026-11-22",
       "last_mentioned_date": "2026-11-22",
       "fulfilled_date": "",
-      "days_owed": 23,
+      "days_owed": 24,
       "days_to_fulfill": null,
       "summary": "粉丝点歌《绝对占有相对自由》，思诺明确承诺一定会唱给大家听。",
       "note": "",
@@ -4589,7 +4619,7 @@
       "first_promised_date": "2026-11-12",
       "last_mentioned_date": "2026-11-12",
       "fulfilled_date": "",
-      "days_owed": 33,
+      "days_owed": 34,
       "days_to_fulfill": null,
       "summary": "嘉然在《能不能给我一首歌的时间》3D歌回中回应弹幕催债，确认“努力学习中会有钢琴回的，这之前不就欠下了吗，只是一直在练习中”。",
       "note": "评论区补充催账",
@@ -4804,7 +4834,7 @@
       "first_promised_date": "2026-11-12",
       "last_mentioned_date": "2026-11-12",
       "fulfilled_date": "",
-      "days_owed": 33,
+      "days_owed": 34,
       "days_to_fulfill": null,
       "summary": "粉丝点舞希望嘉然复刻一支很久没跳的宅舞（字幕识别为“MASAYUME CHASING”），嘉然答应先收下记账。",
       "note": "",
@@ -5021,7 +5051,7 @@
       "first_promised_date": "2026-11-12",
       "last_mentioned_date": "2026-11-12",
       "fulfilled_date": "",
-      "days_owed": 33,
+      "days_owed": 34,
       "days_to_fulfill": null,
       "summary": "嘉然唱完《你的心》后遗憾表示中间唱错一句旋律导致空了两个字，答应下次再给大家重唱一遍。",
       "note": "",
@@ -5213,7 +5243,7 @@
       "first_promised_date": "2026-11-11",
       "last_mentioned_date": "2026-11-11",
       "fulfilled_date": "",
-      "days_owed": 34,
+      "days_owed": 35,
       "days_to_fulfill": null,
       "summary": "《影之刃零》完结后，粉丝询问其他结局，乃琳表示可能会私下看完并记下感想，等之后突击直播时和大家分享。",
       "note": "",
@@ -5402,7 +5432,7 @@
       "first_promised_date": "2026-11-09",
       "last_mentioned_date": "2026-11-11",
       "fulfilled_date": "",
-      "days_owed": 36,
+      "days_owed": 37,
       "days_to_fulfill": null,
       "summary": "嘉然透露买了一把笛子“等我大功告成将来吹给你们听”，后续又被弹幕追问“笛子弹唱回呢”，笑称“这波一场欠的越来越多哈”。",
       "note": "评论区补充催账",
@@ -5892,6 +5922,1079 @@
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T01:48:54Z",
       "updated_at": "2026-12-15T01:48:54Z"
+    },
+    {
+      "id": 1862,
+      "members": [
+        "思诺"
+      ],
+      "members_key": "思诺",
+      "category": "song",
+      "work_title": "吉他弹唱",
+      "work_aliases": [
+        "吉他弹唱回",
+        "吉他即兴弹唱"
+      ],
+      "status": "owed",
+      "promise_strength": "firm",
+      "first_promised_date": "2026-11-06",
+      "last_mentioned_date": "2026-11-23",
+      "fulfilled_date": "",
+      "days_owed": 40,
+      "days_to_fulfill": null,
+      "summary": "思诺决定报吉他班练习即兴弹唱，答应粉丝“期待你的弹唱会”并承诺把第一次弹唱留给小海诺；随后又在电台透露灵机一动想练一首吉他弹唱录给单曲二创创作者听。",
+      "note": "",
+      "tags": [
+        "吉他",
+        "弹唱"
+      ],
+      "source_type": "manual",
+      "confidence": 1.0,
+      "is_public": true,
+      "mention_count": 4,
+      "mentions": [
+        {
+          "id": 2055,
+          "item_id": 1862,
+          "candidate_id": null,
+          "mention_type": "origin",
+          "bvid": "BV1HV4q6VEMj",
+          "page": 1,
+          "start_sec": 5425.0,
+          "end_sec": 5440.0,
+          "pub_date": "2026-11-06",
+          "up_name": "思诺",
+          "speaker_name": "思诺",
+          "video_title": "【直播回放】【2D】来听诺宝的新单曲吧 2026年11月06日16点场",
+          "quote": "（前面提到准备报吉他班练即兴弹唱）期待你的弹唱会好吗？好的，我一定会把这事儿办的",
+          "context_snapshot": [
+            {
+              "t": 5395.83,
+              "speaker": "思诺",
+              "text": "认错就认错了呗",
+              "is_hit": false
+            },
+            {
+              "t": 5396.79,
+              "speaker": "思诺",
+              "text": "没事的啊呵呵",
+              "is_hit": false
+            },
+            {
+              "t": 5399.05,
+              "speaker": "思诺",
+              "text": "那大概率不会啊",
+              "is_hit": false
+            },
+            {
+              "t": 5400.51,
+              "speaker": "思诺",
+              "text": "但是如果真的哪天嗯",
+              "is_hit": false
+            },
+            {
+              "t": 5403.55,
+              "speaker": "思诺",
+              "text": "哪天要是真的认错了",
+              "is_hit": false
+            },
+            {
+              "t": 5405.05,
+              "speaker": "思诺",
+              "text": "想要你理由都找好了是吗",
+              "is_hit": false
+            },
+            {
+              "t": 5407.87,
+              "speaker": "思诺",
+              "text": "是的呀",
+              "is_hit": false
+            },
+            {
+              "t": 5408.81,
+              "speaker": "思诺",
+              "text": "不至于吧",
+              "is_hit": false
+            },
+            {
+              "t": 5410.11,
+              "speaker": "思诺",
+              "text": "我不至于把把琵琶认真吉他吧",
+              "is_hit": false
+            },
+            {
+              "t": 5414.13,
+              "speaker": "思诺",
+              "text": "不是吧",
+              "is_hit": false
+            },
+            {
+              "t": 5414.85,
+              "speaker": "思诺",
+              "text": "把琵琶认真吉他吧",
+              "is_hit": false
+            },
+            {
+              "t": 5418.49,
+              "speaker": "思诺",
+              "text": "不是吧",
+              "is_hit": false
+            },
+            {
+              "t": 5419.05,
+              "speaker": "思诺",
+              "text": "我我我没那么笨的啊",
+              "is_hit": false
+            },
+            {
+              "t": 5425.94,
+              "speaker": "思诺",
+              "text": "期待你的弹唱会好吗",
+              "is_hit": true
+            },
+            {
+              "t": 5427.71,
+              "speaker": "思诺",
+              "text": "好的",
+              "is_hit": true
+            },
+            {
+              "t": 5428.73,
+              "speaker": "思诺",
+              "text": "我一会把当事儿办的嗯",
+              "is_hit": true
+            },
+            {
+              "t": 5432.06,
+              "speaker": "思诺",
+              "text": "觉得能弹一个乐器",
+              "is_hit": true
+            },
+            {
+              "t": 5434.32,
+              "speaker": "思诺",
+              "text": "然后",
+              "is_hit": true
+            },
+            {
+              "t": 5437.78,
+              "speaker": "思诺",
+              "text": "再唱唱歌",
+              "is_hit": true
+            },
+            {
+              "t": 5439.22,
+              "speaker": "思诺",
+              "text": "我觉得这个这个画面我想象了一下",
+              "is_hit": true
+            },
+            {
+              "t": 5442.06,
+              "speaker": "思诺",
+              "text": "应觉得应该还蛮美好的吧",
+              "is_hit": false
+            },
+            {
+              "t": 5445.94,
+              "speaker": "思诺",
+              "text": "会有一种非常放松",
+              "is_hit": false
+            },
+            {
+              "t": 5449.7,
+              "speaker": "思诺",
+              "text": "然后很亲密的感觉",
+              "is_hit": false
+            },
+            {
+              "t": 5453.34,
+              "speaker": "思诺",
+              "text": "胡思乱想",
+              "is_hit": false
+            },
+            {
+              "t": 5454.18,
+              "speaker": "思诺",
+              "text": "♪ 如果能长出翅膀 ♪",
+              "is_hit": false
+            },
+            {
+              "t": 5455.9,
+              "speaker": "思诺",
+              "text": "♪ 有无限的力量 ♪",
+              "is_hit": false
+            },
+            {
+              "t": 5457.26,
+              "speaker": "其他/原声",
+              "text": "♪ 跨越思念的狼一样 ♪",
+              "is_hit": false
+            },
+            {
+              "t": 5459.06,
+              "speaker": "思诺",
+              "text": "♪ 两歌声飞向我 ♪",
+              "is_hit": false
+            },
+            {
+              "t": 5460.09,
+              "speaker": "思诺",
+              "text": "不要求自己练的有多厉害啊",
+              "is_hit": false
+            },
+            {
+              "t": 5462.79,
+              "speaker": "思诺",
+              "text": "这个敏感觉要很久才能上诶",
+              "is_hit": false
+            },
+            {
+              "t": 5465.24,
+              "speaker": "思诺",
+              "text": "没有啊",
+              "is_hit": false
+            },
+            {
+              "t": 5465.96,
+              "speaker": "思诺",
+              "text": "我马上我就要付钱了",
+              "is_hit": false
+            },
+            {
+              "t": 5468.74,
+              "speaker": "思诺",
+              "text": "我试完课以后",
+              "is_hit": false
+            }
+          ],
+          "created_at": "2026-12-16T04:31:57Z",
+          "bili_url": "https://www.bilibili.com/video/BV1HV4q6VEMj/?t=5423"
+        },
+        {
+          "id": 2056,
+          "item_id": 1862,
+          "candidate_id": null,
+          "mention_type": "progress",
+          "bvid": "BV1jQWy6SEM2",
+          "page": 1,
+          "start_sec": 853.0,
+          "end_sec": 865.0,
+          "pub_date": "2026-11-11",
+          "up_name": "思诺",
+          "speaker_name": "思诺",
+          "video_title": "【直播回放】【突击】其实是有人播！ 2026年11月11日15点场",
+          "quote": "我要把这个弹唱留着给小海诺听，就第一次弹唱，在这么多人面前弹唱要留给小海诺",
+          "context_snapshot": [
+            {
+              "t": 827.4,
+              "speaker": "思诺",
+              "text": "你就那你就说你学吉他呗",
+              "is_hit": false
+            },
+            {
+              "t": 829.16,
+              "speaker": "思诺",
+              "text": "是是是",
+              "is_hit": false
+            },
+            {
+              "t": 829.52,
+              "speaker": "思诺",
+              "text": "我就这么跟他说的",
+              "is_hit": false
+            },
+            {
+              "t": 830.58,
+              "speaker": "思诺",
+              "text": "我说我学吉他嗯",
+              "is_hit": false
+            },
+            {
+              "t": 836.02,
+              "speaker": "思诺",
+              "text": "就这么跟他讲",
+              "is_hit": false
+            },
+            {
+              "t": 838.58,
+              "speaker": "思诺",
+              "text": "不想聊天嗯",
+              "is_hit": false
+            },
+            {
+              "t": 842.3,
+              "speaker": "思诺",
+              "text": "不想说话",
+              "is_hit": false
+            },
+            {
+              "t": 843.64,
+              "speaker": "思诺",
+              "text": "我是一个很高冷的人",
+              "is_hit": false
+            },
+            {
+              "t": 853.82,
+              "speaker": "思诺",
+              "text": "我要把这个弹唱留着给小诺听",
+              "is_hit": true
+            },
+            {
+              "t": 857.36,
+              "speaker": "思诺",
+              "text": "给小诺看嗯",
+              "is_hit": true
+            },
+            {
+              "t": 858.86,
+              "speaker": "思诺",
+              "text": "就第一次弹唱啊",
+              "is_hit": true
+            },
+            {
+              "t": 860.24,
+              "speaker": "思诺",
+              "text": "在这么多人面前弹唱要留给留给留给小诺嗯",
+              "is_hit": true
+            },
+            {
+              "t": 865.54,
+              "speaker": "思诺",
+              "text": "这才是我的小小巧思",
+              "is_hit": true
+            },
+            {
+              "t": 867.22,
+              "speaker": "思诺",
+              "text": "这样子",
+              "is_hit": false
+            },
+            {
+              "t": 873.66,
+              "speaker": "思诺",
+              "text": "呵呵清冷玉洁",
+              "is_hit": false
+            },
+            {
+              "t": 875.58,
+              "speaker": "思诺",
+              "text": "哼是的",
+              "is_hit": false
+            },
+            {
+              "t": 881.08,
+              "speaker": "思诺",
+              "text": "好感动啊",
+              "is_hit": false
+            },
+            {
+              "t": 883.94,
+              "speaker": "思诺",
+              "text": "你可以上课吗",
+              "is_hit": false
+            },
+            {
+              "t": 885.26,
+              "speaker": "思诺",
+              "text": "打手语吗",
+              "is_hit": false
+            },
+            {
+              "t": 885.78,
+              "speaker": "思诺",
+              "text": "哎不是说话还是可以说的啊",
+              "is_hit": false
+            },
+            {
+              "t": 887.36,
+              "speaker": "思诺",
+              "text": "啊哼我就跟他讲",
+              "is_hit": false
+            },
+            {
+              "t": 891.61,
+              "speaker": "思诺",
+              "text": "我就说哎这里一直练不好",
+              "is_hit": false
+            },
+            {
+              "t": 894.21,
+              "speaker": "思诺",
+              "text": "怎么怎么练啊",
+              "is_hit": false
+            },
+            {
+              "t": 894.85,
+              "speaker": "思诺",
+              "text": "怎么之类的",
+              "is_hit": false
+            }
+          ],
+          "created_at": "2026-12-16T04:31:57Z",
+          "bili_url": "https://www.bilibili.com/video/BV1jQWy6SEM2/?t=851"
+        },
+        {
+          "id": 2057,
+          "item_id": 1862,
+          "candidate_id": null,
+          "mention_type": "remind",
+          "bvid": "BV1jQWy6SEM2",
+          "page": 1,
+          "start_sec": 3636.0,
+          "end_sec": 3646.0,
+          "pub_date": "2026-11-11",
+          "up_name": "思诺",
+          "speaker_name": "思诺",
+          "video_title": "【直播回放】【突击】其实是有人播！ 2026年11月11日15点场",
+          "quote": "哎呦我学吉他，我能给你弹唱啊，我只出个弹唱给你听听",
+          "context_snapshot": [
+            {
+              "t": 3606.06,
+              "speaker": "思诺",
+              "text": "还是交给坨坨专业的人来干专业的事",
+              "is_hit": false
+            },
+            {
+              "t": 3609.9,
+              "speaker": "其他/原声",
+              "text": "♪ 共长河嗯 ♪",
+              "is_hit": false
+            },
+            {
+              "t": 3612.49,
+              "speaker": "思诺",
+              "text": "因为我听老歌呀",
+              "is_hit": false
+            },
+            {
+              "t": 3614.15,
+              "speaker": "思诺",
+              "text": "听那种人声啊",
+              "is_hit": false
+            },
+            {
+              "t": 3615.45,
+              "speaker": "思诺",
+              "text": "vocal比较多",
+              "is_hit": false
+            },
+            {
+              "t": 3616.55,
+              "speaker": "思诺",
+              "text": "所以有的时候其实30秒这种重整个听感的其实不太适合",
+              "is_hit": false
+            },
+            {
+              "t": 3623.2,
+              "speaker": "思诺",
+              "text": "因为我会重人声",
+              "is_hit": false
+            },
+            {
+              "t": 3624.96,
+              "speaker": "思诺",
+              "text": "然后整个歌的伴奏可能相对于比例会调的没有那么好",
+              "is_hit": false
+            },
+            {
+              "t": 3628.88,
+              "speaker": "思诺",
+              "text": "嗯拜拜",
+              "is_hit": false
+            },
+            {
+              "t": 3631.3,
+              "speaker": "思诺",
+              "text": "所以我简简单单混一下这个晚安曲还行啊",
+              "is_hit": false
+            },
+            {
+              "t": 3635.12,
+              "speaker": "思诺",
+              "text": "投稿还是算了",
+              "is_hit": true
+            },
+            {
+              "t": 3636.98,
+              "speaker": "思诺",
+              "text": "要不先别学吉他了了",
+              "is_hit": true
+            },
+            {
+              "t": 3638.5,
+              "speaker": "思诺",
+              "text": "学混音呢",
+              "is_hit": true
+            },
+            {
+              "t": 3639.26,
+              "speaker": "思诺",
+              "text": "哎呦我学吉他",
+              "is_hit": true
+            },
+            {
+              "t": 3641.34,
+              "speaker": "思诺",
+              "text": "我能给你弹唱啊",
+              "is_hit": true
+            },
+            {
+              "t": 3643.14,
+              "speaker": "思诺",
+              "text": "是不是啊",
+              "is_hit": true
+            },
+            {
+              "t": 3643.98,
+              "speaker": "思诺",
+              "text": "我只出个弹唱给你听听",
+              "is_hit": true
+            },
+            {
+              "t": 3645.78,
+              "speaker": "思诺",
+              "text": "你看看",
+              "is_hit": true
+            },
+            {
+              "t": 3646.7,
+              "speaker": "其他/原声",
+              "text": "嘻",
+              "is_hit": true
+            },
+            {
+              "t": 3647.36,
+              "speaker": "其他/原声",
+              "text": "拜拜了",
+              "is_hit": false
+            },
+            {
+              "t": 3648.63,
+              "speaker": "思诺",
+              "text": "拜拜了",
+              "is_hit": false
+            },
+            {
+              "t": 3649.41,
+              "speaker": "思诺",
+              "text": "走了",
+              "is_hit": false
+            },
+            {
+              "t": 3649.95,
+              "speaker": "思诺",
+              "text": "不辛苦",
+              "is_hit": false
+            },
+            {
+              "t": 3650.89,
+              "speaker": "思诺",
+              "text": "上课加油",
+              "is_hit": false
+            },
+            {
+              "t": 3652.25,
+              "speaker": "思诺",
+              "text": "晚安记得好好吃饭",
+              "is_hit": false
+            },
+            {
+              "t": 3653.69,
+              "speaker": "思诺",
+              "text": "注意保暖",
+              "is_hit": false
+            },
+            {
+              "t": 3654.37,
+              "speaker": "思诺",
+              "text": "好的哦",
+              "is_hit": false
+            },
+            {
+              "t": 3655.01,
+              "speaker": "思诺",
+              "text": "拜拜拜拜",
+              "is_hit": false
+            },
+            {
+              "t": 3656.47,
+              "speaker": "思诺",
+              "text": "跟我拜拜吧",
+              "is_hit": false
+            },
+            {
+              "t": 3660.95,
+              "speaker": "思诺",
+              "text": "拜拜",
+              "is_hit": false
+            },
+            {
+              "t": 3662.8,
+              "speaker": "思诺",
+              "text": "再给你挥一首",
+              "is_hit": false
+            },
+            {
+              "t": 3663.68,
+              "speaker": "思诺",
+              "text": "我听到了吗",
+              "is_hit": false
+            },
+            {
+              "t": 3664.78,
+              "speaker": "思诺",
+              "text": "嘿嘿嗨嗨",
+              "is_hit": false
+            }
+          ],
+          "created_at": "2026-12-16T04:31:57Z",
+          "bili_url": "https://www.bilibili.com/video/BV1jQWy6SEM2/?t=3634"
+        },
+        {
+          "id": 2058,
+          "item_id": 1862,
+          "candidate_id": null,
+          "mention_type": "progress",
+          "bvid": "BV1pGyDzVEjh",
+          "page": 1,
+          "start_sec": 6402.0,
+          "end_sec": 6496.0,
+          "pub_date": "2026-11-23",
+          "up_name": "思诺",
+          "speaker_name": "思诺",
+          "video_title": "【直播回放】【电台】下班了吗下课了吗 2026年11月23日17点场",
+          "quote": "蛮期待到时候吉他弹唱给大家听的……当时脑子里面就灵机一动，我说哎那要不我给他们弹唱一个吧，我要学吉他，学一首吉他录给他们听",
+          "context_snapshot": [
+            {
+              "t": 6377.27,
+              "speaker": "思诺",
+              "text": "指弹和玄幻",
+              "is_hit": false
+            },
+            {
+              "t": 6378.99,
+              "speaker": "思诺",
+              "text": "其实超简单的",
+              "is_hit": false
+            },
+            {
+              "t": 6380.35,
+              "speaker": "思诺",
+              "text": "下次可以给你出教程",
+              "is_hit": false
+            },
+            {
+              "t": 6381.53,
+              "speaker": "思诺",
+              "text": "真的吗",
+              "is_hit": false
+            },
+            {
+              "t": 6382.03,
+              "speaker": "思诺",
+              "text": "有你的地方大家可以出一下",
+              "is_hit": false
+            },
+            {
+              "t": 6384.14,
+              "speaker": "思诺",
+              "text": "有你的地方的这个谱子哦",
+              "is_hit": false
+            },
+            {
+              "t": 6386.34,
+              "speaker": "思诺",
+              "text": "我学一学嘶菜就多练似的",
+              "is_hit": false
+            },
+            {
+              "t": 6391.76,
+              "speaker": "思诺",
+              "text": "摁不响就多多摁",
+              "is_hit": false
+            },
+            {
+              "t": 6394.21,
+              "speaker": "思诺",
+              "text": "这样就能按响了",
+              "is_hit": false
+            },
+            {
+              "t": 6397.57,
+              "speaker": "思诺",
+              "text": "当当当当当当当当当当当有感受",
+              "is_hit": false
+            },
+            {
+              "t": 6402.67,
+              "speaker": "思诺",
+              "text": "我还是蛮期待的",
+              "is_hit": true
+            },
+            {
+              "t": 6404.31,
+              "speaker": "思诺",
+              "text": "蛮期待到时候吉他弹唱给大家听的",
+              "is_hit": true
+            },
+            {
+              "t": 6408.06,
+              "speaker": "思诺",
+              "text": "我你知道吗",
+              "is_hit": true
+            },
+            {
+              "t": 6409.14,
+              "speaker": "思诺",
+              "text": "我这个这次那个单曲二创",
+              "is_hit": true
+            },
+            {
+              "t": 6411.9,
+              "speaker": "思诺",
+              "text": "我甚至有想过那个呃前前几名的",
+              "is_hit": true
+            },
+            {
+              "t": 6420.12,
+              "speaker": "思诺",
+              "text": "不是会要选十个吧",
+              "is_hit": true
+            },
+            {
+              "t": 6421.8,
+              "speaker": "思诺",
+              "text": "好像是我说哎那这个要排什么",
+              "is_hit": true
+            },
+            {
+              "t": 6425.37,
+              "speaker": "思诺",
+              "text": "123456789十吗",
+              "is_hit": true
+            },
+            {
+              "t": 6426.65,
+              "speaker": "思诺",
+              "text": "他说然后后面才才才才妥",
+              "is_hit": true
+            },
+            {
+              "t": 6429.6,
+              "speaker": "其他/原声",
+              "text": "姐才跟我讲",
+              "is_hit": true
+            },
+            {
+              "t": 6430.16,
+              "speaker": "思诺",
+              "text": "说哦这个不要不要就是选十个就好了啊",
+              "is_hit": true
+            },
+            {
+              "t": 6433.3,
+              "speaker": "思诺",
+              "text": "没有什么前后这个排名之分呢",
+              "is_hit": true
+            },
+            {
+              "t": 6436.0,
+              "speaker": "思诺",
+              "text": "我说哦哦哦我说对不起啊",
+              "is_hit": true
+            },
+            {
+              "t": 6437.68,
+              "speaker": "思诺",
+              "text": "我不知道没有干过这个这个哈哈你",
+              "is_hit": true
+            },
+            {
+              "t": 6440.64,
+              "speaker": "思诺",
+              "text": "你不要不要介意啊",
+              "is_hit": true
+            },
+            {
+              "t": 6442.02,
+              "speaker": "思诺",
+              "text": "我当时脑子里面就灵机一动",
+              "is_hit": true
+            },
+            {
+              "t": 6443.98,
+              "speaker": "思诺",
+              "text": "你不要灵机一动",
+              "is_hit": true
+            },
+            {
+              "t": 6445.0,
+              "speaker": "思诺",
+              "text": "我害怕",
+              "is_hit": true
+            },
+            {
+              "t": 6447.91,
+              "speaker": "思诺",
+              "text": "你们没干过吗",
+              "is_hit": true
+            },
+            {
+              "t": 6449.35,
+              "speaker": "思诺",
+              "text": "对不起嘛",
+              "is_hit": true
+            },
+            {
+              "t": 6450.35,
+              "speaker": "思诺",
+              "text": "不晓得呀",
+              "is_hit": true
+            },
+            {
+              "t": 6451.35,
+              "speaker": "思诺",
+              "text": "不晓得你想搞事是吧",
+              "is_hit": true
+            },
+            {
+              "t": 6453.67,
+              "speaker": "思诺",
+              "text": "你又没有",
+              "is_hit": true
+            },
+            {
+              "t": 6454.63,
+              "speaker": "思诺",
+              "text": "我想过",
+              "is_hit": true
+            },
+            {
+              "t": 6456.01,
+              "speaker": "思诺",
+              "text": "我说哎那要不我给他们弹唱一个吧",
+              "is_hit": true
+            },
+            {
+              "t": 6460.45,
+              "speaker": "思诺",
+              "text": "因为当时托姐先告诉我时间",
+              "is_hit": true
+            },
+            {
+              "t": 6463.04,
+              "speaker": "思诺",
+              "text": "说可以截止到什么",
+              "is_hit": true
+            },
+            {
+              "t": 6464.54,
+              "speaker": "思诺",
+              "text": "12月中还是12月底这样子",
+              "is_hit": true
+            },
+            {
+              "t": 6466.58,
+              "speaker": "思诺",
+              "text": "我说那我能给他们弹唱吗",
+              "is_hit": true
+            },
+            {
+              "t": 6469.04,
+              "speaker": "思诺",
+              "text": "他是你想啥弹唱啊",
+              "is_hit": true
+            },
+            {
+              "t": 6471.14,
+              "speaker": "思诺",
+              "text": "驼姐那一脸踌躇的这个样子",
+              "is_hit": true
+            },
+            {
+              "t": 6473.26,
+              "speaker": "思诺",
+              "text": "看你到底又要干啥哈哈",
+              "is_hit": true
+            },
+            {
+              "t": 6475.51,
+              "speaker": "思诺",
+              "text": "我说我满满满脸写着",
+              "is_hit": true
+            },
+            {
+              "t": 6478.85,
+              "speaker": "思诺",
+              "text": "我有小点",
+              "is_hit": true
+            },
+            {
+              "t": 6479.71,
+              "speaker": "思诺",
+              "text": "我有我有新点子",
+              "is_hit": true
+            },
+            {
+              "t": 6480.89,
+              "speaker": "思诺",
+              "text": "你要听一下吗",
+              "is_hit": true
+            },
+            {
+              "t": 6482.23,
+              "speaker": "思诺",
+              "text": "然后哈哈呵呵",
+              "is_hit": true
+            },
+            {
+              "t": 6484.84,
+              "speaker": "思诺",
+              "text": "然后同学特别苦啊",
+              "is_hit": true
+            },
+            {
+              "t": 6486.58,
+              "speaker": "思诺",
+              "text": "他说啊哎呀你要干啥",
+              "is_hit": true
+            },
+            {
+              "t": 6488.94,
+              "speaker": "思诺",
+              "text": "你要干啥",
+              "is_hit": true
+            },
+            {
+              "t": 6490.24,
+              "speaker": "思诺",
+              "text": "我说嘿我说要在我要学吉他",
+              "is_hit": true
+            },
+            {
+              "t": 6493.16,
+              "speaker": "思诺",
+              "text": "我要学吉他",
+              "is_hit": true
+            },
+            {
+              "t": 6494.04,
+              "speaker": "思诺",
+              "text": "我能不能就是我学一首吉他",
+              "is_hit": true
+            },
+            {
+              "t": 6495.88,
+              "speaker": "思诺",
+              "text": "然后弹给他们听啊",
+              "is_hit": true
+            },
+            {
+              "t": 6496.8,
+              "speaker": "思诺",
+              "text": "他说你要弹给谁听啊",
+              "is_hit": true
+            },
+            {
+              "t": 6498.34,
+              "speaker": "思诺",
+              "text": "我说他不是要选人吗",
+              "is_hit": false
+            },
+            {
+              "t": 6499.84,
+              "speaker": "思诺",
+              "text": "要选人吗",
+              "is_hit": false
+            },
+            {
+              "t": 6500.54,
+              "speaker": "思诺",
+              "text": "我要选几个我特别喜欢的这个阿臭吗",
+              "is_hit": false
+            },
+            {
+              "t": 6503.29,
+              "speaker": "思诺",
+              "text": "我说那你咋弹给他们听呢",
+              "is_hit": false
+            },
+            {
+              "t": 6504.91,
+              "speaker": "思诺",
+              "text": "我录给他们听啊",
+              "is_hit": false
+            },
+            {
+              "t": 6505.69,
+              "speaker": "思诺",
+              "text": "我录给他们听啊",
+              "is_hit": false
+            },
+            {
+              "t": 6508.45,
+              "speaker": "思诺",
+              "text": "运动哈哈这他说这对吗",
+              "is_hit": false
+            },
+            {
+              "t": 6512.87,
+              "speaker": "思诺",
+              "text": "我说啊不可以吗",
+              "is_hit": false
+            },
+            {
+              "t": 6514.74,
+              "speaker": "思诺",
+              "text": "我想说我如果给他们听的话",
+              "is_hit": false
+            },
+            {
+              "t": 6516.7,
+              "speaker": "思诺",
+              "text": "他们会就是会很开心吧",
+              "is_hit": false
+            },
+            {
+              "t": 6518.4,
+              "speaker": "思诺",
+              "text": "这样子",
+              "is_hit": false
+            },
+            {
+              "t": 6519.46,
+              "speaker": "思诺",
+              "text": "那我小巧思",
+              "is_hit": false
+            },
+            {
+              "t": 6520.66,
+              "speaker": "思诺",
+              "text": "我有小巧思啊",
+              "is_hit": false
+            },
+            {
+              "t": 6522.5,
+              "speaker": "思诺",
+              "text": "可他说那他们会发出去的哦",
+              "is_hit": false
+            },
+            {
+              "t": 6525.78,
+              "speaker": "思诺",
+              "text": "我说什么发出去啊",
+              "is_hit": false
+            }
+          ],
+          "created_at": "2026-12-16T04:31:57Z",
+          "bili_url": "https://www.bilibili.com/video/BV1pGyDzVEjh/?t=6400"
+        }
+      ],
+      "fulfillments": [],
+      "verified_fulfillment_count": 0,
+      "unverified_fulfillment_count": 0,
+      "created_at": "2026-12-16T04:31:57Z",
+      "updated_at": "2026-12-16T04:31:57Z"
     },
     {
       "id": 183,
@@ -6513,7 +7616,7 @@
       "first_promised_date": "2026-11-05",
       "last_mentioned_date": "2026-11-05",
       "fulfilled_date": "",
-      "days_owed": 40,
+      "days_owed": 41,
       "days_to_fulfill": null,
       "summary": "粉丝问心宜会不会学《季候风》，心宜明确表示已经记账并放进要唱的歌单里了（本月生日会暂不唱）。",
       "note": "",
@@ -6712,7 +7815,7 @@
       "first_promised_date": "2026-11-05",
       "last_mentioned_date": "2026-11-05",
       "fulfilled_date": "",
-      "days_owed": 40,
+      "days_owed": 41,
       "days_to_fulfill": null,
       "summary": "秋日歌回中粉丝问《夜车》，乃琳透露已经在学了，只是觉得曲风更适合冬天或夏天深夜，这次没选，弹幕记账。",
       "note": "",
@@ -6904,7 +8007,7 @@
       "first_promised_date": "2026-11-03",
       "last_mentioned_date": "2026-11-03",
       "fulfilled_date": "",
-      "days_owed": 42,
+      "days_owed": 43,
       "days_to_fulfill": null,
       "summary": "思诺在下播前表示原本准备了一首《爱很简单》，本场不唱了，承诺下次唱给大家听。",
       "note": "",
@@ -7228,7 +8331,7 @@
       "first_promised_date": "2026-10-19",
       "last_mentioned_date": "2026-10-19",
       "fulfilled_date": "",
-      "days_owed": 57,
+      "days_owed": 58,
       "days_to_fulfill": null,
       "summary": "思诺聊完发声与流行音乐咬字后，提出以后准备一场不同风格歌曲的主题直播和大家一起讨论。",
       "note": "",
@@ -7433,7 +8536,7 @@
       "first_promised_date": "2026-10-18",
       "last_mentioned_date": "2026-10-18",
       "fulfilled_date": "",
-      "days_owed": 58,
+      "days_owed": 59,
       "days_to_fulfill": null,
       "summary": "粉丝点歌《鸣潮》2.4版本歌曲，思诺表示不唱自己都会觉得遗憾，承诺以后有机会一定会唱并确认已记账。",
       "note": "",
@@ -8140,7 +9243,7 @@
       "first_promised_date": "2026-10-06",
       "last_mentioned_date": "2026-10-06",
       "fulfilled_date": "",
-      "days_owed": 70,
+      "days_owed": 71,
       "days_to_fulfill": null,
       "summary": "粉丝提醒还有弹唱回，嘉然回应收到并表示已记在自己的小本本上。",
       "note": "",
@@ -8336,7 +9439,7 @@
       "first_promised_date": "2026-10-06",
       "last_mentioned_date": "2026-10-06",
       "fulfilled_date": "",
-      "days_owed": 70,
+      "days_owed": 71,
       "days_to_fulfill": null,
       "summary": "粉丝催开微醺电台回，嘉然表示大家催了很久，已记在专门记账的小本本上。",
       "note": "",
@@ -8535,7 +9638,7 @@
       "first_promised_date": "2026-10-06",
       "last_mentioned_date": "2026-10-06",
       "fulfilled_date": "",
-      "days_owed": 70,
+      "days_owed": 71,
       "days_to_fulfill": null,
       "summary": "粉丝询问《寄明月》是否有机会返场，嘉然表示舞蹈会考虑一下并记在自己的小本本上。",
       "note": "",
@@ -8733,7 +9836,7 @@
       "first_promised_date": "2026-09-30",
       "last_mentioned_date": "2026-09-30",
       "fulfilled_date": "",
-      "days_owed": 76,
+      "days_owed": 77,
       "days_to_fulfill": null,
       "summary": "3D直播玩《超级大负翁》未全部通关，贝拉保存当前进度并做标记，答应下次继续和贝极星一起玩。",
       "note": "",
@@ -8852,7 +9955,7 @@
       "first_promised_date": "2026-09-28",
       "last_mentioned_date": "2026-09-28",
       "fulfilled_date": "",
-      "days_owed": 78,
+      "days_owed": 79,
       "days_to_fulfill": null,
       "summary": "思诺想唱《周大侠》但现场找不到伴奏，约定下次再唱。",
       "note": "",
@@ -9081,7 +10184,7 @@
       "first_promised_date": "2026-09-28",
       "last_mentioned_date": "2026-09-28",
       "fulfilled_date": "",
-      "days_owed": 78,
+      "days_owed": 79,
       "days_to_fulfill": null,
       "summary": "在九宫格唱歌挑战中，思诺答应下次“音综”直播时挑战演唱变速版《差不多姑娘》，并明确表示记账。",
       "note": "",
@@ -9310,7 +10413,7 @@
       "first_promised_date": "2026-09-25",
       "last_mentioned_date": "2026-09-25",
       "fulfilled_date": "",
-      "days_owed": 81,
+      "days_owed": 82,
       "days_to_fulfill": null,
       "summary": "贝拉聊到一款双人共同画爱心的绘画软件，表示以后可以邀请贝极星或双播时一起玩，并立刻记进备忘录作为企划素材。",
       "note": "",
@@ -9471,7 +10574,7 @@
       "first_promised_date": "2026-09-22",
       "last_mentioned_date": "2026-09-22",
       "fulfilled_date": "",
-      "days_owed": 84,
+      "days_owed": 85,
       "days_to_fulfill": null,
       "summary": "粉丝在歌回中问有没有《推开世界的门》，思诺表示自己也很喜欢，今天没有但以后一定会有。",
       "note": "",
@@ -9765,7 +10868,7 @@
       "first_promised_date": "2026-09-19",
       "last_mentioned_date": "2026-09-19",
       "fulfilled_date": "",
-      "days_owed": 87,
+      "days_owed": 88,
       "days_to_fulfill": null,
       "summary": "粉丝许愿听心宜唱之前BGM里听到的《Liability》，心宜回应先往后排、等大活动歌练完再学，相当于接受了记账。",
       "note": "",
@@ -10420,7 +11523,7 @@
       "first_promised_date": "2026-09-02",
       "last_mentioned_date": "2026-09-02",
       "fulfilled_date": "",
-      "days_owed": 104,
+      "days_owed": 105,
       "days_to_fulfill": null,
       "summary": "看《鸣潮》二创视频时听到《天上掉下个林妹妹》觉得很好听，乃琳把歌名记了下来。",
       "note": "",
@@ -10594,7 +11697,7 @@
       "first_promised_date": "2026-08-28",
       "last_mentioned_date": "2026-08-28",
       "fulfilled_date": "",
-      "days_owed": 109,
+      "days_owed": 110,
       "days_to_fulfill": null,
       "summary": "思诺看《鸣潮》椿角色EP时觉得非常好听，主动提出有机会唱给大家听，弹幕记账后确认OK。",
       "note": "",
@@ -10950,7 +12053,7 @@
       "first_promised_date": "2026-08-24",
       "last_mentioned_date": "2026-08-24",
       "fulfilled_date": "",
-      "days_owed": 113,
+      "days_owed": 114,
       "days_to_fulfill": null,
       "summary": "乃琳在玩《鸣潮》3.6主线时跟着哼唱游戏内插曲，表示确实好听很喜欢，同意弹幕记账以后唱。",
       "note": "",
@@ -11090,6 +12193,797 @@
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-14T05:53:31Z",
       "updated_at": "2026-12-14T07:27:52Z"
+    },
+    {
+      "id": 1861,
+      "members": [
+        "思诺"
+      ],
+      "members_key": "思诺",
+      "category": "stream_plan",
+      "work_title": "鸣潮主题歌回",
+      "work_aliases": [
+        "鸣潮歌回",
+        "鸣潮歌会"
+      ],
+      "status": "owed",
+      "promise_strength": "firm",
+      "first_promised_date": "2026-08-20",
+      "last_mentioned_date": "2026-09-27",
+      "fulfilled_date": "",
+      "days_owed": 118,
+      "days_to_fulfill": null,
+      "summary": "思诺游玩《鸣潮》后承诺攒够八首左右歌曲就开一场鸣潮主题歌回，并主动表示“这个饼先画着”，一定会保证质量让大家听爽。",
+      "note": "",
+      "tags": [
+        "主题歌回",
+        "鸣潮"
+      ],
+      "source_type": "manual",
+      "confidence": 1.0,
+      "is_public": true,
+      "mention_count": 4,
+      "mentions": [
+        {
+          "id": 2051,
+          "item_id": 1861,
+          "candidate_id": null,
+          "mention_type": "origin",
+          "bvid": "BV1Ax8F6nEvq",
+          "page": 1,
+          "start_sec": 4731.0,
+          "end_sec": 4742.0,
+          "pub_date": "2026-08-20",
+          "up_name": "思诺",
+          "speaker_name": "思诺",
+          "video_title": "【直播回放】【突击】学姐出现，等会去吃饭～ 2026年08月20日12点场",
+          "quote": "鸣潮的歌会什么时候端上来？等再多过一些主线剧情吧，积累一些歌曲以后，然后做一个合集给大家带上来，好不好？",
+          "context_snapshot": [
+            {
+              "t": 4702.12,
+              "speaker": "思诺",
+              "text": "想带小诺玩有趣的东西。",
+              "is_hit": false
+            },
+            {
+              "t": 4707.54,
+              "speaker": "其他/原声",
+              "text": "嗯。",
+              "is_hit": false
+            },
+            {
+              "t": 4710.45,
+              "speaker": "思诺",
+              "text": "想你，爱你每一天，无论是大朋友还是小朋友，",
+              "is_hit": false
+            },
+            {
+              "t": 4714.61,
+              "speaker": "思诺",
+              "text": "小诺最喜欢罗最好的诺朋友了。",
+              "is_hit": false
+            },
+            {
+              "t": 4717.65,
+              "speaker": "思诺",
+              "text": "学巧啊，吃饭休息呢，",
+              "is_hit": false
+            },
+            {
+              "t": 4719.17,
+              "speaker": "思诺",
+              "text": "事情一切顺利，好的，",
+              "is_hit": false
+            },
+            {
+              "t": 4721.73,
+              "speaker": "思诺",
+              "text": "好的，那",
+              "is_hit": false
+            },
+            {
+              "t": 4723.49,
+              "speaker": "思诺",
+              "text": "诺要跟小诺说拜拜啦，",
+              "is_hit": false
+            },
+            {
+              "t": 4727.57,
+              "speaker": "思诺",
+              "text": "来。",
+              "is_hit": false
+            },
+            {
+              "t": 4731.14,
+              "speaker": "思诺",
+              "text": "明朝的歌会什么时候端上来？",
+              "is_hit": true
+            },
+            {
+              "t": 4733.46,
+              "speaker": "思诺",
+              "text": "这个的话，等再多过一些主线剧情吧，",
+              "is_hit": true
+            },
+            {
+              "t": 4736.9,
+              "speaker": "思诺",
+              "text": "积累一些歌曲以后，",
+              "is_hit": true
+            },
+            {
+              "t": 4739.22,
+              "speaker": "思诺",
+              "text": "然后做一个合集给大家带上来，",
+              "is_hit": true
+            },
+            {
+              "t": 4741.22,
+              "speaker": "思诺",
+              "text": "好不好？",
+              "is_hit": true
+            },
+            {
+              "t": 4742.02,
+              "speaker": "思诺",
+              "text": "嗯，好啦，",
+              "is_hit": true
+            },
+            {
+              "t": 4743.46,
+              "speaker": "思诺",
+              "text": "那我去吃饭了。",
+              "is_hit": false
+            },
+            {
+              "t": 4746.02,
+              "speaker": "思诺",
+              "text": "还没有换衣服，",
+              "is_hit": false
+            },
+            {
+              "t": 4748.5,
+              "speaker": "思诺",
+              "text": "还要换衣服，还没梳头发呢，",
+              "is_hit": false
+            },
+            {
+              "t": 4750.5,
+              "speaker": "思诺",
+              "text": "头发都乱乱的，就这样随便",
+              "is_hit": false
+            },
+            {
+              "t": 4752.66,
+              "speaker": "思诺",
+              "text": "披着。",
+              "is_hit": false
+            }
+          ],
+          "created_at": "2026-12-16T04:31:57Z",
+          "bili_url": "https://www.bilibili.com/video/BV1Ax8F6nEvq/?t=4729"
+        },
+        {
+          "id": 2052,
+          "item_id": 1861,
+          "candidate_id": null,
+          "mention_type": "remind",
+          "bvid": "BV1UGew6rE1x",
+          "page": 1,
+          "start_sec": 2706.0,
+          "end_sec": 2736.0,
+          "pub_date": "2026-09-16",
+          "up_name": "思诺",
+          "speaker_name": "思诺",
+          "video_title": "【直播回放】【2D】又一次的练歌诺，请信任。 2026年09月16日13点场",
+          "quote": "想再多学几首，至少有个八首的样子就可以开个鸣潮歌回喽，一定会保证质量的……这个饼先画着，你看它又香又大",
+          "context_snapshot": [
+            {
+              "t": 2678.77,
+              "speaker": "思诺",
+              "text": "是我们梁静茹老师的情歌是吗",
+              "is_hit": false
+            },
+            {
+              "t": 2682.59,
+              "speaker": "思诺",
+              "text": "没问题",
+              "is_hit": false
+            },
+            {
+              "t": 2683.55,
+              "speaker": "思诺",
+              "text": "情歌写下",
+              "is_hit": false
+            },
+            {
+              "t": 2686.52,
+              "speaker": "思诺",
+              "text": "于是被等会给大家来个几首",
+              "is_hit": false
+            },
+            {
+              "t": 2689.88,
+              "speaker": "思诺",
+              "text": "连唱好不好",
+              "is_hit": false
+            },
+            {
+              "t": 2691.1,
+              "speaker": "思诺",
+              "text": "等一个咳咳",
+              "is_hit": false
+            },
+            {
+              "t": 2692.72,
+              "speaker": "思诺",
+              "text": "这些上班也在摸鱼",
+              "is_hit": false
+            },
+            {
+              "t": 2694.88,
+              "speaker": "思诺",
+              "text": "不给你摸摸",
+              "is_hit": false
+            },
+            {
+              "t": 2696.84,
+              "speaker": "思诺",
+              "text": "我给给给摸摸诺的脑袋就不等于是在摸鱼了",
+              "is_hit": false
+            },
+            {
+              "t": 2701.64,
+              "speaker": "思诺",
+              "text": "在摸狮子",
+              "is_hit": false
+            },
+            {
+              "t": 2706.48,
+              "speaker": "思诺",
+              "text": "明朝各位有想法吗",
+              "is_hit": true
+            },
+            {
+              "t": 2709.44,
+              "speaker": "思诺",
+              "text": "这样会的",
+              "is_hit": true
+            },
+            {
+              "t": 2710.12,
+              "speaker": "思诺",
+              "text": "明朝哥也可以多唱",
+              "is_hit": true
+            },
+            {
+              "t": 2711.16,
+              "speaker": "思诺",
+              "text": "唱的好哇好喔",
+              "is_hit": true
+            },
+            {
+              "t": 2714.22,
+              "speaker": "思诺",
+              "text": "废都废都想再多学几首哦",
+              "is_hit": true
+            },
+            {
+              "t": 2717.38,
+              "speaker": "思诺",
+              "text": "至少有个八首的样子",
+              "is_hit": true
+            },
+            {
+              "t": 2719.56,
+              "speaker": "思诺",
+              "text": "就可以开个明朝歌回喽",
+              "is_hit": true
+            },
+            {
+              "t": 2724.2,
+              "speaker": "思诺",
+              "text": "一定会保证质量的",
+              "is_hit": true
+            },
+            {
+              "t": 2725.52,
+              "speaker": "思诺",
+              "text": "相信诺啊",
+              "is_hit": true
+            },
+            {
+              "t": 2726.48,
+              "speaker": "思诺",
+              "text": "不让大家听爽的嗯",
+              "is_hit": true
+            },
+            {
+              "t": 2729.33,
+              "speaker": "思诺",
+              "text": "这个饼先画着",
+              "is_hit": true
+            },
+            {
+              "t": 2730.69,
+              "speaker": "思诺",
+              "text": "你看他这个饼它又香又大",
+              "is_hit": true
+            },
+            {
+              "t": 2735.65,
+              "speaker": "思诺",
+              "text": "请吃饱饱啊",
+              "is_hit": true
+            },
+            {
+              "t": 2741.2,
+              "speaker": "思诺",
+              "text": "连唱的话最爽",
+              "is_hit": false
+            },
+            {
+              "t": 2742.32,
+              "speaker": "思诺",
+              "text": "只有好读",
+              "is_hit": false
+            },
+            {
+              "t": 2743.29,
+              "speaker": "思诺",
+              "text": "我会其实我现在已经开始省力了哈",
+              "is_hit": false
+            },
+            {
+              "t": 2746.29,
+              "speaker": "思诺",
+              "text": "我有的时候唱歌还是会相对来说省省力",
+              "is_hit": false
+            },
+            {
+              "t": 2748.95,
+              "speaker": "思诺",
+              "text": "只要情绪很饱满就行了",
+              "is_hit": false
+            },
+            {
+              "t": 2751.11,
+              "speaker": "思诺",
+              "text": "你的名字都可以讲",
+              "is_hit": false
+            },
+            {
+              "t": 2752.83,
+              "speaker": "思诺",
+              "text": "你也不需要每一首都撑的那么满",
+              "is_hit": false
+            },
+            {
+              "t": 2755.87,
+              "speaker": "思诺",
+              "text": "因为有的有些歌曲",
+              "is_hit": false
+            },
+            {
+              "t": 2757.15,
+              "speaker": "思诺",
+              "text": "他不需要每一首歌",
+              "is_hit": false
+            },
+            {
+              "t": 2758.55,
+              "speaker": "思诺",
+              "text": "都是用一些很实的混音去唱嘛",
+              "is_hit": false
+            },
+            {
+              "t": 2761.19,
+              "speaker": "思诺",
+              "text": "嗯嗯不过遗憾有重量",
+              "is_hit": false
+            },
+            {
+              "t": 2765.69,
+              "speaker": "思诺",
+              "text": "我早该沉入海中",
+              "is_hit": false
+            }
+          ],
+          "created_at": "2026-12-16T04:31:57Z",
+          "bili_url": "https://www.bilibili.com/video/BV1UGew6rE1x/?t=2704"
+        },
+        {
+          "id": 2053,
+          "item_id": 1861,
+          "candidate_id": null,
+          "mention_type": "remind",
+          "bvid": "BV1mFeq6qENy",
+          "page": 3,
+          "start_sec": 4924.0,
+          "end_sec": 4936.0,
+          "pub_date": "2026-09-20",
+          "up_name": "思诺",
+          "speaker_name": "思诺",
+          "video_title": "【直播回放】【2D】鸣潮坎特蕾拉、夏空伴星 2026年09月20日12点场",
+          "quote": "如果定了鸣潮的主题歌会的话，一定会提前跟大家讲的嘛",
+          "context_snapshot": [
+            {
+              "t": 4897.32,
+              "speaker": "思诺",
+              "text": "这也太太戳我了",
+              "is_hit": false
+            },
+            {
+              "t": 4905.06,
+              "speaker": "思诺",
+              "text": "音乐不应该被限制啊",
+              "is_hit": false
+            },
+            {
+              "t": 4906.92,
+              "speaker": "思诺",
+              "text": "就应该很自由的飘荡",
+              "is_hit": false
+            },
+            {
+              "t": 4909.42,
+              "speaker": "思诺",
+              "text": "对不对",
+              "is_hit": false
+            },
+            {
+              "t": 4912.15,
+              "speaker": "思诺",
+              "text": "OK还有一个中文版的是吧",
+              "is_hit": false
+            },
+            {
+              "t": 4914.85,
+              "speaker": "思诺",
+              "text": "好的",
+              "is_hit": false
+            },
+            {
+              "t": 4915.31,
+              "speaker": "思诺",
+              "text": "我去听有吗",
+              "is_hit": false
+            },
+            {
+              "t": 4917.57,
+              "speaker": "思诺",
+              "text": "要一起听吗",
+              "is_hit": false
+            },
+            {
+              "t": 4919.13,
+              "speaker": "思诺",
+              "text": "还是诺现在去吃饭了哎吃饭了",
+              "is_hit": false
+            },
+            {
+              "t": 4924.58,
+              "speaker": "思诺",
+              "text": "唉什么时候有歌回啊",
+              "is_hit": true
+            },
+            {
+              "t": 4927.4,
+              "speaker": "思诺",
+              "text": "好啊有",
+              "is_hit": true
+            },
+            {
+              "t": 4928.78,
+              "speaker": "其他/原声",
+              "text": "如果有呃",
+              "is_hit": true
+            },
+            {
+              "t": 4929.8,
+              "speaker": "思诺",
+              "text": "跟如果定了明朝的主题歌会的话",
+              "is_hit": true
+            },
+            {
+              "t": 4933.05,
+              "speaker": "思诺",
+              "text": "一定会提前跟大家讲的嘛",
+              "is_hit": true
+            },
+            {
+              "t": 4935.61,
+              "speaker": "思诺",
+              "text": "好了",
+              "is_hit": true
+            },
+            {
+              "t": 4935.97,
+              "speaker": "思诺",
+              "text": "我去吃饭了",
+              "is_hit": true
+            },
+            {
+              "t": 4938.19,
+              "speaker": "思诺",
+              "text": "中文版SIRI老师唱的好的",
+              "is_hit": false
+            },
+            {
+              "t": 4940.65,
+              "speaker": "思诺",
+              "text": "我去搜搜看",
+              "is_hit": false
+            },
+            {
+              "t": 4943.34,
+              "speaker": "思诺",
+              "text": "吃饭吧",
+              "is_hit": false
+            },
+            {
+              "t": 4943.94,
+              "speaker": "其他/原声",
+              "text": "吃饭吧",
+              "is_hit": false
+            },
+            {
+              "t": 4944.44,
+              "speaker": "其他/原声",
+              "text": "是的",
+              "is_hit": false
+            },
+            {
+              "t": 4944.98,
+              "speaker": "思诺",
+              "text": "晚上还有KTV哦",
+              "is_hit": false
+            },
+            {
+              "t": 4946.78,
+              "speaker": "思诺",
+              "text": "虽然嗓子哑哑的",
+              "is_hit": false
+            },
+            {
+              "t": 4948.42,
+              "speaker": "思诺",
+              "text": "但是还是可以唱歌的",
+              "is_hit": false
+            },
+            {
+              "t": 4949.54,
+              "speaker": "思诺",
+              "text": "放心拜拜",
+              "is_hit": false
+            },
+            {
+              "t": 4951.65,
+              "speaker": "思诺",
+              "text": "我走了",
+              "is_hit": false
+            },
+            {
+              "t": 4953.15,
+              "speaker": "思诺",
+              "text": "吃饭去了",
+              "is_hit": false
+            },
+            {
+              "t": 4956.37,
+              "speaker": "思诺",
+              "text": "拜拜",
+              "is_hit": false
+            },
+            {
+              "t": 4959.32,
+              "speaker": "思诺",
+              "text": "拜拜拜拜拜",
+              "is_hit": false
+            },
+            {
+              "t": 4960.76,
+              "speaker": "思诺",
+              "text": "88886886886",
+              "is_hit": false
+            },
+            {
+              "t": 4964.28,
+              "speaker": "思诺",
+              "text": "好的",
+              "is_hit": false
+            },
+            {
+              "t": 4964.6,
+              "speaker": "其他/原声",
+              "text": "我们八点见喽",
+              "is_hit": false
+            },
+            {
+              "t": 4965.66,
+              "speaker": "思诺",
+              "text": "拜拜",
+              "is_hit": false
+            }
+          ],
+          "created_at": "2026-12-16T04:31:57Z",
+          "bili_url": "https://www.bilibili.com/video/BV1mFeq6qENy/?p=3&t=4922"
+        },
+        {
+          "id": 2054,
+          "item_id": 1861,
+          "candidate_id": null,
+          "mention_type": "remind",
+          "bvid": "BV1pJah6kEAG",
+          "page": 1,
+          "start_sec": 1297.0,
+          "end_sec": 1306.0,
+          "pub_date": "2026-09-27",
+          "up_name": "思诺",
+          "speaker_name": "思诺",
+          "video_title": "【直播回放】【突击】爱七日出现～ 2026年09月27日14点场",
+          "quote": "鸣潮歌回再不来要闹了——别闹哈哈哈",
+          "context_snapshot": [
+            {
+              "t": 1269.11,
+              "speaker": "思诺",
+              "text": "熟女歌回再不来",
+              "is_hit": false
+            },
+            {
+              "t": 1271.33,
+              "speaker": "思诺",
+              "text": "我要闹闹了",
+              "is_hit": false
+            },
+            {
+              "t": 1272.79,
+              "speaker": "思诺",
+              "text": "淑女歌回再不来要闹了",
+              "is_hit": false
+            },
+            {
+              "t": 1274.71,
+              "speaker": "思诺",
+              "text": "RNB的歌回再不来要闹了",
+              "is_hit": false
+            },
+            {
+              "t": 1278.27,
+              "speaker": "其他/原声",
+              "text": "迫不及待",
+              "is_hit": false
+            },
+            {
+              "t": 1279.57,
+              "speaker": "思诺",
+              "text": "主题歌回再不来要闹了啊",
+              "is_hit": false
+            },
+            {
+              "t": 1282.42,
+              "speaker": "思诺",
+              "text": "关到小诺对嗓子不好啊",
+              "is_hit": false
+            },
+            {
+              "t": 1285.68,
+              "speaker": "思诺",
+              "text": "还来不及问风带我去哪弄",
+              "is_hit": false
+            },
+            {
+              "t": 1288.7,
+              "speaker": "思诺",
+              "text": "唱苦情歌",
+              "is_hit": false
+            },
+            {
+              "t": 1289.34,
+              "speaker": "思诺",
+              "text": "特别有你还是味道特别爽",
+              "is_hit": false
+            },
+            {
+              "t": 1293.04,
+              "speaker": "思诺",
+              "text": "特别苦",
+              "is_hit": false
+            },
+            {
+              "t": 1294.06,
+              "speaker": "思诺",
+              "text": "其实就是哈哈哈",
+              "is_hit": false
+            },
+            {
+              "t": 1297.71,
+              "speaker": "思诺",
+              "text": "明朝哥回家回要闹了",
+              "is_hit": true
+            },
+            {
+              "t": 1299.65,
+              "speaker": "思诺",
+              "text": "拔了哥哥回家",
+              "is_hit": true
+            },
+            {
+              "t": 1300.59,
+              "speaker": "思诺",
+              "text": "不要闹了",
+              "is_hit": true
+            },
+            {
+              "t": 1301.77,
+              "speaker": "思诺",
+              "text": "嘻嘻别闹哈哈哈",
+              "is_hit": true
+            },
+            {
+              "t": 1306.35,
+              "speaker": "思诺",
+              "text": "我有个给给诺做一张别闹的表情包吗",
+              "is_hit": true
+            },
+            {
+              "t": 1309.83,
+              "speaker": "思诺",
+              "text": "别闹别闹",
+              "is_hit": false
+            },
+            {
+              "t": 1315.62,
+              "speaker": "思诺",
+              "text": "哼思念化成风",
+              "is_hit": false
+            },
+            {
+              "t": 1317.54,
+              "speaker": "思诺",
+              "text": "划破了长空",
+              "is_hit": false
+            },
+            {
+              "t": 1318.9,
+              "speaker": "思诺",
+              "text": "闯进我",
+              "is_hit": false
+            },
+            {
+              "t": 1319.9,
+              "speaker": "思诺",
+              "text": "总之要闹闹闹聚散的二哥回",
+              "is_hit": false
+            },
+            {
+              "t": 1325.96,
+              "speaker": "思诺",
+              "text": "感觉也能嗯差不多了",
+              "is_hit": false
+            },
+            {
+              "t": 1330.54,
+              "speaker": "思诺",
+              "text": "你凭什么不",
+              "is_hit": false
+            },
+            {
+              "t": 1332.73,
+              "speaker": "思诺",
+              "text": "我会在这个忙中有序好不好",
+              "is_hit": false
+            }
+          ],
+          "created_at": "2026-12-16T04:31:57Z",
+          "bili_url": "https://www.bilibili.com/video/BV1pJah6kEAG/?t=1295"
+        }
+      ],
+      "fulfillments": [],
+      "verified_fulfillment_count": 0,
+      "unverified_fulfillment_count": 0,
+      "created_at": "2026-12-16T04:31:57Z",
+      "updated_at": "2026-12-16T04:31:57Z"
     },
     {
       "id": 127,
@@ -11424,7 +13318,7 @@
       "first_promised_date": "2026-08-05",
       "last_mentioned_date": "2026-08-05",
       "fulfilled_date": "",
-      "days_owed": 132,
+      "days_owed": 133,
       "days_to_fulfill": null,
       "summary": "聊到游戏规划时，心宜表示一直很想玩《赛博朋克2077》，先把这款游戏记了下来。",
       "note": "",
@@ -11852,7 +13746,7 @@
       "first_promised_date": "2026-07-17",
       "last_mentioned_date": "2026-07-17",
       "fulfilled_date": "",
-      "days_owed": 151,
+      "days_owed": 152,
       "days_to_fulfill": null,
       "summary": "心宜觉得《Loving Strangers》的伴奏很适合弹唱，明确表示下次要弹这首歌并拍下来记下。",
       "note": "",
@@ -12045,7 +13939,7 @@
       "first_promised_date": "2026-07-16",
       "last_mentioned_date": "2026-07-16",
       "fulfilled_date": "",
-      "days_owed": 152,
+      "days_owed": 153,
       "days_to_fulfill": null,
       "summary": "猜歌游戏里唱到DJ版《九万字》节奏混乱，乃琳答应如果大家想听回头正经唱一遍并接受严肃记账。",
       "note": "",
@@ -12517,7 +14411,7 @@
       "first_promised_date": "2026-07-08",
       "last_mentioned_date": "2026-07-08",
       "fulfilled_date": "",
-      "days_owed": 160,
+      "days_owed": 161,
       "days_to_fulfill": null,
       "summary": "嘉然提到当天没唱《天使》，表示下次想和嘉心糖一起合唱《天使》并全部记账，计划在月底才艺会安排上。",
       "note": "",
@@ -12747,7 +14641,7 @@
       "first_promised_date": "2026-07-03",
       "last_mentioned_date": "2026-12-15",
       "fulfilled_date": "",
-      "days_owed": 165,
+      "days_owed": 166,
       "days_to_fulfill": null,
       "summary": "心宜试唱《梦中人》发现太高唱不上去，回应弹幕称自己已经记下来了，只是还没定好调。",
       "note": "",
@@ -13212,7 +15106,7 @@
       "first_promised_date": "2026-07-03",
       "last_mentioned_date": "2026-07-03",
       "fulfilled_date": "",
-      "days_owed": 165,
+      "days_owed": 166,
       "days_to_fulfill": null,
       "summary": "思诺明确表示《蝴蝶》已在歌单里且截图记录为今年要唱的歌曲，承诺一定会安排上。",
       "note": "",
@@ -13791,7 +15685,7 @@
       "first_promised_date": "2026-07-02",
       "last_mentioned_date": "2026-07-02",
       "fulfilled_date": "",
-      "days_owed": 166,
+      "days_owed": 167,
       "days_to_fulfill": null,
       "summary": "乃琳表示当天裙子不方便跳且好久没跳《当当》，说回头有机会再跳，并接下弹幕对这支舞的记账。",
       "note": "",
@@ -14457,7 +16351,7 @@
       "first_promised_date": "2026-06-26",
       "last_mentioned_date": "2026-06-26",
       "fulfilled_date": "",
-      "days_owed": 172,
+      "days_owed": 173,
       "days_to_fulfill": null,
       "summary": "心宜确认欠了《葡萄成熟时》",
       "note": "",
@@ -14779,7 +16673,7 @@
       "first_promised_date": "2026-06-25",
       "last_mentioned_date": "2026-06-25",
       "fulfilled_date": "",
-      "days_owed": 173,
+      "days_owed": 174,
       "days_to_fulfill": null,
       "summary": "贝拉提议等杂谈栏目再攒够10期左右就开《复盘一下杂谈栏目3.0》，答应记账并让粉丝帮忙数着期数提醒。",
       "note": "",
@@ -15183,7 +17077,7 @@
       "first_promised_date": "2026-06-12",
       "last_mentioned_date": "2026-06-12",
       "fulfilled_date": "",
-      "days_owed": 186,
+      "days_owed": 187,
       "days_to_fulfill": null,
       "summary": "2026年6月12日《KTV经典返场》中唱《因为爱情》男声调太低，乃琳与贝拉约定下次学好和声后正式演唱“两个女声版本”。",
       "note": "来源：_-常-_ 评论区补充 + 《枝江数据库》核验",
@@ -15858,7 +17752,7 @@
       "first_promised_date": "2026-06-03",
       "last_mentioned_date": "2026-06-03",
       "fulfilled_date": "",
-      "days_owed": 195,
+      "days_owed": 196,
       "days_to_fulfill": null,
       "summary": "粉丝催搞经典国漫歌会并刷已记账，乃琳表示纯国漫选歌较难，考虑把动漫和游戏混在一起办一场ACG歌会。",
       "note": "",
@@ -16269,7 +18163,7 @@
       "first_promised_date": "2026-05-16",
       "last_mentioned_date": "2026-05-16",
       "fulfilled_date": "",
-      "days_owed": 213,
+      "days_owed": 214,
       "days_to_fulfill": null,
       "summary": "思诺约定在第7年生日会时做特别设计，把数字“7”的元素好好融入进去，并答应记账。",
       "note": "",
@@ -16480,7 +18374,7 @@
       "first_promised_date": "2026-05-14",
       "last_mentioned_date": "2026-05-14",
       "fulfilled_date": "",
-      "days_owed": 215,
+      "days_owed": 216,
       "days_to_fulfill": null,
       "summary": "嘉然在聊到刚跳的影视剧OST古典舞时表示这首歌还有另一版很美的编舞自己很想学，答应弹幕记账。",
       "note": "",
@@ -16935,7 +18829,7 @@
       "first_promised_date": "2026-05-04",
       "last_mentioned_date": "2026-05-04",
       "fulfilled_date": "",
-      "days_owed": 225,
+      "days_owed": 226,
       "days_to_fulfill": null,
       "summary": "玩《鸣潮》3.3主线听到玉露姐姐剧情片段的歌曲觉得很好听，弹幕刷记账后，乃琳答应“我学学看吧”。",
       "note": "",
@@ -17334,7 +19228,7 @@
       "first_promised_date": "2026-04-30",
       "last_mentioned_date": "2026-04-30",
       "fulfilled_date": "",
-      "days_owed": 229,
+      "days_owed": 230,
       "days_to_fulfill": null,
       "summary": "乃琳聊到很喜欢和魏佳老师（维嘉老师）一起打游戏，表示有机会非常乐于促成联动，或抽空录点视频/音频，弹幕起哄记账后乃琳顺势应下。",
       "note": "",
@@ -18256,7 +20150,7 @@
       "first_promised_date": "2026-04-27",
       "last_mentioned_date": "2026-04-27",
       "fulfilled_date": "",
-      "days_owed": 232,
+      "days_owed": 233,
       "days_to_fulfill": null,
       "summary": "弹幕询问《电台情歌》为什么不记账，心宜回应“记记”，答应记账这首歌。",
       "note": "",
@@ -18472,7 +20366,7 @@
       "first_promised_date": "2026-04-26",
       "last_mentioned_date": "2026-04-26",
       "fulfilled_date": "",
-      "days_owed": 233,
+      "days_owed": 234,
       "days_to_fulfill": null,
       "summary": "弹幕安利当前播放的背景音乐很适合思诺唱，思诺明确表示可以记账、应该会尝试演唱。",
       "note": "",
@@ -18972,7 +20866,7 @@
       "first_promised_date": "2026-04-22",
       "last_mentioned_date": "2026-04-22",
       "fulfilled_date": "",
-      "days_owed": 237,
+      "days_owed": 238,
       "days_to_fulfill": null,
       "summary": "乃琳承认欠下舞蹈《舞娘》",
       "note": "",
@@ -19136,7 +21030,7 @@
       "first_promised_date": "2026-04-17",
       "last_mentioned_date": "2026-04-17",
       "fulfilled_date": "",
-      "days_owed": 242,
+      "days_owed": 243,
       "days_to_fulfill": null,
       "summary": "心宜提到《鹿港小镇》是自己很触动的一首歌，回应记账提议表示可以放在之后活动的时候唱。",
       "note": "",
@@ -19316,7 +21210,7 @@
       "first_promised_date": "2026-04-17",
       "last_mentioned_date": "2026-04-17",
       "fulfilled_date": "",
-      "days_owed": 242,
+      "days_owed": 243,
       "days_to_fulfill": null,
       "summary": "心宜回应弹幕对《光》和《小半》的记账请求，表示《小半》可以直接唱，《光》可以先记一下账。",
       "note": "",
@@ -20287,7 +22181,7 @@
       "first_promised_date": "2026-04-16",
       "last_mentioned_date": "2026-04-16",
       "fulfilled_date": "",
-      "days_owed": 243,
+      "days_owed": 244,
       "days_to_fulfill": null,
       "summary": "粉丝想听《33号远征队》相关歌曲，思诺表示最近要先学完生日会的歌，但不定什么时候会找时间学，当成跟小海螺的小约定。",
       "note": "",
@@ -20707,7 +22601,7 @@
       "first_promised_date": "2026-04-09",
       "last_mentioned_date": "2026-04-09",
       "fulfilled_date": "",
-      "days_owed": 250,
+      "days_owed": 251,
       "days_to_fulfill": null,
       "summary": "乃琳答应粉丝点歌《莫问归期》并表示来日方长再唱。",
       "note": "",
@@ -23195,7 +25089,7 @@
       "first_promised_date": "2026-03-20",
       "last_mentioned_date": "2026-03-20",
       "fulfilled_date": "",
-      "days_owed": 270,
+      "days_owed": 271,
       "days_to_fulfill": null,
       "summary": "QA环节粉丝提问能否直播进行模特教学，乃琳爽快答应可以记账、没问题（前文对《死亡搁浅2》录实况则明确拒绝了记账）。",
       "note": "",
@@ -24718,7 +26612,7 @@
       "first_promised_date": "2026-01-29",
       "last_mentioned_date": "2026-01-29",
       "fulfilled_date": "",
-      "days_owed": 320,
+      "days_owed": 321,
       "days_to_fulfill": null,
       "summary": "聊到做水果捞时粉丝催“小琳厨房”回归，乃琳答应先记账，并表示下次做完可以发动态。",
       "note": "",
@@ -24953,7 +26847,7 @@
       "first_promised_date": "2026-01-27",
       "last_mentioned_date": "2026-01-27",
       "fulfilled_date": "",
-      "days_owed": 322,
+      "days_owed": 323,
       "days_to_fulfill": null,
       "summary": "思诺与粉丝拉钩约定2027年1月27日再办一次三周年歌回，并主动催粉丝赶紧记账。",
       "note": "",
@@ -25147,7 +27041,7 @@
       "first_promised_date": "2026-01-25",
       "last_mentioned_date": "2026-01-25",
       "fulfilled_date": "",
-      "days_owed": 324,
+      "days_owed": 325,
       "days_to_fulfill": null,
       "summary": "嘉然答应会安排画画回。",
       "note": "",
@@ -25325,7 +27219,7 @@
       "first_promised_date": "2026-01-23",
       "last_mentioned_date": "2026-01-23",
       "fulfilled_date": "",
-      "days_owed": 326,
+      "days_owed": 327,
       "days_to_fulfill": null,
       "summary": "聊到自家猫咪醒醒时，乃琳表示后续有机会录下猫咪叫声在日常动态分享，并答应粉丝可以记账。",
       "note": "",
@@ -25568,7 +27462,7 @@
       "first_promised_date": "2026-01-16",
       "last_mentioned_date": "2026-01-16",
       "fulfilled_date": "",
-      "days_owed": 333,
+      "days_owed": 334,
       "days_to_fulfill": null,
       "summary": "2026年1月16日3D直播《羞死了》中，贝拉与乃琳现场教学并约定合跳华尔兹双人舞。",
       "note": "来源：_-常-_ 评论区补充 + 《枝江数据库》核验",
@@ -25828,7 +27722,7 @@
       "first_promised_date": "2026-01-15",
       "last_mentioned_date": "2026-01-15",
       "fulfilled_date": "",
-      "days_owed": 334,
+      "days_owed": 335,
       "days_to_fulfill": null,
       "summary": "粉丝点歌deca joins的《亲亲》，心宜表示当天不接点歌，但答应下一次再唱deca joins的歌。",
       "note": "",
@@ -26324,7 +28218,7 @@
       "first_promised_date": "2026-01-15",
       "last_mentioned_date": "2026-01-15",
       "fulfilled_date": "",
-      "days_owed": 334,
+      "days_owed": 335,
       "days_to_fulfill": null,
       "summary": "乃琳提到唱《南屏晚钟》找到了爵士的感觉，主动提议回头可以找些爵士歌搞一场爵士歌回。",
       "note": "",
@@ -27122,7 +29016,7 @@
       "first_promised_date": "2026-01-14",
       "last_mentioned_date": "2026-01-14",
       "fulfilled_date": "",
-      "days_owed": 335,
+      "days_owed": 336,
       "days_to_fulfill": null,
       "summary": "思诺透露邓紫棋的《于是》自己已经在学了，并让粉丝放心会主动学邓紫棋的歌。",
       "note": "",
@@ -27363,7 +29257,7 @@
       "first_promised_date": "2026-01-14",
       "last_mentioned_date": "2026-01-14",
       "fulfilled_date": "",
-      "days_owed": 335,
+      "days_owed": 336,
       "days_to_fulfill": null,
       "summary": "粉丝问邓紫棋的《一路逆风》，思诺表示听过可以试试，并保证会很主动去学邓紫棋的歌。",
       "note": "",
@@ -27603,7 +29497,7 @@
       "first_promised_date": "2026-01-12",
       "last_mentioned_date": "2026-01-12",
       "fulfilled_date": "",
-      "days_owed": 337,
+      "days_owed": 338,
       "days_to_fulfill": null,
       "summary": "粉丝推荐方大同的《千纸鹤》，心宜表示目前还不会，但爽快答应“我记我记，OK”。",
       "note": "",
@@ -28143,7 +30037,7 @@
       "first_promised_date": "2026-01-12",
       "last_mentioned_date": "2026-01-12",
       "fulfilled_date": "",
-      "days_owed": 337,
+      "days_owed": 338,
       "days_to_fulfill": null,
       "summary": "粉丝点歌《Ferrari》，心宜虽然怀疑弹幕在钓自己，但仍表示先记上了并吐槽又开始记账。",
       "note": "",
@@ -28696,7 +30590,7 @@
       "first_promised_date": "2026-01-09",
       "last_mentioned_date": "2026-01-09",
       "fulfilled_date": "",
-      "days_owed": 340,
+      "days_owed": 341,
       "days_to_fulfill": null,
       "summary": "弹幕催更被窝电台回，心宜重申这是之前答应好的，保证不会赖掉。",
       "note": "",
@@ -29204,7 +31098,7 @@
       "first_promised_date": "2026-01-09",
       "last_mentioned_date": "2026-01-09",
       "fulfilled_date": "",
-      "days_owed": 340,
+      "days_owed": 341,
       "days_to_fulfill": null,
       "summary": "粉丝推荐歌曲《Moon and Back》，心宜夸超帅并加入要唱的歌单记账。",
       "note": "",
@@ -29966,7 +31860,7 @@
       "first_promised_date": "2025-12-17",
       "last_mentioned_date": "2025-12-17",
       "fulfilled_date": "",
-      "days_owed": 363,
+      "days_owed": 364,
       "days_to_fulfill": null,
       "summary": "心宜承认欠了很久的《赛百味》。",
       "note": "",
@@ -30265,7 +32159,7 @@
       "first_promised_date": "2025-12-11",
       "last_mentioned_date": "2025-12-11",
       "fulfilled_date": "",
-      "days_owed": 369,
+      "days_owed": 370,
       "days_to_fulfill": null,
       "summary": "2025年12月11日团体电台立账、广为流传的乃贝双人舞《Trouble Maker》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -31025,7 +32919,7 @@
       "first_promised_date": "2025-11-25",
       "last_mentioned_date": "2025-11-25",
       "fulfilled_date": "",
-      "days_owed": 385,
+      "days_owed": 386,
       "days_to_fulfill": null,
       "summary": "聊到周杰伦等多首国风歌曲推荐后，心宜明确立Flag并记账表示下一次歌回就唱国风主题歌回。",
       "note": "",
@@ -31693,7 +33587,7 @@
       "first_promised_date": "2025-11-20",
       "last_mentioned_date": "2025-11-20",
       "fulfilled_date": "",
-      "days_owed": 390,
+      "days_owed": 391,
       "days_to_fulfill": null,
       "summary": "思诺答应尽快给大家带来红歌会，不再拖欠。",
       "note": "",
@@ -31877,7 +33771,7 @@
       "first_promised_date": "2025-11-16",
       "last_mentioned_date": "2025-11-16",
       "fulfilled_date": "",
-      "days_owed": 394,
+      "days_owed": 395,
       "days_to_fulfill": null,
       "summary": "乃琳提及欠下的RNB歌回并表示会再学还要还",
       "note": "",
@@ -32373,7 +34267,7 @@
       "first_promised_date": "2025-11-12",
       "last_mentioned_date": "2025-11-12",
       "fulfilled_date": "",
-      "days_owed": 398,
+      "days_owed": 399,
       "days_to_fulfill": null,
       "summary": "粉丝推荐Bruno Mars与Eminem合作的《Lighters》并希望翻唱，心宜答应先记着。",
       "note": "",
@@ -33137,7 +35031,7 @@
       "first_promised_date": "2025-11-12",
       "last_mentioned_date": "2025-11-12",
       "fulfilled_date": "",
-      "days_owed": 398,
+      "days_owed": 399,
       "days_to_fulfill": null,
       "summary": "粉丝催问上次的联动，思诺透露歌曲已经混音完毕，马上就会发布。",
       "note": "思诺 2025-11-12 直播透露歌曲已混音完毕待发布",
@@ -34738,7 +36632,7 @@
       "first_promised_date": "2025-10-27",
       "last_mentioned_date": "2025-10-27",
       "fulfilled_date": "",
-      "days_owed": 414,
+      "days_owed": 415,
       "days_to_fulfill": null,
       "summary": "粉丝发账单催更旧账《木兰行》，思诺回应不好意思欠这么久，并承诺一定会唱、需要时间学习。",
       "note": "",
@@ -35284,7 +37178,7 @@
       "first_promised_date": "2025-10-26",
       "last_mentioned_date": "2025-10-26",
       "fulfilled_date": "",
-      "days_owed": 415,
+      "days_owed": 416,
       "days_to_fulfill": null,
       "summary": "KTV直播中粉丝点歌李宗盛的《晚婚》，心宜目前只会唱副歌，承诺记一下、下次完整唱。",
       "note": "",
@@ -35573,7 +37467,7 @@
       "first_promised_date": "2025-10-23",
       "last_mentioned_date": "2025-10-23",
       "fulfilled_date": "",
-      "days_owed": 418,
+      "days_owed": 419,
       "days_to_fulfill": null,
       "summary": "贝拉提及自己还欠着一首《500英里》/《送别》相关歌曲。",
       "note": "",
@@ -36249,7 +38143,7 @@
       "first_promised_date": "2025-09-26",
       "last_mentioned_date": "2025-09-26",
       "fulfilled_date": "",
-      "days_owed": 445,
+      "days_owed": 446,
       "days_to_fulfill": null,
       "summary": "粉丝安利歌曲《走，我们一起去看海》，思诺夸很好听并答应可以唱。",
       "note": "",
@@ -36447,7 +38341,7 @@
       "first_promised_date": "2025-09-26",
       "last_mentioned_date": "2026-02-04",
       "fulfilled_date": "",
-      "days_owed": 445,
+      "days_owed": 446,
       "days_to_fulfill": null,
       "summary": "思诺在听歌安利环节听到张靓颖的《野心家》，连说“要”并表示记下了。",
       "note": "2026-02-04 直播（BV12SfoBHExo P2@07:27）已现场试唱副歌并表示正在练习，完整版待呈现。",
@@ -37688,7 +39582,7 @@
       "first_promised_date": "2025-09-25",
       "last_mentioned_date": "2025-09-25",
       "fulfilled_date": "",
-      "days_owed": 446,
+      "days_owed": 447,
       "days_to_fulfill": null,
       "summary": "贝拉起初嘴硬拒绝给唱山歌记账，但随后松口表示让音频驼去做一下伴奏准备唱。",
       "note": "",
@@ -39012,7 +40906,7 @@
       "first_promised_date": "2025-08-22",
       "last_mentioned_date": "2025-08-22",
       "fulfilled_date": "",
-      "days_owed": 480,
+      "days_owed": 481,
       "days_to_fulfill": null,
       "summary": "2025年8月22日乃贝双播中立下的约定：乃琳给贝拉做饭。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -39527,7 +41421,7 @@
       "first_promised_date": "2025-08-14",
       "last_mentioned_date": "2025-09-25",
       "fulfilled_date": "",
-      "days_owed": 488,
+      "days_owed": 489,
       "days_to_fulfill": null,
       "summary": "嘉然透露自己已经学了《触电》，但目前一个人难以唱完整首，计划之后放在自己直播间的某场团播里唱。",
       "note": "",
@@ -40422,7 +42316,7 @@
       "first_promised_date": "2025-07-04",
       "last_mentioned_date": "2025-07-04",
       "fulfilled_date": "",
-      "days_owed": 529,
+      "days_owed": 530,
       "days_to_fulfill": null,
       "summary": "乃琳确认周二答应过要唱《南山南》和《她来听我的演唱会》",
       "note": "",
@@ -40865,7 +42759,7 @@
       "first_promised_date": "2025-06-27",
       "last_mentioned_date": "2025-06-27",
       "fulfilled_date": "",
-      "days_owed": 536,
+      "days_owed": 537,
       "days_to_fulfill": null,
       "summary": "大富翁直播刮出“通宵回”后，乃琳答应欠下这场通宵直播（大约播到凌晨4、5点），安排在生日会之后兑现，并让工作人员和粉丝都记下来。",
       "note": "",
@@ -41132,7 +43026,7 @@
       "first_promised_date": "2025-06-21",
       "last_mentioned_date": "2025-06-22",
       "fulfilled_date": "",
-      "days_owed": 542,
+      "days_owed": 543,
       "days_to_fulfill": null,
       "summary": "2025年6月21日年中团播立账的乃贝双人舞《killer》（舞台录制版）。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -41387,7 +43281,7 @@
       "first_promised_date": "2025-06-21",
       "last_mentioned_date": "2025-06-21",
       "fulfilled_date": "",
-      "days_owed": 542,
+      "days_owed": 543,
       "days_to_fulfill": null,
       "summary": "2025年6月21日年中团播立账的乃贝录音室双人曲《万叹》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -41449,7 +43343,7 @@
       "first_promised_date": "2025-06-20",
       "last_mentioned_date": "2025-06-20",
       "fulfilled_date": "",
-      "days_owed": 543,
+      "days_owed": 544,
       "days_to_fulfill": null,
       "summary": "下播前粉丝催更上次欠下的歌曲《阿斯巴甜》，思诺道歉求原谅并承诺已经记下来、下次开播前就去听。",
       "note": "",
@@ -42779,7 +44673,7 @@
       "first_promised_date": "2025-04-23",
       "last_mentioned_date": "2025-04-23",
       "fulfilled_date": "",
-      "days_owed": 601,
+      "days_owed": 602,
       "days_to_fulfill": null,
       "summary": "粉丝点歌《Knockin' on Heaven's Door》，心宜表示目前只会唱一句，约定后天歌回唱并承诺回去整理点歌表单。",
       "note": "",
@@ -43042,7 +44936,7 @@
       "first_promised_date": "2025-04-23",
       "last_mentioned_date": "2025-04-23",
       "fulfilled_date": "",
-      "days_owed": 601,
+      "days_owed": 602,
       "days_to_fulfill": null,
       "summary": "聊到后续可选游戏时，乃琳把《奇异人生》也一并记了下来。",
       "note": "",
@@ -43292,7 +45186,7 @@
       "first_promised_date": "2025-04-23",
       "last_mentioned_date": "2025-04-23",
       "fulfilled_date": "",
-      "days_owed": 601,
+      "days_owed": 602,
       "days_to_fulfill": null,
       "summary": "粉丝强烈安利解谜游戏《这里没有游戏》，乃琳听后表示记下来。",
       "note": "",
@@ -43545,7 +45439,7 @@
       "first_promised_date": "2025-04-17",
       "last_mentioned_date": "2026-09-22",
       "fulfilled_date": "",
-      "days_owed": 607,
+      "days_owed": 608,
       "days_to_fulfill": null,
       "summary": "粉丝询问没唱林忆莲的《归零》，思诺郑重承诺一定不会画饼、一定会唱，请大家再给一点时间。",
       "note": "",
@@ -44010,7 +45904,7 @@
       "first_promised_date": "2025-04-15",
       "last_mentioned_date": "2025-04-15",
       "fulfilled_date": "",
-      "days_owed": 609,
+      "days_owed": 610,
       "days_to_fulfill": null,
       "summary": "心宜确认欠了歌曲《笑忘书》",
       "note": "",
@@ -44493,7 +46387,7 @@
       "first_promised_date": "2025-04-12",
       "last_mentioned_date": "2025-04-12",
       "fulfilled_date": "",
-      "days_owed": 612,
+      "days_owed": 613,
       "days_to_fulfill": null,
       "summary": "在“你我约定”直播征集观影片单时，思诺推荐并记下了悬疑电影《看不见的客人》。",
       "note": "",
@@ -44819,7 +46713,7 @@
       "first_promised_date": "2025-04-12",
       "last_mentioned_date": "2025-04-12",
       "fulfilled_date": "",
-      "days_owed": 612,
+      "days_owed": 613,
       "days_to_fulfill": null,
       "summary": "粉丝推荐《奇异人生》，思诺答应记下来并先去试玩看看是否适合直播玩。",
       "note": "",
@@ -45329,7 +47223,7 @@
       "first_promised_date": "2025-04-12",
       "last_mentioned_date": "2025-04-12",
       "fulfilled_date": "",
-      "days_owed": 612,
+      "days_owed": 613,
       "days_to_fulfill": null,
       "summary": "在“你我约定”直播中，粉丝推荐推理游戏《弹丸论破》，思诺表示先记上。",
       "note": "",
@@ -45653,7 +47547,7 @@
       "first_promised_date": "2025-03-27",
       "last_mentioned_date": "2025-03-27",
       "fulfilled_date": "",
-      "days_owed": 628,
+      "days_owed": 629,
       "days_to_fulfill": null,
       "summary": "思诺提议之后电台或突击一起看电影《你的名字》或国漫《玲珑》。",
       "note": "",
@@ -45816,6 +47710,556 @@
       "updated_at": "2026-12-15T02:45:31Z"
     },
     {
+      "id": 1860,
+      "members": [
+        "思诺"
+      ],
+      "members_key": "思诺",
+      "category": "stream_plan",
+      "work_title": "孙燕姿主题歌回",
+      "work_aliases": [
+        "冷门歌手歌回",
+        "孙燕姿歌回"
+      ],
+      "status": "owed",
+      "promise_strength": "firm",
+      "first_promised_date": "2025-03-14",
+      "last_mentioned_date": "2026-04-15",
+      "fulfilled_date": "",
+      "days_owed": 642,
+      "days_to_fulfill": null,
+      "summary": "思诺在周杰伦主题歌回2结尾演唱《天黑黑》预告下场歌回主题，此前也曾多次提及筹备孙燕姿（冷门歌手）主题歌回。",
+      "note": "",
+      "tags": [
+        "主题歌回",
+        "孙燕姿"
+      ],
+      "source_type": "manual",
+      "confidence": 1.0,
+      "is_public": true,
+      "mention_count": 3,
+      "mentions": [
+        {
+          "id": 2048,
+          "item_id": 1860,
+          "candidate_id": null,
+          "mention_type": "origin",
+          "bvid": "BV1VfQPY6EoF",
+          "page": 1,
+          "start_sec": 4365.0,
+          "end_sec": 4385.0,
+          "pub_date": "2025-03-14",
+          "up_name": "思诺",
+          "speaker_name": "思诺",
+          "video_title": "【直播回放】【3D】于宁静中荡漾 2025年03月13日19点场",
+          "quote": "今天是冷门歌手的歌回吗？其实我有想过准备孙燕姿老师的主题歌回来着，有机会给大家整理一下，看看可不可以带来这样的歌回",
+          "context_snapshot": [
+            {
+              "t": 4337.96,
+              "speaker": "思诺",
+              "text": "孙燕姿老师的歌啊",
+              "is_hit": false
+            },
+            {
+              "t": 4340.51,
+              "speaker": "思诺",
+              "text": "今天准备的第一首歌是honey安妮",
+              "is_hit": false
+            },
+            {
+              "t": 4342.71,
+              "speaker": "思诺",
+              "text": "第二首歌是啊",
+              "is_hit": false
+            },
+            {
+              "t": 4344.57,
+              "speaker": "思诺",
+              "text": "上好的青春送给大家",
+              "is_hit": false
+            },
+            {
+              "t": 4348.45,
+              "speaker": "思诺",
+              "text": "好听好听",
+              "is_hit": false
+            },
+            {
+              "t": 4350.93,
+              "speaker": "思诺",
+              "text": "乐宝双影七星杀手播",
+              "is_hit": false
+            },
+            {
+              "t": 4352.85,
+              "speaker": "思诺",
+              "text": "太好玩啦",
+              "is_hit": false
+            },
+            {
+              "t": 4355.84,
+              "speaker": "思诺",
+              "text": "哈哈会播的吧",
+              "is_hit": false
+            },
+            {
+              "t": 4358.18,
+              "speaker": "思诺",
+              "text": "啊不知道啊",
+              "is_hit": false
+            },
+            {
+              "t": 4359.36,
+              "speaker": "思诺",
+              "text": "大家可以等一下通知呢",
+              "is_hit": false
+            },
+            {
+              "t": 4365.5,
+              "speaker": "思诺",
+              "text": "今天是冷门歌手的歌回吗啊其实我想有想过",
+              "is_hit": true
+            },
+            {
+              "t": 4373.92,
+              "speaker": "思诺",
+              "text": "没有想过准备孙燕姿老师的主题歌回来着",
+              "is_hit": true
+            },
+            {
+              "t": 4379.95,
+              "speaker": "思诺",
+              "text": "有机会吧",
+              "is_hit": true
+            },
+            {
+              "t": 4381.14,
+              "speaker": "思诺",
+              "text": "有机会给大家整理一下",
+              "is_hit": true
+            },
+            {
+              "t": 4382.38,
+              "speaker": "思诺",
+              "text": "看看可不可以带来这样的歌回",
+              "is_hit": true
+            },
+            {
+              "t": 4385.15,
+              "speaker": "思诺",
+              "text": "那今天的直播就到这里了",
+              "is_hit": true
+            },
+            {
+              "t": 4386.91,
+              "speaker": "思诺",
+              "text": "希望大家看得开心",
+              "is_hit": false
+            },
+            {
+              "t": 4388.4,
+              "speaker": "思诺",
+              "text": "希望我真的有把我这份宁静哦",
+              "is_hit": false
+            },
+            {
+              "t": 4390.56,
+              "speaker": "思诺",
+              "text": "传感传传递给大家",
+              "is_hit": false
+            },
+            {
+              "t": 4392.24,
+              "speaker": "思诺",
+              "text": "让让这份宁静在你的心中荡漾好吗",
+              "is_hit": false
+            },
+            {
+              "t": 4396.04,
+              "speaker": "思诺",
+              "text": "晚安",
+              "is_hit": false
+            }
+          ],
+          "created_at": "2026-12-16T04:31:57Z",
+          "bili_url": "https://www.bilibili.com/video/BV1VfQPY6EoF/?t=4363"
+        },
+        {
+          "id": 2049,
+          "item_id": 1860,
+          "candidate_id": null,
+          "mention_type": "remind",
+          "bvid": "BV1fDXCBQEgh",
+          "page": 1,
+          "start_sec": 4842.0,
+          "end_sec": 4873.0,
+          "pub_date": "2026-03-31",
+          "up_name": "思诺",
+          "speaker_name": "思诺",
+          "video_title": "【直播回放】【3D歌回】2005年代歌回2.0 2026年03月31日19点场",
+          "quote": "孙燕姿老师的歌真的唱了很多，我们把它作为一个合集唱一次也不错……在年代歌回、周杰伦老师歌回、王菲老师歌回跟孙燕姿老师歌回我们选一个",
+          "context_snapshot": [
+            {
+              "t": 4812.2,
+              "speaker": "思诺",
+              "text": "问一下大家下一次的歌回大家想听什么样的主题的",
+              "is_hit": false
+            },
+            {
+              "t": 4815.34,
+              "speaker": "思诺",
+              "text": "嗯这样诺宝准备起来更有动力一点",
+              "is_hit": false
+            },
+            {
+              "t": 4818.91,
+              "speaker": "思诺",
+              "text": "因为答应了大家",
+              "is_hit": false
+            },
+            {
+              "t": 4820.37,
+              "speaker": "思诺",
+              "text": "尽量不让大家有这个一个月一次歌回这样的事情好不好",
+              "is_hit": false
+            },
+            {
+              "t": 4826.33,
+              "speaker": "思诺",
+              "text": "大家想听什么主题的呢",
+              "is_hit": false
+            },
+            {
+              "t": 4827.83,
+              "speaker": "思诺",
+              "text": "之前有说过来一个周杰伦老师的主题歌回",
+              "is_hit": false
+            },
+            {
+              "t": 4831.57,
+              "speaker": "思诺",
+              "text": "因为确实好听的太多了",
+              "is_hit": false
+            },
+            {
+              "t": 4833.57,
+              "speaker": "思诺",
+              "text": "每场都好听的歌",
+              "is_hit": false
+            },
+            {
+              "t": 4834.69,
+              "speaker": "思诺",
+              "text": "我就都想唱给大家听",
+              "is_hit": false
+            },
+            {
+              "t": 4836.21,
+              "speaker": "思诺",
+              "text": "但是像今天已经就是非常的保守了",
+              "is_hit": false
+            },
+            {
+              "t": 4840.09,
+              "speaker": "思诺",
+              "text": "只有两首哈哈哈",
+              "is_hit": false
+            },
+            {
+              "t": 4842.19,
+              "speaker": "思诺",
+              "text": "只有两首可以来孙燕姿老师的歌吗",
+              "is_hit": true
+            },
+            {
+              "t": 4845.99,
+              "speaker": "思诺",
+              "text": "喂孙子老的歌真的唱了很多",
+              "is_hit": true
+            },
+            {
+              "t": 4849.09,
+              "speaker": "思诺",
+              "text": "我们把它作为一个合集唱一次也不错",
+              "is_hit": true
+            },
+            {
+              "t": 4855.86,
+              "speaker": "思诺",
+              "text": "啊山东说可不可以是04年的歌回啊",
+              "is_hit": true
+            },
+            {
+              "t": 4858.7,
+              "speaker": "思诺",
+              "text": "04年的歌回不记不记得唱没唱过哎",
+              "is_hit": true
+            },
+            {
+              "t": 4861.18,
+              "speaker": "思诺",
+              "text": "如果没有唱过的话",
+              "is_hit": true
+            },
+            {
+              "t": 4862.26,
+              "speaker": "思诺",
+              "text": "也可以参考一下",
+              "is_hit": true
+            },
+            {
+              "t": 4863.2,
+              "speaker": "思诺",
+              "text": "还有王菲老师的歌回",
+              "is_hit": true
+            },
+            {
+              "t": 4864.78,
+              "speaker": "思诺",
+              "text": "OK那就在啊年代歌回",
+              "is_hit": true
+            },
+            {
+              "t": 4868.35,
+              "speaker": "思诺",
+              "text": "然后周哲老师歌回",
+              "is_hit": true
+            },
+            {
+              "t": 4869.87,
+              "speaker": "思诺",
+              "text": "王菲老师歌回",
+              "is_hit": true
+            },
+            {
+              "t": 4870.55,
+              "speaker": "思诺",
+              "text": "跟孙燕姿老师歌回",
+              "is_hit": true
+            },
+            {
+              "t": 4871.67,
+              "speaker": "思诺",
+              "text": "我们选一个可以吗",
+              "is_hit": true
+            },
+            {
+              "t": 4873.95,
+              "speaker": "思诺",
+              "text": "OK吗",
+              "is_hit": true
+            },
+            {
+              "t": 4876.41,
+              "speaker": "思诺",
+              "text": "年代歌回的话",
+              "is_hit": false
+            },
+            {
+              "t": 4877.45,
+              "speaker": "思诺",
+              "text": "我尽量先去唱",
+              "is_hit": false
+            },
+            {
+              "t": 4878.21,
+              "speaker": "思诺",
+              "text": "没有唱过的",
+              "is_hit": false
+            },
+            {
+              "t": 4878.97,
+              "speaker": "思诺",
+              "text": "或者是我觉得啊这一年真的还有好多好多歌没有唱给大家",
+              "is_hit": false
+            },
+            {
+              "t": 4882.25,
+              "speaker": "思诺",
+              "text": "我实在是觉得得来第二场好不好",
+              "is_hit": false
+            },
+            {
+              "t": 4885.14,
+              "speaker": "思诺",
+              "text": "OK那么美丽的歌声值得下你的一生守候",
+              "is_hit": false
+            },
+            {
+              "t": 4889.86,
+              "speaker": "思诺",
+              "text": "谢谢好的",
+              "is_hit": false
+            },
+            {
+              "t": 4891.11,
+              "speaker": "思诺",
+              "text": "想投票是吧",
+              "is_hit": false
+            },
+            {
+              "t": 4892.11,
+              "speaker": "思诺",
+              "text": "好的那我去那个导导导持一下这个动态哈",
+              "is_hit": false
+            },
+            {
+              "t": 4895.39,
+              "speaker": "思诺",
+              "text": "嗯好的",
+              "is_hit": false
+            },
+            {
+              "t": 4896.03,
+              "speaker": "思诺",
+              "text": "那么今天的这个2005年的歌回就到这里啦",
+              "is_hit": false
+            },
+            {
+              "t": 4898.95,
+              "speaker": "思诺",
+              "text": "谢谢大家",
+              "is_hit": false
+            },
+            {
+              "t": 4900.52,
+              "speaker": "思诺",
+              "text": "安娜晚安",
+              "is_hit": false
+            },
+            {
+              "t": 4901.88,
+              "speaker": "思诺",
+              "text": "好梦哦",
+              "is_hit": false
+            }
+          ],
+          "created_at": "2026-12-16T04:31:57Z",
+          "bili_url": "https://www.bilibili.com/video/BV1fDXCBQEgh/?t=4840"
+        },
+        {
+          "id": 2050,
+          "item_id": 1860,
+          "candidate_id": null,
+          "mention_type": "progress",
+          "bvid": "BV1pQQnBfEsB",
+          "page": 1,
+          "start_sec": 4463.0,
+          "end_sec": 4472.0,
+          "pub_date": "2026-04-15",
+          "up_name": "思诺",
+          "speaker_name": "思诺",
+          "video_title": "【直播回放】【3D歌回】周杰伦主题歌回2 2026年04月15日19点场",
+          "quote": "第二场周杰伦老师的主题歌回就唱完啦……那么今天还有最后一首歌预告下次歌回的主题，天黑黑送给大家",
+          "context_snapshot": [
+            {
+              "t": 4433.99,
+              "speaker": "思诺",
+              "text": "但是大家可以去听我的这个这个录音室版本啊",
+              "is_hit": false
+            },
+            {
+              "t": 4437.04,
+              "speaker": "思诺",
+              "text": "差不太多差不太多了",
+              "is_hit": false
+            },
+            {
+              "t": 4438.68,
+              "speaker": "思诺",
+              "text": "太累了太累了",
+              "is_hit": false
+            },
+            {
+              "t": 4439.98,
+              "speaker": "思诺",
+              "text": "喵喵喵喵哈哈",
+              "is_hit": false
+            },
+            {
+              "t": 4442.08,
+              "speaker": "思诺",
+              "text": "谢谢谢谢",
+              "is_hit": false
+            },
+            {
+              "t": 4442.76,
+              "speaker": "思诺",
+              "text": "好的",
+              "is_hit": false
+            },
+            {
+              "t": 4443.28,
+              "speaker": "思诺",
+              "text": "那我们今天的这个啊",
+              "is_hit": false
+            },
+            {
+              "t": 4445.87,
+              "speaker": "思诺",
+              "text": "第二场周杰伦老师的主题歌回就唱完啦",
+              "is_hit": false
+            },
+            {
+              "t": 4449.81,
+              "speaker": "思诺",
+              "text": "其实我感觉还有很多很多歌没有唱啦",
+              "is_hit": false
+            },
+            {
+              "t": 4452.63,
+              "speaker": "思诺",
+              "text": "哈哈如果大家喜欢诺宝唱周杰老师的歌的话",
+              "is_hit": false
+            },
+            {
+              "t": 4457.11,
+              "speaker": "思诺",
+              "text": "也请多多支持诺宝的最近发的两首录音室投稿",
+              "is_hit": false
+            },
+            {
+              "t": 4461.98,
+              "speaker": "思诺",
+              "text": "那天下雨了",
+              "is_hit": false
+            },
+            {
+              "t": 4462.66,
+              "speaker": "思诺",
+              "text": "和湘女多情哦",
+              "is_hit": true
+            },
+            {
+              "t": 4463.96,
+              "speaker": "思诺",
+              "text": "那么今天还有最后一首歌预告下次歌回的主题",
+              "is_hit": true
+            },
+            {
+              "t": 4467.92,
+              "speaker": "思诺",
+              "text": "天黑黑送给大家",
+              "is_hit": true
+            },
+            {
+              "t": 4469.88,
+              "speaker": "思诺",
+              "text": "祝下一诺有一个美好的睡眠哦",
+              "is_hit": true
+            }
+          ],
+          "created_at": "2026-12-16T04:31:57Z",
+          "bili_url": "https://www.bilibili.com/video/BV1pQQnBfEsB/?t=4461"
+        }
+      ],
+      "fulfillments": [],
+      "verified_fulfillment_count": 0,
+      "unverified_fulfillment_count": 0,
+      "created_at": "2026-12-16T04:31:57Z",
+      "updated_at": "2026-12-16T04:31:57Z"
+    },
+    {
       "id": 1604,
       "members": [
         "贝拉"
@@ -45832,7 +48276,7 @@
       "first_promised_date": "2025-02-09",
       "last_mentioned_date": "2025-02-09",
       "fulfilled_date": "",
-      "days_owed": 674,
+      "days_owed": 675,
       "days_to_fulfill": null,
       "summary": "贝拉承认自己欠了《破茧》和《到不了》的录音。",
       "note": "",
@@ -46000,7 +48444,7 @@
       "first_promised_date": "2025-02-07",
       "last_mentioned_date": "2025-02-07",
       "fulfilled_date": "",
-      "days_owed": 676,
+      "days_owed": 677,
       "days_to_fulfill": null,
       "summary": "嘉然和贝拉确认乃琳跑步约定、贝拉宅舞等欠账今年绝对会实现。",
       "note": "",
@@ -47096,7 +49540,7 @@
       "first_promised_date": "2025-01-18",
       "last_mentioned_date": "2025-01-18",
       "fulfilled_date": "",
-      "days_owed": 696,
+      "days_owed": 697,
       "days_to_fulfill": null,
       "summary": "弹幕催账已欠五个多月的《泪桥》，乃琳解释上次原本想唱但没找到合适版本的伴奏。",
       "note": "",
@@ -47314,7 +49758,7 @@
       "first_promised_date": "2025-01-18",
       "last_mentioned_date": "2025-11-16",
       "fulfilled_date": "",
-      "days_owed": 696,
+      "days_owed": 697,
       "days_to_fulfill": null,
       "summary": "回顾歌单时提到徐佳莹《言不由衷》，乃琳答应“我先记上”列入备选演唱曲目；后续2025年11月直播中粉丝再次催账，她调侃“等他一周年的时候”。",
       "note": "",
@@ -48003,7 +50447,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-14T13:08:08Z",
-      "updated_at": "2026-12-15T11:23:44Z"
+      "updated_at": "2026-12-15T13:19:42Z"
     },
     {
       "id": 40,
@@ -48019,7 +50463,7 @@
       "first_promised_date": "2025-01-15",
       "last_mentioned_date": "2025-01-15",
       "fulfilled_date": "",
-      "days_owed": 699,
+      "days_owed": 700,
       "days_to_fulfill": null,
       "summary": "在复古苦情歌回中顺口唱了两句现代苦情歌，贝拉表示把这首歌记到下次的“现代苦情歌回”里再唱。",
       "note": "",
@@ -48262,7 +50706,7 @@
       "first_promised_date": "2024-12-21",
       "last_mentioned_date": "2026-09-04",
       "fulfilled_date": "",
-      "days_owed": 724,
+      "days_owed": 725,
       "days_to_fulfill": null,
       "summary": "乃贝先后2次在四周年与2025年中团播立账的录音室双人曲《不该》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -48596,7 +51040,7 @@
       "first_promised_date": "2024-12-21",
       "last_mentioned_date": "2024-12-21",
       "fulfilled_date": "",
-      "days_owed": 724,
+      "days_owed": 725,
       "days_to_fulfill": null,
       "summary": "2024年12月21日四周年团播中立账的乃贝三支双人宅舞。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -48869,7 +51313,7 @@
       "first_promised_date": "2024-12-11",
       "last_mentioned_date": "2024-12-11",
       "fulfilled_date": "",
-      "days_owed": 734,
+      "days_owed": 735,
       "days_to_fulfill": null,
       "summary": "粉丝点歌周杰伦的《蛇舞》，心宜先调侃稍后再议，随后答应既然粉丝想听就会好好学，光明正大先记账并表示一定会还。",
       "note": "",
@@ -49410,7 +51854,7 @@
       "first_promised_date": "2024-10-07",
       "last_mentioned_date": "2024-10-07",
       "fulfilled_date": "",
-      "days_owed": 799,
+      "days_owed": 800,
       "days_to_fulfill": null,
       "summary": "心宜和思诺承认欠了合唱的录音室版本，表示练好会录",
       "note": "",
@@ -49627,7 +52071,7 @@
       "first_promised_date": "2024-09-18",
       "last_mentioned_date": "2024-09-18",
       "fulfilled_date": "",
-      "days_owed": 818,
+      "days_owed": 819,
       "days_to_fulfill": null,
       "summary": "中秋特别直播聊到《Rollin'》今夏还没跳以及之后一起跳点新舞，贝拉、乃琳、嘉然表示回头再挑挑并可以先记上。",
       "note": "留审原因：置信度 0.80 < 0.85",
@@ -49843,7 +52287,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-14T13:16:34Z",
-      "updated_at": "2026-12-15T11:23:44Z"
+      "updated_at": "2026-12-15T13:19:42Z"
     },
     {
       "id": 266,
@@ -49861,7 +52305,7 @@
       "first_promised_date": "2024-09-05",
       "last_mentioned_date": "2024-09-05",
       "fulfilled_date": "",
-      "days_owed": 831,
+      "days_owed": 832,
       "days_to_fulfill": null,
       "summary": "粉丝点歌王菲版的《南海姑娘》，思诺表示马上记下来并确认已记下。",
       "note": "",
@@ -51371,7 +53815,7 @@
       "first_promised_date": "2024-03-04",
       "last_mentioned_date": "2024-03-04",
       "fulfilled_date": "",
-      "days_owed": 1016,
+      "days_owed": 1017,
       "days_to_fulfill": null,
       "summary": "双人对唱直播中，心宜提议下次可以唱《Love The Way You Lie》，思诺答应记账，两人均表示可以尝试。",
       "note": "",
@@ -52624,7 +55068,7 @@
       "first_promised_date": "2024-02-01",
       "last_mentioned_date": "2024-02-03",
       "fulfilled_date": "",
-      "days_owed": 1048,
+      "days_owed": 1049,
       "days_to_fulfill": null,
       "summary": "2024年2月1日贝拉单播中立账的乃贝双人舞《繁花》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -52974,7 +55418,7 @@
       "first_promised_date": "2024-01-26",
       "last_mentioned_date": "2024-01-26",
       "fulfilled_date": "",
-      "days_owed": 1054,
+      "days_owed": 1055,
       "days_to_fulfill": null,
       "summary": "乃琳分享自己单播企划的新点子，想用进度条投票器让观众实时操控整首歌的唱法（阴着唱/阳着唱），并让工作人员记下来。",
       "note": "",
@@ -53250,7 +55694,7 @@
       "first_promised_date": "2024-01-25",
       "last_mentioned_date": "2024-01-25",
       "fulfilled_date": "",
-      "days_owed": 1055,
+      "days_owed": 1056,
       "days_to_fulfill": null,
       "summary": "2024年1月25日乃琳单播中立账的乃贝双人曲《绅士》（搞笑版）。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -54823,7 +57267,7 @@
       "first_promised_date": "2023-11-05",
       "last_mentioned_date": "2023-11-05",
       "fulfilled_date": "",
-      "days_owed": 1136,
+      "days_owed": 1137,
       "days_to_fulfill": null,
       "summary": "粉丝点歌《修炼爱情》，思诺记下并透露这首歌一直有在练。",
       "note": "",
@@ -55019,7 +57463,7 @@
       "first_promised_date": "2023-11-05",
       "last_mentioned_date": "2023-11-05",
       "fulfilled_date": "",
-      "days_owed": 1136,
+      "days_owed": 1137,
       "days_to_fulfill": null,
       "summary": "粉丝点歌谭维维的《但求疼》，思诺称不需要大家催、自己已经先记下来了，很想快点学会唱给大家听。",
       "note": "",
@@ -55468,7 +57912,7 @@
       "first_promised_date": "2023-10-06",
       "last_mentioned_date": "2023-10-06",
       "fulfilled_date": "",
-      "days_owed": 1166,
+      "days_owed": 1167,
       "days_to_fulfill": null,
       "summary": "贝拉在还债专场核对欠账歌单时提到《丁香花》是上次随便哼了两句被粉丝记下来的，并表示没事再唱一遍。",
       "note": "",
@@ -56462,7 +58906,7 @@
       "first_promised_date": "2023-07-28",
       "last_mentioned_date": "2023-07-28",
       "fulfilled_date": "",
-      "days_owed": 1236,
+      "days_owed": 1237,
       "days_to_fulfill": null,
       "summary": "夸赞粉丝文采好时，乃琳提议回头举办“三行情诗大会”现场和奶淇琳一起接题创作，并答应记账。",
       "note": "",
@@ -57718,7 +60162,7 @@
       "first_promised_date": "2023-06-30",
       "last_mentioned_date": "2023-06-30",
       "fulfilled_date": "",
-      "days_owed": 1264,
+      "days_owed": 1265,
       "days_to_fulfill": null,
       "summary": "2023年6月30日年中团播中乃贝立账欠下三首双人曲。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -59275,7 +61719,7 @@
       "first_promised_date": "2023-04-03",
       "last_mentioned_date": "2023-04-03",
       "fulfilled_date": "",
-      "days_owed": 1352,
+      "days_owed": 1353,
       "days_to_fulfill": null,
       "summary": "乃琳提议之后找一场单播尝试和粉丝一起设计一首歌的镜头与舞台并最终呈现，答应先记账。",
       "note": "",
@@ -59493,7 +61937,7 @@
       "first_promised_date": "2023-03-09",
       "last_mentioned_date": "2023-03-10",
       "fulfilled_date": "",
-      "days_owed": 1377,
+      "days_owed": 1378,
       "days_to_fulfill": null,
       "summary": "2023年3月9日乃贝双播因《恋爱告急》发挥不佳约定重唱（若不行则改为欠舞）。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -59816,7 +62260,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T01:48:54Z",
-      "updated_at": "2026-12-15T11:23:44Z"
+      "updated_at": "2026-12-15T13:19:42Z"
     },
     {
       "id": 62,
@@ -59835,7 +62279,7 @@
       "first_promised_date": "2023-01-15",
       "last_mentioned_date": "2023-01-15",
       "fulfilled_date": "",
-      "days_owed": 1430,
+      "days_owed": 1431,
       "days_to_fulfill": null,
       "summary": "聊到配音与模仿动物叫声时，乃琳提议回头找时间用十分钟左右教大家模仿猫狗等动物叫声，并认为这个可以记账。",
       "note": "",
@@ -60022,7 +62466,7 @@
       "first_promised_date": "2022-12-15",
       "last_mentioned_date": "2022-12-15",
       "fulfilled_date": "",
-      "days_owed": 1461,
+      "days_owed": 1462,
       "days_to_fulfill": null,
       "summary": "嘉然在直播中现场翻跳20秒男团舞hot后，欠下传武债，表示会回去钻研完整版",
       "note": "",
@@ -60197,7 +62641,7 @@
       "verified_fulfillment_count": 0,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:45:07Z",
-      "updated_at": "2026-12-15T11:23:44Z"
+      "updated_at": "2026-12-15T13:19:42Z"
     },
     {
       "id": 203,
@@ -60784,7 +63228,7 @@
       "first_promised_date": "2022-12-07",
       "last_mentioned_date": "2025-06-21",
       "fulfilled_date": "",
-      "days_owed": 1469,
+      "days_owed": 1470,
       "days_to_fulfill": null,
       "summary": "乃贝共2次立账/重提的双人曲《静悄悄》（很刀版）。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -60870,7 +63314,7 @@
       "first_promised_date": "2022-12-07",
       "last_mentioned_date": "2022-12-07",
       "fulfilled_date": "",
-      "days_owed": 1469,
+      "days_owed": 1470,
       "days_to_fulfill": null,
       "summary": "2022年12月7日乃贝双播中立账的双人曲《山鬼》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -60930,7 +63374,7 @@
       "first_promised_date": "2022-12-07",
       "last_mentioned_date": "2022-12-07",
       "fulfilled_date": "",
-      "days_owed": 1469,
+      "days_owed": 1470,
       "days_to_fulfill": null,
       "summary": "2022年12月7日乃贝双播中立账的双人曲《沈园外》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -60990,7 +63434,7 @@
       "first_promised_date": "2022-11-26",
       "last_mentioned_date": "2022-12-07",
       "fulfilled_date": "",
-      "days_owed": 1480,
+      "days_owed": 1481,
       "days_to_fulfill": null,
       "summary": "乃贝共2次立账的双人曲《漠河舞厅》（含带念白版本）。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -63239,7 +65683,7 @@
       "first_promised_date": "2022-10-15",
       "last_mentioned_date": "2022-10-15",
       "fulfilled_date": "",
-      "days_owed": 1522,
+      "days_owed": 1523,
       "days_to_fulfill": null,
       "summary": "2022年10月15日贝拉单播中立账的视频企划：模仿《老嫂子手把手教球合集》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -63300,7 +65744,7 @@
       "first_promised_date": "2022-10-15",
       "last_mentioned_date": "2022-12-07",
       "fulfilled_date": "",
-      "days_owed": 1522,
+      "days_owed": 1523,
       "days_to_fulfill": null,
       "summary": "乃贝共2次立账/重提的双人合唱曲《梦遣探花人》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -63386,7 +65830,7 @@
       "first_promised_date": "2022-09-10",
       "last_mentioned_date": "2022-09-10",
       "fulfilled_date": "",
-      "days_owed": 1557,
+      "days_owed": 1558,
       "days_to_fulfill": null,
       "summary": "乃贝传世大饼之一，从2022年9月到2024年10月至少5次被立账/重提的双人舞《copycat》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -64253,7 +66697,7 @@
       "first_promised_date": "2022-08-17",
       "last_mentioned_date": "2022-08-17",
       "fulfilled_date": "",
-      "days_owed": 1581,
+      "days_owed": 1582,
       "days_to_fulfill": null,
       "summary": "2022年8月17日乃琳生日会立账的乃贝双人舞《Paris》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -64314,7 +66758,7 @@
       "first_promised_date": "2022-08-17",
       "last_mentioned_date": "2022-08-17",
       "fulfilled_date": "",
-      "days_owed": 1581,
+      "days_owed": 1582,
       "days_to_fulfill": null,
       "summary": "2022年8月17日乃琳生日会立账的乃贝双人舞《Mercy》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -64375,7 +66819,7 @@
       "first_promised_date": "2022-08-17",
       "last_mentioned_date": "2022-08-17",
       "fulfilled_date": "",
-      "days_owed": 1581,
+      "days_owed": 1582,
       "days_to_fulfill": null,
       "summary": "2022年8月17日乃琳生日会立账的乃贝双人舞《All That Jazz》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -64436,7 +66880,7 @@
       "first_promised_date": "2022-08-17",
       "last_mentioned_date": "2022-08-17",
       "fulfilled_date": "",
-      "days_owed": 1581,
+      "days_owed": 1582,
       "days_to_fulfill": null,
       "summary": "2022年8月17日乃琳生日会中立账，约定乃贝合跳几首百老汇爵士双人舞。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -64500,7 +66944,7 @@
       "first_promised_date": "2022-07-24",
       "last_mentioned_date": "2022-07-24",
       "fulfilled_date": "",
-      "days_owed": 1605,
+      "days_owed": 1606,
       "days_to_fulfill": null,
       "summary": "聊到戏曲时乃琳称黄梅戏《女驸马》很适合贝拉，起哄让粉丝先给贝拉记上账。",
       "note": "",
@@ -64686,7 +67130,7 @@
       "first_promised_date": "2022-07-23",
       "last_mentioned_date": "2022-07-23",
       "fulfilled_date": "",
-      "days_owed": 1606,
+      "days_owed": 1607,
       "days_to_fulfill": null,
       "summary": "2022年7月23日团播中立账的乃贝双人曲《偿还》（复刻版）。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -64747,7 +67191,7 @@
       "first_promised_date": "2022-07-23",
       "last_mentioned_date": "2022-07-23",
       "fulfilled_date": "",
-      "days_owed": 1606,
+      "days_owed": 1607,
       "days_to_fulfill": null,
       "summary": "2022年7月23日团播中立账的乃贝双人曲《歌剧魅影》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -64807,7 +67251,7 @@
       "first_promised_date": "2022-07-03",
       "last_mentioned_date": "2022-07-03",
       "fulfilled_date": "",
-      "days_owed": 1626,
+      "days_owed": 1627,
       "days_to_fulfill": null,
       "summary": "2022年7月3日乃贝双播中立账欠一首“咸咸的歌”。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -64867,7 +67311,7 @@
       "first_promised_date": "2022-07-02",
       "last_mentioned_date": "2022-07-02",
       "fulfilled_date": "",
-      "days_owed": 1627,
+      "days_owed": 1628,
       "days_to_fulfill": null,
       "summary": "2022年7月2日枝江乐坛年中盛典团播立账，乃贝约定合作《深渊的等待》（唱+录+跳）。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -64929,7 +67373,7 @@
       "first_promised_date": "2022-06-19",
       "last_mentioned_date": "2022-06-19",
       "fulfilled_date": "",
-      "days_owed": 1640,
+      "days_owed": 1641,
       "days_to_fulfill": null,
       "summary": "乃贝多次提及的“一起泡澡”约定活动（专栏注明数不胜数，不做复记）。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -64989,7 +67433,7 @@
       "first_promised_date": "2022-06-17",
       "last_mentioned_date": "2022-07-03",
       "fulfilled_date": "",
-      "days_owed": 1642,
+      "days_owed": 1643,
       "days_to_fulfill": null,
       "summary": "乃贝先后2次在团播与双播中约定的恐怖游戏双播企划。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -65285,7 +67729,7 @@
       "first_promised_date": "2022-05-27",
       "last_mentioned_date": "2022-05-27",
       "fulfilled_date": "",
-      "days_owed": 1663,
+      "days_owed": 1664,
       "days_to_fulfill": null,
       "summary": "2022年5月27日团播中立账的乃贝主题双播企划：画展双播。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -65345,7 +67789,7 @@
       "first_promised_date": "2022-05-14",
       "last_mentioned_date": "2022-05-14",
       "fulfilled_date": "",
-      "days_owed": 1676,
+      "days_owed": 1677,
       "days_to_fulfill": null,
       "summary": "2022年5月14日团播中立账的乃贝双人曲《风吹一夏》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -65405,7 +67849,7 @@
       "first_promised_date": "2022-05-14",
       "last_mentioned_date": "2022-12-07",
       "fulfilled_date": "",
-      "days_owed": 1676,
+      "days_owed": 1677,
       "days_to_fulfill": null,
       "summary": "乃贝共2次立账/重提的双人合唱曲《人非草木》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -65491,7 +67935,7 @@
       "first_promised_date": "2022-05-14",
       "last_mentioned_date": "2023-09-09",
       "fulfilled_date": "",
-      "days_owed": 1676,
+      "days_owed": 1677,
       "days_to_fulfill": null,
       "summary": "乃贝前后共3次在团播与双播中立账/重提的双人合唱曲《一格格》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -65602,7 +68046,7 @@
       "first_promised_date": "2022-05-14",
       "last_mentioned_date": "2022-05-14",
       "fulfilled_date": "",
-      "days_owed": 1676,
+      "days_owed": 1677,
       "days_to_fulfill": null,
       "summary": "2022年5月14日团播中立账的乃贝双人曲《秒针》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -65915,7 +68359,7 @@
       "first_promised_date": "2022-05-02",
       "last_mentioned_date": "2023-06-30",
       "fulfilled_date": "",
-      "days_owed": 1688,
+      "days_owed": 1689,
       "days_to_fulfill": null,
       "summary": "2023年6月30日年中团播立账的乃贝双人曲《多情种》。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -67014,7 +69458,7 @@
       "first_promised_date": "2022-04-28",
       "last_mentioned_date": "2022-04-28",
       "fulfilled_date": "",
-      "days_owed": 1692,
+      "days_owed": 1693,
       "days_to_fulfill": null,
       "summary": "2022年4月28日乃琳单播提及乃贝约定合跳一支双人探戈。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -67075,7 +69519,7 @@
       "first_promised_date": "2022-04-23",
       "last_mentioned_date": "2022-04-23",
       "fulfilled_date": "",
-      "days_owed": 1697,
+      "days_owed": 1698,
       "days_to_fulfill": null,
       "summary": "2022年4月23日五人团播中乃贝立账欠下十几首双人曲。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -68024,7 +70468,7 @@
       "first_promised_date": "2022-04-10",
       "last_mentioned_date": "2022-04-10",
       "fulfilled_date": "",
-      "days_owed": 1710,
+      "days_owed": 1711,
       "days_to_fulfill": null,
       "summary": "2022年4月10日乃贝双播（游戏室三十四期）立账，约定合唱一首很刀的双人曲。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -68401,7 +70845,7 @@
       "first_promised_date": "2022-03-30",
       "last_mentioned_date": "2022-03-30",
       "fulfilled_date": "",
-      "days_owed": 1721,
+      "days_owed": 1722,
       "days_to_fulfill": null,
       "summary": "乃琳单播中立下的双人模仿视频约定：还原狐兔在桥洞下拿录音笔的桥段。",
       "note": "来源：B站专栏 cv44519831《乃贝欠债表（2021~2025）》（作者：_-常-_）",
@@ -69543,7 +71987,7 @@
       "first_promised_date": "2021-10-01",
       "last_mentioned_date": "2021-10-01",
       "fulfilled_date": "",
-      "days_owed": 1901,
+      "days_owed": 1902,
       "days_to_fulfill": null,
       "summary": "“环游世界”歌回中粉丝点播《歌剧二》及法语、拉丁语等外语歌，贝拉表示要回看录播记笔记并让弹幕帮忙记账，随后笑称要唱《喀秋莎》让大家忘记刚才记的账。",
       "note": "",
@@ -72899,7 +75343,7 @@
       "first_promised_date": "2021-02-25",
       "last_mentioned_date": "2021-02-25",
       "fulfilled_date": "",
-      "days_owed": 2119,
+      "days_owed": 2120,
       "days_to_fulfill": null,
       "summary": "贝拉承诺在下下下次还完整版《单相思》的债",
       "note": "",
@@ -73292,7 +75736,7 @@
       "verified_fulfillment_count": 1,
       "unverified_fulfillment_count": 0,
       "created_at": "2026-12-15T02:41:17Z",
-      "updated_at": "2026-12-15T03:03:56Z"
+      "updated_at": "2026-12-15T11:31:28Z"
     }
   ]
 }

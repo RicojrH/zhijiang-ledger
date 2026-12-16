@@ -18,7 +18,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261215e" />
+  <link rel="stylesheet" href="./styles.css?v=20261216m1" />
 </head>
 <body>
   <div class="spectrum-bar" aria-hidden="true"></div>
@@ -106,6 +106,16 @@
             <button type="submit" id="searchSubmitBtn" class="search-submit" aria-label="执行搜索">搜索</button>
           </form>
 
+          <button type="button" id="mobileFilterBtn" class="mobile-filter-btn" aria-label="打开筛选与排序" aria-haspopup="dialog">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            <span>筛选</span>
+            <span id="mobileFilterBadge" class="mobile-filter-badge hidden">0</span>
+          </button>
+
           <select id="yearSelect" class="tool-select" aria-label="年份">
             <option value="">全部年份</option>
             <option value="2026">2026</option>
@@ -150,6 +160,7 @@
         <div class="result-bar-right">
           <button type="button" class="time-order-btn" id="timeOrderToggle" title="一键切换时间正序 / 倒序">按立账时间：从新到旧 ↓</button>
           <button type="button" class="time-order-btn" id="jumpBoardsBtn" title="跳转到下方成员还账进度与陈年老账榜">履约进度 &amp; 老账榜 ↓</button>
+          <button type="button" class="mobile-reset-inline hidden" id="mobileResetInlineBtn">清空筛选</button>
           <span class="result-tip">点击卡片查看实时字幕与时间线</span>
         </div>
       </div>
@@ -227,6 +238,7 @@
   <!-- 账单详情与上下文时间线弹窗 -->
   <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="modal-head">
         <div class="modal-head-copy">
           <div class="modal-meta-row" id="modalBadges"></div>
@@ -244,6 +256,7 @@
   <!-- Q&A 弹窗（与《枝江字幕检索》同款样式） -->
   <div class="modal-backdrop hidden" id="qaModal" role="dialog" aria-modal="true" aria-labelledby="qaModalTitle">
     <div class="modal-card qa-modal-card">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="modal-head">
         <div>
           <h3 id="qaModalTitle">使用说明与常见 Q&amp;A</h3>
@@ -318,6 +331,7 @@
   <!-- 关于与作者弹窗（与《枝江字幕检索》同款样式） -->
   <div class="modal-backdrop hidden" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
     <div class="modal-card">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="modal-head">
         <h3 id="aboutModalTitle">关于枝江记账本与作者</h3>
         <button type="button" class="nav-btn" id="closeAboutModalBtn">关闭</button>
@@ -352,6 +366,75 @@
     </div>
   </div>
 
+  <!-- 移动端筛选与排序底部抽屉 -->
+  <div class="modal-backdrop hidden" id="mobileFilterModal" role="dialog" aria-modal="true" aria-labelledby="mobileFilterTitle">
+    <div class="modal-sheet mobile-filter-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-head">
+        <h3 id="mobileFilterTitle" class="mobile-sheet-title">筛选与排序</h3>
+        <button type="button" class="modal-close" id="closeMobileFilterBtn" aria-label="关闭筛选">×</button>
+      </div>
+      <div class="mobile-filter-body">
+        <div class="mf-group">
+          <div class="mf-label">账目品类</div>
+          <div class="mf-chips" id="mfCategoryChips"></div>
+        </div>
+        <div class="mf-group">
+          <div class="mf-label">排序方式</div>
+          <div class="mf-chips" id="mfSortChips">
+            <button type="button" class="mf-chip" data-mf-sort="newest">最新立账</button>
+            <button type="button" class="mf-chip" data-mf-sort="oldest">最早立账</button>
+            <button type="button" class="mf-chip" data-mf-sort="recently_fulfilled">最近还债</button>
+            <button type="button" class="mf-chip" data-mf-sort="most_mentioned">催账最多</button>
+          </div>
+        </div>
+        <div class="mf-group">
+          <div class="mf-label">立账年份</div>
+          <div class="mf-chips" id="mfYearChips">
+            <button type="button" class="mf-chip" data-mf-year="">全部年份</button>
+            <button type="button" class="mf-chip" data-mf-year="2026">2026</button>
+            <button type="button" class="mf-chip" data-mf-year="2025">2025</button>
+            <button type="button" class="mf-chip" data-mf-year="2024">2024</button>
+            <button type="button" class="mf-chip" data-mf-year="2023">2023</button>
+            <button type="button" class="mf-chip" data-mf-year="2022">2022</button>
+            <button type="button" class="mf-chip" data-mf-year="2021">2021</button>
+          </div>
+        </div>
+        <div class="mf-group">
+          <div class="mf-label">每页条数</div>
+          <div class="mf-chips" id="mfPageSizeChips">
+            <button type="button" class="mf-chip" data-mf-pagesize="20">20 条</button>
+            <button type="button" class="mf-chip" data-mf-pagesize="40">40 条</button>
+            <button type="button" class="mf-chip" data-mf-pagesize="60">60 条</button>
+            <button type="button" class="mf-chip" data-mf-pagesize="100">100 条</button>
+          </div>
+        </div>
+      </div>
+      <div class="mobile-filter-foot">
+        <button type="button" class="mf-reset-btn" id="mfResetBtn">重置全部</button>
+        <button type="button" class="mf-done-btn" id="mfDoneBtn">查看结果</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 移动端底部双视图切换栏 -->
+  <nav class="mobile-tab-bar" id="mobileTabBar" aria-label="移动端主导航">
+    <button type="button" class="mobile-tab-item active" data-mobile-tab="items" aria-current="page">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h10"></path>
+      </svg>
+      <span>账目明细</span>
+    </button>
+    <button type="button" class="mobile-tab-item" data-mobile-tab="boards">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      <span>进度与老账</span>
+    </button>
+  </nav>
+
   <button type="button" id="floatingBackTopBtn" class="floating-back-top" aria-label="回到顶部" title="回到顶部">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <polyline points="18 15 12 9 6 15"></polyline>
@@ -361,6 +444,6 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="./config.js?v=20261214p"></script>
-  <script src="./app.js?v=20261215c"></script>
+  <script src="./app.js?v=20261216m1"></script>
 </body>
 </html>
