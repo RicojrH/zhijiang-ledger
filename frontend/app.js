@@ -59,6 +59,7 @@
     stats: null,
     announcements: [],
     announcementsExpanded: false,
+    showMoreMembers: false,
     items: [],
     total: 0,
     openItemId: null,
@@ -75,6 +76,7 @@
   };
 
   const KNOWN_MEMBERS = new Set(["嘉然", "贝拉", "乃琳", "向晚", "心宜", "思诺", "全员"]);
+  const EXTRA_MEMBERS = new Set(["向晚"]);
   const STATUS_LABEL = { owed: "欠着", in_progress: "练习中", fulfilled: "已还债", partial: "部分还债", cancelled: "已鸽" };
   const FULFILL_TYPE_LABEL = { official_video: "正式投稿", live_replay: "直播现场", clip: "精选切片", post: "动态 / 其它" };
   const MENTION_TYPE_LABEL = { origin: "首次记账", remind: "催账 / 重提", progress: "进度更新" };
@@ -162,7 +164,12 @@
 
   function hydrateFiltersFromUrl() {
     const sp = new URLSearchParams(location.search);
-    if (sp.get("member")) STATE.filters.member = sp.get("member").split(",")[0];
+    if (sp.get("member")) {
+      STATE.filters.member = sp.get("member").split(",")[0];
+      if (EXTRA_MEMBERS.has(STATE.filters.member)) {
+        STATE.showMoreMembers = true;
+      }
+    }
     if (sp.get("category")) STATE.filters.category = sp.get("category").split(",")[0];
     if (sp.get("status")) STATE.filters.status = sp.get("status").split(",")[0];
     if (sp.get("year")) STATE.filters.year = sp.get("year");
@@ -437,6 +444,63 @@
     }
   }
 
+  function setShowMoreMembers(checked) {
+    const next = Boolean(checked);
+    if (STATE.showMoreMembers === next) return;
+    STATE.showMoreMembers = next;
+    let needRefetch = false;
+    if (!next && STATE.filters.member && EXTRA_MEMBERS.has(STATE.filters.member)) {
+      STATE.filters.member = "";
+      STATE.filters.page = 1;
+      needRefetch = true;
+    }
+    renderMemberChips();
+    renderBoards();
+    syncFilterUI();
+    if (needRefetch) {
+      fetchAndRenderItems();
+    }
+  }
+
+  function renderMemberChips() {
+    const el = document.getElementById("memberChips");
+    if (!el) return;
+    const baseMembers = (STATE.meta?.members || []).map((m) => m.name);
+    const members = (STATE.showMoreMembers
+      ? baseMembers
+      : baseMembers.filter((name) => !EXTRA_MEMBERS.has(name))
+    ).concat(["全员"]);
+
+    el.innerHTML =
+      `<button type="button" class="member-pill" data-member="">全部成员</button>` +
+      members
+        .map(
+          (name) => `<button type="button" class="member-pill" data-member="${esc(name)}" style="${memberVars(name)}">
+            <span class="dot"></span><span>${esc(name)}</span>
+          </button>`
+        )
+        .join("") +
+      `<label class="more-members-check" title="勾选后显示向晚">
+        <input type="checkbox" class="more-members-toggle" ${STATE.showMoreMembers ? "checked" : ""} />
+        <span>显示更多人物</span>
+      </label>`;
+
+    el.querySelectorAll("[data-member]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.member;
+        STATE.filters.member = STATE.filters.member === val ? "" : val;
+        STATE.filters.page = 1;
+        syncFilterUI();
+        fetchAndRenderItems();
+      });
+    });
+
+    const moreInput = el.querySelector(".more-members-toggle");
+    if (moreInput) {
+      moreInput.addEventListener("change", (e) => setShowMoreMembers(e.target.checked));
+    }
+  }
+
   function renderToolbarFilters() {
     const sc = STATE.stats?.status_counts || {};
     const total = STATE.stats?.total_items ?? 0;
@@ -459,16 +523,7 @@
       .join("");
 
     // 2. 成员快捷切换
-    const members = (STATE.meta?.members || []).map((m) => m.name).concat(["全员"]);
-    document.getElementById("memberChips").innerHTML =
-      `<button type="button" class="member-pill" data-member="">全部成员</button>` +
-      members
-        .map(
-          (name) => `<button type="button" class="member-pill" data-member="${esc(name)}" style="${memberVars(name)}">
-            <span class="dot"></span><span>${esc(name)}</span>
-          </button>`
-        )
-        .join("");
+    renderMemberChips();
 
     // 3. 4大精简品类（桌面端 + 移动端筛选抽屉同步渲染）
     const categories = STATE.meta?.categories || [];
@@ -499,16 +554,6 @@
     document.querySelectorAll("[data-status]").forEach((btn) => {
       btn.addEventListener("click", () => {
         STATE.filters.status = btn.dataset.status;
-        STATE.filters.page = 1;
-        syncFilterUI();
-        fetchAndRenderItems();
-      });
-    });
-
-    document.querySelectorAll("[data-member]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const val = btn.dataset.member;
-        STATE.filters.member = STATE.filters.member === val ? "" : val;
         STATE.filters.page = 1;
         syncFilterUI();
         fetchAndRenderItems();
@@ -546,7 +591,10 @@
 
     // 成员还账进度卡：每个人的主题色代表已还债，纯白色代表未还
     const boardEl = document.getElementById("memberBoard");
-    boardEl.innerHTML = (st.member_board || [])
+    const boardList = (st.member_board || []).filter(
+      (m) => STATE.showMoreMembers || !EXTRA_MEMBERS.has(m.name)
+    );
+    boardEl.innerHTML = boardList
       .map((m) => {
         const tot = Math.max(1, m.total || 0);
         const donePct = ((m.fulfilled || 0) / tot) * 100;
@@ -795,12 +843,15 @@
       STATE.filters.sort = "newest";
       STATE.filters.page = 1;
       STATE.filters.pageSize = 20;
+      STATE.showMoreMembers = false;
       searchEl.value = "";
       updateSearchAffordance();
       document.getElementById("yearSelect").value = "";
       document.getElementById("sortSelect").value = "newest";
       const psEl = document.getElementById("pageSizeSelect");
       if (psEl) psEl.value = "20";
+      renderMemberChips();
+      renderBoards();
       setMobileTab("items");
       syncFilterUI();
       fetchAndRenderItems();

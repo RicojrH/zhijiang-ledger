@@ -433,6 +433,36 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
 }
 .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--m-color, var(--accent)); }
 
+.more-members-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px dashed var(--border-strong, var(--border));
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.14s ease;
+  flex-shrink: 0;
+}
+.more-members-check:hover {
+  border-color: var(--accent);
+  color: var(--ink-secondary);
+  background: var(--surface);
+}
+.more-members-check input {
+  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+}
+
 .secondary-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cat-bar {
   display: inline-flex;
