@@ -250,7 +250,7 @@ class SshKeySetupReq(BaseModel):
 class AnnouncementItemModel(BaseModel):
     id: str = Field(default="")
     tag: str = Field(default="公告", max_length=24)
-    level: str = Field(default="info", pattern="^(info|change|warn)$")
+    level: str = Field(default="info", pattern="^(info|change|warn|danger|purple|pink|teal|gray)$")
     date: str = Field(default="", max_length=20)
     pinned: bool = Field(default=False)
     active: bool = Field(default=True)
