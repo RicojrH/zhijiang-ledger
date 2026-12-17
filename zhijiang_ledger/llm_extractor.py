@@ -18,7 +18,7 @@ import httpx
 from .db import LedgerDB
 from .gemini_bridge import extract_json_records, import_gemini_response
 
-_LLM_SYSTEM_PROMPT = """你是「枝江欠账本」专业编审，熟悉 A-SOUL（嘉然、贝拉、乃琳、向晚）及枝江成员（心宜、思诺）直播语境。
+_LLM_SYSTEM_PROMPT = """你是「枝江记账本」专业编审，熟悉 A-SOUL（嘉然、贝拉、乃琳、向晚）及枝江成员（心宜、思诺）直播语境。
 请从给出的直播字幕片段中，严格筛选出主播**明确答应/承诺之后要做但当下未完成的欠账（promise）**，或**明确在还过去欠账的线索（fulfillment_clue）**。
 
 严格判定规则（宁缺毋滥）：

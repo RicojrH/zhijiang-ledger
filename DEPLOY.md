@@ -1,15 +1,15 @@
-# 枝江欠账本 · 同域名云端部署指南（与《枝江数据库》合署）
+# 枝江记账本 · 同域名云端部署指南（与《枝江数据库》合署）
 
 本项目与《枝江数据库》采用**完全一致的前后端分离架构**（`backend.app:public_app` 云端纯只读 + 反爬限流、`frontend/` 零构建纯静态前端），并原生支持与《枝江数据库》**部署在同一个域名下**：
 
 - **《枝江数据库》**：`https://zjdb.mprlzy.top/`（后端监听 `127.0.0.1:8000`）
-- **《枝江欠账本》**：`https://zjdb.mprlzy.top/ledger/`（后端监听 `127.0.0.1:8010`）
+- **《枝江记账本》**：`https://zjdb.mprlzy.top/ledger/`（后端监听 `127.0.0.1:8010`）
 
 两个项目在代码、数据库与进程上完全独立，通过顶栏双向入口无缝跳转，且共享 `localStorage.zj_theme` 浅色/深色主题设置！
 
 ---
 
-## 一、服务器部署《枝江欠账本》只读服务
+## 一、服务器部署《枝江记账本》只读服务
 
 ### 1. 上传代码与创建虚拟环境
 ```bash
@@ -70,7 +70,7 @@ zjdb.mprlzy.top {
     # 访问 /ledger 自动补尾斜杠到 /ledger/，保证相对路径解析一致
     redir /ledger /ledger/ 308
 
-    # 枝江欠账本（自动剥离 /ledger 前缀后反代给 8010）
+    # 枝江记账本（自动剥离 /ledger 前缀后反代给 8010）
     handle_path /ledger/* {
         reverse_proxy 127.0.0.1:8010
     }
@@ -94,7 +94,7 @@ server {
         return 301 /ledger/;
     }
 
-    # 2. 枝江欠账本只读 API（/ledger/api/v1/* -> 127.0.0.1:8010/api/v1/*）
+    # 2. 枝江记账本只读 API（/ledger/api/v1/* -> 127.0.0.1:8010/api/v1/*）
     location ^~ /ledger/api/ {
         proxy_pass http://127.0.0.1:8010/api/;
         proxy_set_header Host $host;
@@ -103,7 +103,7 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # 3. 枝江欠账本纯静态前端（彻底前后端分离，不经过 Python）
+    # 3. 枝江记账本纯静态前端（彻底前后端分离，不经过 Python）
     location ^~ /ledger/ {
         alias /opt/zhijiang-ledger/frontend/;
         index index.html;

@@ -1,4 +1,4 @@
-"""枝江欠账本统一命令行入口."""
+"""枝江记账本统一命令行入口."""
 
 from __future__ import annotations
 
@@ -234,7 +234,7 @@ def cmd_serve(args: argparse.Namespace) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="zhijiang-ledger", description="枝江欠账本 CLI")
+    p = argparse.ArgumentParser(prog="zhijiang-ledger", description="枝江记账本 CLI")
     sub = p.add_subparsers(dest="command", required=True)
 
     sp = sub.add_parser("init-db", help="初始化独立的 ledger.db")

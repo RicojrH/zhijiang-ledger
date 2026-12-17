@@ -1,4 +1,4 @@
-"""独立欠账本 SQLite 数据访问层（WAL + 外键约束 + 智能去重归并）."""
+"""独立记账本 SQLite 数据访问层（WAL + 外键约束 + 智能去重归并）."""
 
 from __future__ import annotations
 

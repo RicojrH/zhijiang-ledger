@@ -59,7 +59,7 @@ def create_app(
     db = LedgerDB(config.ledger_db_path)
 
     app = FastAPI(
-        title="枝江欠账本 - Backend API",
+        title="枝江记账本 - Backend API",
         version="1.1.0",
         description="前后端分离架构：公网模式仅暴露只读 /api/v1/* 接口，支持与《枝江数据库》同域子路径合署。",
         docs_url="/docs" if enable_docs else None,

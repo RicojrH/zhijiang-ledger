@@ -1,4 +1,4 @@
-"""枝江欠账本端到端自动化测试."""
+"""枝江记账本端到端自动化测试."""
 
 from __future__ import annotations
 

@@ -11,7 +11,7 @@ from .config import VALID_CATEGORIES, VALID_PROMISE_STRENGTHS
 from .db import LedgerDB, canonicalize_members, normalize_title
 
 
-GEMINI_SYSTEM_PROMPT = """你是一位熟悉虚拟偶像团体 A-SOUL（嘉然、贝拉、乃琳、向晚）及枝江成员（心宜、思诺）直播语境的「枝江欠账本」专业编审。
+GEMINI_SYSTEM_PROMPT = """你是一位熟悉虚拟偶像团体 A-SOUL（嘉然、贝拉、乃琳、向晚）及枝江成员（心宜、思诺）直播语境的「枝江记账本」专业编审。
 
 我将给你一批从直播回放 AI 字幕中初筛出来的【候选片段】。每条片段带有 `candidate_id`、日期、直播间、视频标题，以及带时间戳与声纹发言人的前后字幕（`>>>` 标记为触发句）。
 
@@ -244,7 +244,7 @@ def import_gemini_response(
     source_name: str = "web_paste",
     auto_publish: bool = False,
 ) -> Dict[str, Any]:
-    """将 Gemini 网页版输出的 JSON 解析并导入欠账本（自动归并同人同作品、挂接还债线索、标记候选状态）."""
+    """将 Gemini 网页版输出的 JSON 解析并导入记账本（自动归并同人同作品、挂接还债线索、标记候选状态）."""
     records = extract_json_records(raw_text)
     if not records:
         raise ValueError("未在输入文本中识别到有效的 JSON 记录数组。")
