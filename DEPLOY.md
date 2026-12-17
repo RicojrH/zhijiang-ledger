@@ -37,6 +37,7 @@ Environment="LEDGER_ANTI_SCRAPE=1"
 Environment="LEDGER_DB_PATH=/opt/zhijiang-ledger/data/ledger.db"
 Environment="LEDGER_CORPUS_DB_PATH=/opt/zhijiang/data/zhijiang_subtitles.db"
 Environment="LEDGER_CORPUS_SITE_URL=/"
+Environment="LEDGER_FEEDBACK_CONFIG_PATH=/opt/zhijiang/config/feedback.json"
 Environment="LEDGER_CORS_ORIGINS=https://zjdb.mprlzy.top"
 ExecStart=/opt/zhijiang-ledger/.venv/bin/uvicorn backend.app:public_app --host 127.0.0.1 --port 8010 --workers 2
 Restart=always

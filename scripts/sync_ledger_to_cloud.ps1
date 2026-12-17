@@ -69,7 +69,7 @@ if ($FullOverwrite) {
 
     if ($IncludeCode) {
         Write-Host "[3/4] 正在拉取远端最新 GitHub 代码..." -ForegroundColor Cyan
-        ssh $Server "cd '$RemoteDir' && git checkout -- frontend/data/ledger_snapshot.json config/announcements.json 2>/dev/null || true && git pull --ff-only origin main"
+        ssh $Server "cd '$RemoteDir' && cp -f config/feedback.json /tmp/zj_ledger_feedback_bak.json 2>/dev/null || true && git checkout -- frontend/data/ledger_snapshot.json config/announcements.json config/feedback.json 2>/dev/null || true && git pull --ff-only origin main && if [ -f /tmp/zj_ledger_feedback_bak.json ]; then mv -f /tmp/zj_ledger_feedback_bak.json config/feedback.json; fi"
     }
     scp (Join-Path $ProjectRoot "frontend\data\ledger_snapshot.json") "${Server}:${RemoteDir}/frontend/data/ledger_snapshot.json"
     $AnnFile = Join-Path $ProjectRoot "config\announcements.json"
@@ -103,7 +103,7 @@ try {
 
 if ($IncludeCode) {
     Write-Host "`n==> 正在拉取云端最新 GitHub 代码..." -ForegroundColor Cyan
-    ssh $Server "set -e; cd '$RemoteDir'; git checkout -- frontend/data/ledger_snapshot.json config/announcements.json 2>/dev/null || true; git pull --ff-only origin main; if [ -f data/ledger.db ]; then .venv/bin/python run.py export-static >/dev/null; fi"
+    ssh $Server "set -e; cd '$RemoteDir'; cp -f config/feedback.json /tmp/zj_ledger_feedback_bak.json 2>/dev/null || true; git checkout -- frontend/data/ledger_snapshot.json config/announcements.json config/feedback.json 2>/dev/null || true; git pull --ff-only origin main; if [ -f /tmp/zj_ledger_feedback_bak.json ]; then mv -f /tmp/zj_ledger_feedback_bak.json config/feedback.json; fi; if [ -f data/ledger.db ]; then .venv/bin/python run.py export-static >/dev/null; fi"
     if ($LASTEXITCODE -ne 0) { throw "云端 git pull 失败。" }
 }
 
