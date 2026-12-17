@@ -434,7 +434,7 @@ def run_one_click_update(
                 crows = conn.execute(
                     """
                     SELECT id, bvid, page, pub_date, up_name, primary_speaker, video_title,
-                           hit_start_sec, hit_quote, priority_score, matched_keywords_json
+                           hit_start_sec, hit_text, priority_score, trigger_keywords
                     FROM candidates
                     WHERE id > ?
                     ORDER BY priority_score DESC, id DESC
@@ -444,7 +444,7 @@ def run_one_click_update(
                 ).fetchall()
                 for cr in crows:
                     try:
-                        kws = json.loads(cr["matched_keywords_json"] or "[]")
+                        kws = json.loads(cr["trigger_keywords"] or "[]")
                     except Exception:
                         kws = []
                     inserted_candidates.append(
@@ -456,7 +456,7 @@ def run_one_click_update(
                             "speaker": cr["primary_speaker"] or cr["up_name"] or "",
                             "video_title": cr["video_title"] or "",
                             "start_sec": float(cr["hit_start_sec"] or 0.0),
-                            "quote": cr["hit_quote"] or "",
+                            "quote": cr["hit_text"] or "",
                             "priority_score": int(cr["priority_score"] or 0),
                             "keywords": kws,
                         }

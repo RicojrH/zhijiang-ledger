@@ -257,7 +257,7 @@ def extract_candidates_locally(
                         "bvid": c.get("bvid", ""),
                         "page": int(c.get("page", 1) or 1),
                         "start_sec": float(c.get("hit_start_sec", 0.0) or 0.0),
-                        "quote": c.get("hit_quote", ""),
+                        "quote": c.get("hit_text", ""),
                         "reason": "未命中明确作品/企划实体",
                     }
                 )

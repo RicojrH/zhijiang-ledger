@@ -1104,6 +1104,41 @@ def test_deleted_fulfillment_clues_never_reappear_on_update(tmp_path: Path) -> N
     assert len(db.get_item(iid)["fulfillments"]) == 1
 
 
+def test_one_click_update_with_newly_mined_candidates(tmp_path: Path) -> None:
+    """回归测试：增量挖掘产出新候选时，one-click-update 应正常返回候选详情而不报 500."""
+    corpus_path = tmp_path / "mock_corpus.db"
+    ledger_path = tmp_path / "ledger.db"
+    _create_mock_corpus(corpus_path)
+
+    db = LedgerDB(ledger_path)
+    cfg = LedgerConfig(
+        project_root=tmp_path,
+        corpus_db_path=corpus_path,
+        ledger_db_path=ledger_path,
+        exports_dir=tmp_path / "exports",
+        imports_dir=tmp_path / "imports",
+        enable_admin=True,
+        llm_api_key="",
+        meta=load_config().meta,
+    )
+    app = create_app(enable_admin=True, anti_scrape=False, serve_frontend=False, cfg=cfg)
+    client = TestClient(app)
+
+    resp = client.post(
+        "/api/v1/admin/one-click-update",
+        json={"incremental": True, "run_export_batches": False, "run_export_static": False},
+    )
+    assert resp.status_code == 200, resp.text
+    data = resp.json()
+    assert data["ok"] is True
+    assert data["mine"]["inserted"] >= 1
+    inserted = data["mine"]["inserted_candidates"]
+    assert len(inserted) >= 1
+    assert any(c.get("quote") for c in inserted)
+    assert any(isinstance(c.get("keywords"), list) and len(c["keywords"]) > 0 for c in inserted)
+
+
+
 
 
 

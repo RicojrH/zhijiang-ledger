@@ -202,7 +202,7 @@ def extract_candidates_via_llm(
                     "work_title": rec.get("work_title") or "",
                     "summary": rec.get("summary") or "",
                     "reason": rec.get("reason") or "",
-                    "quote": rec.get("quote") or src.get("hit_quote") or "",
+                    "quote": rec.get("quote") or src.get("hit_text") or "",
                     "pub_date": src.get("pub_date") or "",
                     "bvid": src.get("bvid") or "",
                     "page": int(src.get("page") or 1),
