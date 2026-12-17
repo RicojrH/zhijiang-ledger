@@ -63,6 +63,11 @@
     items: [],
     total: 0,
     openItemId: null,
+    detailItem: null,
+    feedback: {
+      enabled: CFG.ENABLE_FEEDBACK === true,
+      bilibiliUid: String(CFG.BILIBILI_UID || "").replace(/\D+/g, ""),
+    },
     filters: {
       member: "",
       category: "",
@@ -80,7 +85,8 @@
   const STATUS_LABEL = { owed: "欠着", in_progress: "练习中", fulfilled: "已还债", partial: "部分还债", cancelled: "已鸽" };
   const FULFILL_TYPE_LABEL = { official_video: "正式投稿", live_replay: "直播现场", clip: "精选切片", post: "动态 / 其它" };
   const MENTION_TYPE_LABEL = { origin: "首次记账", remind: "催账 / 重提", progress: "进度更新" };
-  const STRENGTH_LABEL = { firm: "郑重立 Flag", casual: "口头记账", tease: "弹幕记账" };
+  const STRENGTH_LABEL = { firm: "郑重承诺", casual: "口头记账", tease: "弹幕记账" };
+  const STRENGTH_TITLE = { firm: "郑重立 Flag", casual: "口头记账", tease: "弹幕记账" };
   const SHORT_CAT = { song: "歌曲", dance: "舞蹈", stream_plan: "企划", other: "其它" };
 
   let toastTimer = null;
@@ -93,19 +99,181 @@
     toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
   }
 
-  async function copyText(text, successMsg) {
+  async function copyRawText(text) {
+    const value = String(text ?? "");
+    if (!value) return false;
     try {
-      await navigator.clipboard.writeText(text);
-      showToast(successMsg || "已复制");
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(value);
+        return true;
+      }
     } catch {
+      // 权限受限时回退到临时选区复制
+    }
+    try {
       const ta = document.createElement("textarea");
-      ta.value = text;
+      ta.value = value;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand("copy");
+      const ok = document.execCommand("copy");
       ta.remove();
-      showToast(successMsg || "已复制");
+      return Boolean(ok);
+    } catch {
+      return false;
     }
+  }
+
+  async function copyText(text, successMsg) {
+    const ok = await copyRawText(text);
+    showToast(ok ? (successMsg || "已复制") : "复制失败，请检查浏览器剪贴板权限");
+  }
+
+  function normalizeBilibiliUid(value) {
+    return String(value ?? "").replace(/\D+/g, "");
+  }
+
+  function applyFeedbackConfig(payload) {
+    if (!payload || typeof payload !== "object") return;
+    if (typeof payload.enableFeedback === "boolean") {
+      STATE.feedback.enabled = payload.enableFeedback;
+    }
+    if (payload.bilibiliUid != null) {
+      STATE.feedback.bilibiliUid = normalizeBilibiliUid(payload.bilibiliUid);
+    }
+  }
+
+  function feedbackEnabled() {
+    return Boolean(STATE.feedback.enabled && /^\d{1,20}$/.test(STATE.feedback.bilibiliUid));
+  }
+
+  async function loadFeedbackConfig() {
+    if (CFG.API_BASE === "static") {
+      syncFeedbackEntryVisibility();
+      return;
+    }
+    try {
+      const res = await fetch(apiUrl("api/v1/config"), { cache: "no-store" });
+      if (res.ok) applyFeedbackConfig(await res.json());
+    } catch {
+      // 静态兜底：保留 config.js 中的 ENABLE_FEEDBACK / BILIBILI_UID
+    }
+    syncFeedbackEntryVisibility();
+  }
+
+  function syncFeedbackEntryVisibility() {
+    const enabled = feedbackEnabled();
+    const supplementBtn = document.getElementById("supplementFeedbackBtn");
+    if (supplementBtn) supplementBtn.classList.toggle("hidden", !enabled);
+    const noticeWrap = document.getElementById("noticeFeedbackWrap");
+    if (noticeWrap) noticeWrap.classList.toggle("hidden", !enabled);
+  }
+
+  function buildBilibiliFeedbackUrl() {
+    const uid = STATE.feedback.bilibiliUid;
+    const ua = navigator.userAgent || "";
+    const mobileUa = /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua);
+    const narrowScreen = window.innerWidth <= 768;
+    if (mobileUa || narrowScreen) {
+      return `https://space.bilibili.com/${uid}`;
+    }
+    return `https://message.bilibili.com/#/whisper/mid${uid}`;
+  }
+
+  let feedbackDraft = null;
+
+  function updateFeedbackCopyUi(ok, copying) {
+    if (!feedbackDraft || !feedbackDraft.copyText) return;
+    feedbackDraft.copying = Boolean(copying);
+    feedbackDraft.copied = Boolean(ok);
+    const statusEl = document.getElementById("feedbackCopyStatus");
+    const recopyBtn = document.getElementById("feedbackRecopyBtn");
+    if (statusEl) {
+      statusEl.classList.toggle("is-copied", ok);
+      statusEl.classList.toggle("is-failed", !ok && !copying);
+      statusEl.textContent = copying
+        ? "正在自动复制该条账目信息…"
+        : (ok ? "✓ 已自动复制该条账目信息" : "未能自动复制，请点击下方按钮重试");
+    }
+    if (recopyBtn) {
+      recopyBtn.disabled = Boolean(copying);
+      recopyBtn.textContent = copying ? "复制中…" : "重新复制";
+    }
+  }
+
+  function renderFeedbackGuide() {
+    const body = document.getElementById("feedbackGuideBody");
+    const title = document.getElementById("feedbackModalTitle");
+    if (!body || !feedbackDraft) return;
+    const href = buildBilibiliFeedbackUrl();
+    const isItem = Boolean(feedbackDraft.copyText);
+    if (title) title.textContent = isItem ? "请前往B站私信发送，直达站长，感谢反馈~" : "直接私信我即可补充漏记账目！";
+
+    const copyBlock = isItem ? `
+      <div class="feedback-copy-card">
+        <div class="feedback-copy-status" id="feedbackCopyStatus">正在自动复制该条账目信息…</div>
+        <div class="feedback-copy-preview">${esc(feedbackDraft.copyText)}</div>
+        <button type="button" class="feedback-recopy-btn" id="feedbackRecopyBtn">复制中…</button>
+      </div>` : "";
+
+    const guideText = isItem
+      ? "发现记错了、已还债或已鸽？欢迎直接去 B 站私信告诉我！不用讲究格式，粘贴后用大白话直说就行，站长真人看~"
+      : "发现有漏记的欠债/Flag？欢迎直接去 B 站私信告诉我！不用讲究格式，大白话直说就行（如果顺手带个大概日期或录播线索就更好啦），站长真人看~";
+
+    body.innerHTML = `
+      ${copyBlock}
+      <p class="feedback-guide-text">${esc(guideText)}</p>
+      <div class="feedback-guide-actions">
+        <button type="button" class="feedback-cancel-btn" id="feedbackCancelBtn">稍后再说</button>
+        <a class="feedback-go-btn" id="feedbackGoBtn" href="${esc(href)}" target="_blank" rel="noopener noreferrer">
+          ${isItem ? "前往 B 站私信发送 ↗" : "前往 B 站私信反馈 ↗"}
+        </a>
+      </div>
+      <p class="feedback-guide-note">点击后将在新标签页打开 B 站；手机端会进入站长主页，点击「私信」即可。</p>
+    `;
+
+    document.getElementById("feedbackCancelBtn")?.addEventListener("click", closeFeedbackModal);
+    document.getElementById("feedbackGoBtn")?.addEventListener("click", () => closeFeedbackModal());
+    document.getElementById("feedbackRecopyBtn")?.addEventListener("click", async () => {
+      if (!feedbackDraft || !feedbackDraft.copyText) return;
+      updateFeedbackCopyUi(false, true);
+      const ok = await copyRawText(feedbackDraft.copyText);
+      updateFeedbackCopyUi(ok, false);
+    });
+  }
+
+  function openFeedbackModal(draft) {
+    feedbackDraft = draft;
+    renderFeedbackGuide();
+    document.getElementById("feedbackModal")?.classList.remove("hidden");
+    syncModalBodyLock();
+  }
+
+  function openSupplementFeedbackModal() {
+    if (!feedbackEnabled()) return;
+    openFeedbackModal({ copyText: "", copying: false, copied: false });
+  }
+
+  function openItemFeedbackModal(item) {
+    if (!feedbackEnabled() || !item) return;
+    const date = item.first_promised_date || "日期待定";
+    const text = `【记账本纠错】${date} - ${item.work_title || "未命名账目"}`;
+    openFeedbackModal({ copyText: text, copying: true, copied: false });
+    const copyPromise = copyRawText(text);
+    copyPromise.then((ok) => {
+      if (feedbackDraft && feedbackDraft.copyText === text) {
+        updateFeedbackCopyUi(ok, false);
+      }
+    });
+  }
+
+  function closeFeedbackModal() {
+    document.getElementById("feedbackModal")?.classList.add("hidden");
+    feedbackDraft = null;
+    syncModalBodyLock();
   }
 
   function esc(s) {
@@ -268,6 +436,7 @@
     hydrateFiltersFromUrl();
     bindControls();
     renderLoadingSkeleton();
+    await loadFeedbackConfig();
 
     let bootstrappedItems = false;
     if (CFG.API_BASE === "static") {
@@ -691,7 +860,7 @@
   }
 
   function syncModalBodyLock() {
-    const ids = ["detailModal", "qaModal", "aboutModal", "mobileFilterModal"];
+    const ids = ["detailModal", "qaModal", "aboutModal", "feedbackModal", "mobileFilterModal"];
     const anyOpen = ids.some((id) => {
       const el = document.getElementById(id);
       return el && !el.classList.contains("hidden");
@@ -988,9 +1157,11 @@
     const modal = document.getElementById("detailModal");
     const qaModal = document.getElementById("qaModal");
     const aboutModal = document.getElementById("aboutModal");
+    const feedbackModal = document.getElementById("feedbackModal");
     const closeModal = () => {
       modal.classList.add("hidden");
       STATE.openItemId = null;
+      STATE.detailItem = null;
       syncUrlFromFilters();
       syncModalBodyLock();
     };
@@ -998,6 +1169,15 @@
     modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
     document.getElementById("modalShareBtn").addEventListener("click", () => {
       if (STATE.openItemId) copyText(buildItemShareUrl(STATE.openItemId), "已复制本条账目链接");
+    });
+    document.getElementById("modalFeedbackBtn")?.addEventListener("click", () => {
+      const item = STATE.detailItem;
+      if (!item || !feedbackEnabled()) return;
+      modal.classList.add("hidden");
+      STATE.openItemId = null;
+      STATE.detailItem = null;
+      syncUrlFromFilters();
+      openItemFeedbackModal(item);
     });
 
     // Q&A 与关于作者弹窗（与《枝江字幕检索》同款交互）
@@ -1025,7 +1205,12 @@
     document.getElementById("aboutBtn")?.addEventListener("click", openAbout);
     document.getElementById("footerAboutBtn")?.addEventListener("click", openAbout);
     document.getElementById("qaToAboutBtn")?.addEventListener("click", openAbout);
-    document.getElementById("noticeFeedbackBtn")?.addEventListener("click", openAbout);
+    document.getElementById("noticeFeedbackBtn")?.addEventListener("click", openSupplementFeedbackModal);
+    document.getElementById("supplementFeedbackBtn")?.addEventListener("click", openSupplementFeedbackModal);
+    document.getElementById("closeFeedbackModalBtn")?.addEventListener("click", closeFeedbackModal);
+    feedbackModal?.addEventListener("click", (e) => {
+      if (e.target === feedbackModal) closeFeedbackModal();
+    });
     document.getElementById("closeAboutModalBtn")?.addEventListener("click", () => {
       aboutModal?.classList.add("hidden");
       syncModalBodyLock();
@@ -1043,7 +1228,8 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (mfModal && !mfModal.classList.contains("hidden")) closeMfModal();
+        if (feedbackModal && !feedbackModal.classList.contains("hidden")) closeFeedbackModal();
+        else if (mfModal && !mfModal.classList.contains("hidden")) closeMfModal();
         else if (qaModal && !qaModal.classList.contains("hidden")) { qaModal.classList.add("hidden"); syncModalBodyLock(); }
         else if (aboutModal && !aboutModal.classList.contains("hidden")) { aboutModal.classList.add("hidden"); syncModalBodyLock(); }
         else if (!modal.classList.contains("hidden")) closeModal();
@@ -1130,6 +1316,8 @@
     const m0 = it.mentions?.[0];
     const jump = m0 ? buildBiliJump(m0.bvid, m0.page, m0.start_sec, m0.bili_url) : null;
     const verifiedFul = (it.fulfillments || []).filter((f) => f.verified);
+    const strengthLabel = STRENGTH_LABEL[it.promise_strength] || "";
+    const strengthTitle = STRENGTH_TITLE[it.promise_strength] || "";
 
     const noteHtml =
       it.status === "in_progress" && it.note
@@ -1163,6 +1351,7 @@
             ${(it.members || []).map((m) => `<span class="member-tag" style="${memberVars(m)}"><span class="dot"></span>${esc(m)}</span>`).join(`<span class="meta-sep">+</span>`)}
             <span class="meta-sep">·</span>
             <span>${esc(cat.label)}</span>
+            ${strengthLabel ? `<span class="meta-sep mobile-strength-sep">·</span><span class="mobile-strength-tag" title="${esc(strengthTitle)}">${esc(strengthLabel)}</span>` : ""}
             ${it.first_promised_date ? `<span class="meta-sep">·</span><span>${esc(it.first_promised_date)}</span>` : ""}
           </div>
           <span class="status-pill status-${esc(it.status)}">${esc(formatStatusChip(it))}</span>
@@ -1185,11 +1374,12 @@
         <div class="card-foot">
           <div class="foot-links">
             <button type="button" class="text-act primary" data-open-id="${it.id}">详情与上下文</button>
-            ${jump?.href ? `<a class="text-act" href="${esc(jump.href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">B 站原片 ↗</a>` : ""}
+            ${jump?.href ? `<a class="text-act foot-original-link" href="${esc(jump.href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">B 站原片 ↗</a>` : ""}
             ${m0?.bvid ? `<a class="text-act is-secondary-mobile" href="${esc(buildCorpusSessionUrl(m0.bvid))}" target="_blank" rel="noopener noreferrer">查本场字幕</a>` : ""}
             <button type="button" class="text-act is-secondary-mobile" data-share-id="${it.id}">复制链接</button>
+            ${feedbackEnabled() ? `<button type="button" class="text-act feedback-card-action" data-feedback-id="${it.id}">有错误？点这里纠正</button>` : ""}
           </div>
-          <span class="strength-tag">${esc(STRENGTH_LABEL[it.promise_strength] || "")}</span>
+          <span class="strength-tag" title="${esc(strengthTitle)}">${esc(strengthLabel)}</span>
         </div>
       </article>`;
   }
@@ -1236,6 +1426,15 @@
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         copyText(buildItemShareUrl(Number(btn.dataset.shareId)), "已复制本条账目链接");
+      });
+    });
+    grid.querySelectorAll("[data-feedback-id]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const itemId = Number(btn.dataset.feedbackId);
+        const item = STATE.items.find((x) => x.id === itemId)
+          || STATE.staticData?.items?.find((x) => x.id === itemId);
+        if (item) openItemFeedbackModal(item);
       });
     });
     grid.querySelectorAll(".ledger-card").forEach((card) => {
@@ -1290,11 +1489,15 @@
   }
 
   function renderDetailModalContent(item, { loadingContext = false } = {}) {
+    STATE.detailItem = item;
     const cat = catInfo(item.category);
+    const modalFeedbackBtn = document.getElementById("modalFeedbackBtn");
+    if (modalFeedbackBtn) modalFeedbackBtn.classList.toggle("hidden", !feedbackEnabled());
     document.getElementById("modalBadges").innerHTML = `
       ${(item.members || []).map((m) => `<span class="member-tag" style="${memberVars(m)}"><span class="dot"></span>${esc(m)}</span>`).join(`<span class="meta-sep">+</span>`)}
       <span class="meta-sep">·</span>
       <span>${esc(cat.label)}</span>
+      ${item.promise_strength && STRENGTH_LABEL[item.promise_strength] ? `<span class="modal-strength-tag">${esc(STRENGTH_LABEL[item.promise_strength])}</span>` : ""}
       <span class="status-pill status-${esc(item.status)}">${esc(formatStatusChip(item))}</span>
       ${item.first_promised_date ? `<span>立账 ${esc(item.first_promised_date)}</span>` : ""}
     `;

@@ -11,4 +11,7 @@ window.LEDGER_CONFIG = {
   AUTHOR_NAME: "没品人类之一",
   AUTHOR_BILIBILI_URL: "https://space.bilibili.com/396896138",
   GITHUB_REPO_URL: "https://github.com/RicojrH/zhijiang-database",
+  // 反馈引导兜底配置；线上以 config/feedback.json（或 LEDGER_FEEDBACK_CONFIG_PATH）的 /api/v1/config 为准
+  ENABLE_FEEDBACK: true,
+  BILIBILI_UID: "396896138"
 };

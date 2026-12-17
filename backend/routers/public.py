@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 
 from zhijiang_ledger.announcements import load_announcements
-from zhijiang_ledger.config import LedgerConfig
+from zhijiang_ledger.config import LedgerConfig, load_feedback_settings
 from zhijiang_ledger.db import LedgerDB
 from zhijiang_ledger.live_corpus import LiveSubtitleOverlay
 from zhijiang_ledger.metrics import SiteMetricsDB
@@ -88,6 +88,11 @@ def build_public_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
             "corpus_available": cfg.corpus_db_path.exists(),
             "admin_enabled": cfg.enable_admin,
         }
+
+    @router.get("/config", summary="读取可即时热更新的一键反馈引导开关")
+    def get_config(response: Response) -> Dict[str, Any]:
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+        return load_feedback_settings()
 
     @router.get("/meta")
     def get_meta() -> Dict[str, Any]:

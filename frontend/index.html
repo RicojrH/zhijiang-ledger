@@ -18,7 +18,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261216m5" />
+  <link rel="stylesheet" href="./styles.css?v=20261217feedback9" />
 </head>
 <body>
   <div class="spectrum-bar" aria-hidden="true"></div>
@@ -152,7 +152,7 @@
       </div>
 
       <div class="notice-banner" role="note">
-        <strong>收录说明：</strong>本账本记录来源于 <strong>AI 自动筛查（基于 LLM，结果可能存在误报或遗漏）</strong>与<strong>人工定期巡检</strong>，请结合原片时间戳核对正误；如发现错漏或已还债未更新，欢迎<button type="button" class="qa-inline-link" id="noticeFeedbackBtn">联系作者反馈</button>。
+        <strong>收录说明：</strong>本账本记录来源于 <strong>AI 自动筛查（基于 LLM，结果可能存在误报或遗漏）</strong>与<strong>人工定期巡检</strong>，请结合原片时间戳核对正误。<span id="noticeFeedbackWrap" class="hidden">如发现错漏或已还债未更新，可通过<button type="button" class="qa-inline-link" id="noticeFeedbackBtn">B 站私信纠错或补充漏记</button>。</span>
       </div>
 
       <div class="result-bar">
@@ -160,6 +160,7 @@
         <div class="result-bar-right">
           <button type="button" class="time-order-btn" id="timeOrderToggle" title="一键切换时间正序 / 倒序">按立账时间：从新到旧 ↓</button>
           <button type="button" class="time-order-btn" id="jumpBoardsBtn" title="跳转到下方成员还账进度与陈年老账榜">履约进度 &amp; 老账榜 ↓</button>
+          <button type="button" class="feedback-inline-btn hidden" id="supplementFeedbackBtn" title="发现漏记的欠债或 Flag？去 B 站私信告诉站长">+ 补充漏记</button>
           <button type="button" class="mobile-reset-inline hidden" id="mobileResetInlineBtn">清空筛选</button>
           <span class="result-tip">点击卡片查看实时字幕与时间线</span>
         </div>
@@ -241,6 +242,22 @@
     </div>
   </footer>
 
+  <!-- 纠错 / 漏记 B 站私信引导弹窗（纯前端，无站内反馈提交） -->
+  <div id="feedbackModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle">
+    <div class="modal-sheet feedback-guide-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-head">
+        <div class="modal-head-copy">
+          <h2 id="feedbackModalTitle" class="modal-title">请前往B站私信发送，直达站长，感谢反馈~</h2>
+        </div>
+        <div class="modal-head-actions">
+          <button id="closeFeedbackModalBtn" class="modal-close" type="button" aria-label="关闭弹窗">×</button>
+        </div>
+      </div>
+      <div id="feedbackGuideBody" class="modal-body"></div>
+    </div>
+  </div>
+
   <!-- 账单详情与上下文时间线弹窗 -->
   <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-sheet">
@@ -251,6 +268,7 @@
           <h2 id="modalTitle" class="modal-title"></h2>
         </div>
         <div class="modal-head-actions">
+          <button id="modalFeedbackBtn" class="modal-action-btn is-feedback hidden" type="button">有错误？点这里纠正</button>
           <button id="modalShareBtn" class="modal-action-btn" type="button">复制链接</button>
           <button id="closeModalBtn" class="modal-close" type="button" aria-label="关闭弹窗">×</button>
         </div>
@@ -449,7 +467,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=20261214p"></script>
-  <script src="./app.js?v=20261216m5"></script>
+  <script src="./config.js?v=20261217feedback9"></script>
+  <script src="./app.js?v=20261217feedback9"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List
@@ -41,6 +42,8 @@ PUBLIC_STATUSES = ("owed", "in_progress", "fulfilled", "partial", "cancelled")
 VALID_PROMISE_STRENGTHS = ("firm", "casual", "tease")
 VALID_MENTION_TYPES = ("origin", "remind", "progress")
 VALID_FULFILL_TYPES = ("official_video", "live_replay", "clip", "post")
+_FEEDBACK_UID_RE = re.compile(r"^\d{1,20}$")
+_DEFAULT_BILIBILI_UID = "396896138"
 
 
 def _load_dotenv(env_path: Path) -> None:
@@ -55,6 +58,50 @@ def _load_dotenv(env_path: Path) -> None:
         v = v.strip().strip('"').strip("'")
         if k and k not in os.environ:
             os.environ[k] = v
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.getenv(name, "").strip().lower()
+    if not raw:
+        return default
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off"):
+        return False
+    return default
+
+
+def load_feedback_settings(env_prefix: str = "LEDGER") -> Dict[str, Any]:
+    """实时读取反馈引导配置（不涉及任何站内反馈提交或写入）."""
+    path_raw = os.getenv(f"{env_prefix}_FEEDBACK_CONFIG_PATH", "").strip()
+    config_path = Path(path_raw) if path_raw else (PROJECT_ROOT / "config" / "feedback.json")
+    if not config_path.is_absolute():
+        config_path = PROJECT_ROOT / config_path
+
+    file_data: Dict[str, Any] = {}
+    try:
+        parsed = json.loads(config_path.read_text(encoding="utf-8"))
+        if isinstance(parsed, dict):
+            file_data = parsed
+    except (OSError, ValueError, TypeError):
+        pass
+
+    raw_enabled = file_data.get("enableFeedback", True)
+    if isinstance(raw_enabled, bool):
+        enabled_default = raw_enabled
+    else:
+        enabled_default = str(raw_enabled).strip().lower() in ("1", "true", "yes", "on")
+
+    file_uid = str(file_data.get("bilibiliUid", _DEFAULT_BILIBILI_UID)).strip()
+    if not _FEEDBACK_UID_RE.fullmatch(file_uid):
+        file_uid = _DEFAULT_BILIBILI_UID
+    env_uid = os.getenv(f"{env_prefix}_BILIBILI_UID", "").strip()
+    uid = env_uid if _FEEDBACK_UID_RE.fullmatch(env_uid) else file_uid
+
+    return {
+        "enableFeedback": _env_bool(f"{env_prefix}_ENABLE_FEEDBACK", enabled_default),
+        "bilibiliUid": uid,
+    }
 
 
 @dataclass

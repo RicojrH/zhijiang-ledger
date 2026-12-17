@@ -7,6 +7,7 @@
 - **只读解耦**：本地挖掘与巡检仅以 SQLite `mode=ro` + `PRAGMA query_only = ON` 只读访问《枝江数据库》的 `zhijiang_subtitles.db`，绝不写入或影响主字幕库。
 - **四大精简品类**：`歌曲演唱`、`舞蹈翻跳`、`直播企划`、`其它约定`，支持多人合作约定、催账时间线、还债成果档案与成员主题色还账进度条。
 - **前后端分离 & 公网安全隔离**：云端挂载 `backend.app:public_app`（纯只读接口 + 限流反爬，不暴露 `/debug` 或任何管理接口）；本地挂载 `backend.app:local_app` 提供 `/debug` 一键增量更新与审校运维台。
+- **纠错 / 漏记私信引导**：账目“纠错”和顶部“+ 补充漏记”只弹轻量引导并把反馈线索复制到剪贴板，再引导用户通过 B 站私信联系；不新增站内反馈表单或写入接口，并支持统一热开关。
 
 ---
 
@@ -19,6 +20,10 @@ python run.py serve
 ```
 - **公开展示站**：`http://127.0.0.1:8010/`
 - **本地运维与审校台**：`http://127.0.0.1:8010/debug`
+
+### 反馈引导开关
+
+`config/feedback.json` 中的 `enableFeedback` 与 `bilibiliUid` 可通过只读接口 `GET /api/v1/config` 实时读取，修改文件后刷新页面即可生效；`LEDGER_ENABLE_FEEDBACK` / `LEDGER_BILIBILI_UID` 可覆盖文件值。与字幕库同机部署时，可把 `LEDGER_FEEDBACK_CONFIG_PATH` 与 `ZJ_FEEDBACK_CONFIG_PATH` 指向同一份 JSON，实现两站同步关闭全部反馈入口。
 
 ### 2. 日常一键增量更新
 当《枝江数据库》入库新直播后，可在 `/debug` 首页点击 **「执行一键增量更新」**，或在终端运行：
@@ -47,7 +52,9 @@ python run.py update-all
 
 ```text
 zhijiang-ledger/
-├── config/members.json             # 6 位成员应援色、别称与 4 大品类定义
+├── config/
+│   ├── members.json                # 6 位成员应援色、别称与 4 大品类定义
+│   └── feedback.json               # 纠错 / 漏记引导总开关与 B 站 UID
 ├── zhijiang_ledger/
 │   ├── config.py                   # 路径与环境配置
 │   ├── schema.sql / db.py          # 独立 SQLite (data/ledger.db) 建库、去重归并、统计与静态导出
