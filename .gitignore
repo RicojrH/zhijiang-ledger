@@ -8,6 +8,7 @@ __pycache__/
 data/*.db
 data/*.db-wal
 data/*.db-shm
+data/tmp_sync/
 exports/
 imports/
 promo_video/

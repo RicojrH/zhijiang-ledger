@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import json
 import posixpath
 import shutil
 import sqlite3
@@ -20,6 +21,7 @@ import httpx
 
 from .config import LedgerConfig
 from .db import LedgerDB
+from .sync_delta import export_delta
 from .updater import run_one_click_update
 
 LogCallback = Callable[[str], None]
@@ -271,8 +273,9 @@ def _pull_remote_code(client, app_dir: str, log_cb: LogCallback) -> None:
     log_cb(f"正在云端 {app_dir} 拉取最新 GitHub 代码...")
     cmd = (
         f"set -e; cd '{app_dir}'; "
-        "git checkout -- frontend/data/ledger_snapshot.json 2>/dev/null || true; "
-        "git pull --ff-only origin main"
+        "git checkout -- frontend/data/ledger_snapshot.json config/announcements.json 2>/dev/null || true; "
+        "git pull --ff-only origin main; "
+        "if [ -f data/ledger.db ]; then .venv/bin/python run.py export-static >/dev/null; fi"
     )
     code, out, err = _exec_remote(client, cmd, timeout=90)
     if code != 0:
@@ -291,6 +294,115 @@ def _restart_remote_service(client, service_name: str, log_cb: LogCallback) -> N
     log_cb(f"[云端服务] {svc} -> {(out or '').strip()}")
 
 
+def _sync_delta_over_ssh(
+    client,
+    db: LedgerDB,
+    cfg: LedgerConfig,
+    app_dir: str,
+    log_cb: LogCallback,
+    *,
+    chunk_items: int = 400,
+) -> Dict[str, Any]:
+    """与云端比对轻量清单并分批热写入增量补丁（SQLite WAL 零停服，不重启服务）."""
+    tmp_dir = cfg.project_root / "data" / "tmp_sync"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    delta_file = tmp_dir / f"ledger_delta_{int(time.time())}.json.gz"
+    remote_delta = f"/tmp/zhijiang_ledger_delta_{int(time.time())}.json.gz"
+
+    batch_round = 0
+    total_applied = 0
+    total_deleted = 0
+    total_mentions = 0
+    total_fulfillments = 0
+    last_export: Dict[str, Any] = {}
+
+    try:
+        while True:
+            batch_round += 1
+            code, out, err = _exec_remote(
+                client,
+                f"set -e; cd '{app_dir}'; .venv/bin/python run.py sync-manifest",
+                timeout=60,
+            )
+            if code != 0:
+                detail = (err or out or "").strip()
+                if "invalid choice: 'sync-manifest'" in detail:
+                    raise RuntimeError(
+                        "云端代码尚未包含增量热同步命令 (sync-manifest)，请先执行一次「拉取 GitHub 代码 + 增量同步数据」更新云端代码。"
+                    )
+                raise RuntimeError(f"拉取云端账本清单失败: {detail}")
+
+            remote_manifest = json.loads(out.strip()) if out.strip() else {}
+            exp = export_delta(db, remote_manifest, delta_file, max_items=chunk_items)
+            last_export = exp
+
+            items_changed = int(exp.get("items_changed", 0))
+            items_deleted = int(exp.get("items_deleted", 0))
+            items_remaining = int(exp.get("items_remaining", 0))
+
+            if batch_round == 1:
+                log_cb(
+                    f"账本差异比对完成：本地 {exp['local_items']} 笔 / 云端 {exp['remote_items']} 笔 | "
+                    f"需同步 {exp.get('items_total_changed', items_changed)} 笔"
+                    f"（新增 {exp['items_new']}，更新 {exp['items_updated']}，删除 {exp.get('items_total_deleted', items_deleted)}）"
+                )
+                if int(exp.get("deletes_skipped_safety", 0)) > 0:
+                    log_cb(
+                        f"⚠️ 触发防误删保护：检测到 {exp['deletes_skipped_safety']} 笔差异删除超过安全阈值，已跳过删除（如需重建请使用全量覆盖模式）。"
+                    )
+
+            if items_changed <= 0 and items_deleted <= 0:
+                if batch_round == 1:
+                    log_cb("✅ 云端账本数据已与本地 100% 一致，无需上传数据补丁。")
+                break
+
+            batch_tag = f"（第 {batch_round} 批，剩余 {items_remaining} 笔）" if (batch_round > 1 or items_remaining > 0) else ""
+            log_cb(
+                f"正在上传增量补丁{batch_tag}：{items_changed} 笔变动 / {items_deleted} 笔删除"
+                f"（证据 {exp['mentions_exported']} 条，还债 {exp['fulfillments_exported']} 条，补丁仅 {exp['delta_size_kb']} KB）..."
+            )
+            sftp = client.open_sftp()
+            try:
+                sftp.put(str(delta_file), remote_delta)
+            finally:
+                sftp.close()
+
+            log_cb(f"正在云端 WAL 模式热写入账本并刷新静态快照{batch_tag}（零停服）...")
+            code, out, err = _exec_remote(
+                client,
+                f"set -e; cd '{app_dir}'; .venv/bin/python run.py apply-delta '{remote_delta}' && rm -f '{remote_delta}'",
+                timeout=180,
+            )
+            if code != 0:
+                raise RuntimeError(f"云端热合并账本补丁失败: {(err or out).strip()}")
+
+            cur_apply = json.loads(out.strip())
+            total_applied += int(cur_apply.get("items_applied", 0))
+            total_deleted += int(cur_apply.get("items_deleted", 0))
+            total_mentions += int(cur_apply.get("mentions_written", 0))
+            total_fulfillments += int(cur_apply.get("fulfillments_written", 0))
+
+            if items_remaining <= 0:
+                break
+    finally:
+        delta_file.unlink(missing_ok=True)
+
+    if total_applied > 0 or total_deleted > 0:
+        del_note = f"，删除 {total_deleted} 笔" if total_deleted else ""
+        log_cb(
+            f"✅ 增量热写入完成：更新 {total_applied} 笔账目"
+            f"（证据 {total_mentions} 条 / 还债 {total_fulfillments} 条{del_note}），云端静态快照已同步刷新。"
+        )
+
+    return {
+        "items_applied": total_applied,
+        "items_deleted": total_deleted,
+        "mentions_written": total_mentions,
+        "fulfillments_written": total_fulfillments,
+        "last_export": last_export,
+    }
+
+
 def sync_ledger_to_cloud(
     db: LedgerDB,
     cfg: LedgerConfig,
@@ -300,13 +412,15 @@ def sync_ledger_to_cloud(
     password: Optional[str] = None,
     log_cb: LogCallback = lambda _: None,
 ) -> Dict[str, Any]:
-    """执行一键云端同步任务.
+    """执行一键云端同步任务（默认采用与《枝江数据库》一致的增量 WAL 热同步，零停服、秒级生效）.
 
     mode:
-      - db_sync_only : 仅推送最新 ledger.db 与静态快照并重启云端服务
-      - code_only    : 仅拉取云端 GitHub 最新代码并重启服务
-      - code_and_db  : 拉取云端最新代码 + 推送最新 ledger.db 与快照并重启服务
-      - full_sync    : 先在本地执行一键增量更新，再拉取代码并推送最新数据上云
+      - db_sync_only       : 增量热同步变动账目 + 站点公告（SQLite WAL 零停服，不重启云端服务）
+      - announcements_only : 仅同步 config/announcements.json（零停服，不重启）
+      - code_only          : 仅拉取云端 GitHub 最新代码并重启服务
+      - code_and_db        : 拉取云端最新代码 + 增量热同步账本数据与公告 + 重启服务
+      - full_sync          : 先在本地执行一键增量更新，再拉取代码 + 增量热同步账本数据与公告 + 重启服务
+      - full_overwrite     : 兜底重建：执行 WAL checkpoint 后全量上传 ledger.db 与静态快照并重启服务
     """
     cloud_host = (conf.get("cloud_host") or "").strip()
     app_dir = (conf.get("cloud_app_dir") or "/opt/zhijiang-ledger").strip().rstrip("/")
@@ -318,6 +432,14 @@ def sync_ledger_to_cloud(
 
     t0 = time.perf_counter()
     local_update_res: Optional[Dict[str, Any]] = None
+    delta_res: Optional[Dict[str, Any]] = None
+
+    before_stats = _fetch_live_stats(public_url)
+    if before_stats:
+        log_cb(
+            f"[同步前线上] 公开账目 {before_stats.get('total_items', 0)} 笔，"
+            f"综合履约率 {before_stats.get('overall_fulfillment_rate', 0)}%"
+        )
 
     if mode == "full_sync":
         log_cb("[Step 1] 正在执行本地一键增量更新流水线...")
@@ -328,20 +450,26 @@ def sync_ledger_to_cloud(
             run_mine=True,
             run_match=True,
             run_auto_review=True,
-            run_export_batches=True,
+            run_export_batches=False,
             run_export_static=True,
         )
         for st in local_update_res.get("steps") or []:
             log_cb(f"  · {st['label']}: {st['summary']} ({st['elapsed_sec']}s)")
 
-    need_db = mode in ("db_sync_only", "code_and_db", "full_sync")
+    need_delta = mode in ("db_sync_only", "code_and_db", "full_sync")
+    need_full_overwrite = mode == "full_overwrite"
     need_code = mode in ("code_only", "code_and_db", "full_sync")
-    need_ann = mode in ("announcements_only", "db_sync_only", "code_and_db", "full_sync")
+    need_ann = mode in ("announcements_only", "db_sync_only", "code_and_db", "full_sync", "full_overwrite")
+    need_restart = mode in ("code_only", "code_and_db", "full_sync", "full_overwrite")
 
     db_path: Optional[Path] = None
     snap_path: Optional[Path] = None
-    if need_db:
+    if need_full_overwrite:
         db_path, snap_path = _wal_checkpoint_and_export(db, cfg, log_cb)
+    elif need_delta and mode != "full_sync":
+        # 顺便保持本地静态快照与本地数据库同步
+        local_snap = cfg.project_root / "frontend" / "data" / "ledger_snapshot.json"
+        db.export_public_snapshot(local_snap, cfg.meta, project_root=cfg.project_root)
 
     ann_path = cfg.project_root / "config" / "announcements.json"
 
@@ -350,13 +478,15 @@ def sync_ledger_to_cloud(
     try:
         if need_code:
             _pull_remote_code(client, app_dir, log_cb)
-        if need_db and db_path and snap_path:
+        if need_ann and ann_path.exists():
+            _sftp_upload_atomic(client, ann_path, f"{app_dir}/config/announcements.json", log_cb)
+        if need_delta:
+            delta_res = _sync_delta_over_ssh(client, db, cfg, app_dir, log_cb)
+        elif need_full_overwrite and db_path and snap_path:
             _sftp_upload_atomic(client, db_path, f"{app_dir}/data/ledger.db", log_cb)
             if snap_path.exists():
                 _sftp_upload_atomic(client, snap_path, f"{app_dir}/frontend/data/ledger_snapshot.json", log_cb)
-        if need_ann and ann_path.exists():
-            _sftp_upload_atomic(client, ann_path, f"{app_dir}/config/announcements.json", log_cb)
-        if mode != "announcements_only":
+        if need_restart:
             _restart_remote_service(client, service_name, log_cb)
     finally:
         client.close()
@@ -364,9 +494,14 @@ def sync_ledger_to_cloud(
     live_stats = _fetch_live_stats(public_url)
     elapsed = round(time.perf_counter() - t0, 2)
     if live_stats:
+        diff_txt = ""
+        if before_stats:
+            d_cnt = int(live_stats.get("total_items", 0)) - int(before_stats.get("total_items", 0))
+            diff_txt = f"（{d_cnt:+d}）"
+        hot_tag = " · 零停服热生效" if not need_restart else ""
         log_cb(
-            f"✅ 线上核验通过：{public_url}/ — 共 {live_stats.get('total_items', 0)} 笔公开账目，"
-            f"综合履约率 {live_stats.get('overall_fulfillment_rate', 0)}%（总耗时 {elapsed}s）"
+            f"✅ 线上核验通过：{public_url}/ — 共 {live_stats.get('total_items', 0)} 笔公开账目{diff_txt}，"
+            f"综合履约率 {live_stats.get('overall_fulfillment_rate', 0)}%{hot_tag}（总耗时 {elapsed}s）"
         )
     else:
         log_cb(f"✅ 云端同步完成（总耗时 {elapsed}s；未能直接拉取公开站统计，请打开浏览器核对）")
@@ -375,6 +510,8 @@ def sync_ledger_to_cloud(
         "ok": True,
         "mode": mode,
         "elapsed_sec": elapsed,
+        "restarted": need_restart,
+        "delta": delta_res,
         "local_update": local_update_res,
         "live_stats": live_stats,
     }

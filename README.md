@@ -27,13 +27,17 @@ python run.py update-all
 ```
 流水线会自动依次执行：**增量挖掘字幕库新场次 → BV 换源与上下文补齐 → 代码自动审校与还债线索扫描 → 打包新 Gemini 批次 → 刷新前端静态快照 → 全库健康体检**。
 
-### 3. 一键同步上云
-支持在本地运维台 `/debug` 的 **「云端同步上云」** 页面直接一键推送（与《枝江数据库》同款，支持 SSH 免密配置与实时日志），也可使用命令行脚本：
+### 3. 一键增量热同步上云（零停服）
+与《枝江数据库》采用同款 **SQLite WAL 增量热同步**：比对本地与云端账本内容签名清单，仅打包传输新增/变动/删除的账目补丁（通常仅几 KB，跳过本地 40MB+ `candidates` 候选表），云端 WAL 热写入并原地刷新静态快照，**无需重启服务、秒级生效**。
+
+支持在本地运维台 `/debug` 的 **「云端同步与发布」** 面板一键推送（支持 SSH 免密配置与实时日志），也可使用命令行脚本：
 ```powershell
-# 同步 data/ledger.db 与静态快照并重启云端只读服务
+# 增量热同步变动账目与公告（零停服、不重启云端服务）
 .\scripts\sync_ledger_to_cloud.ps1
-# 如同时修改了前后端代码，先 git push 后加 -IncludeCode
+# 如同时修改了前后端代码，先 git push 后加 -IncludeCode（拉取代码 + 增量同步 + 重启服务）
 .\scripts\sync_ledger_to_cloud.ps1 -IncludeCode
+# 兜底全量覆盖重建 ledger.db（仅紧急重建时使用）
+.\scripts\sync_ledger_to_cloud.ps1 -FullOverwrite
 ```
 完整云端部署与同域名 `/ledger` 反代配置见 **[DEPLOY.md](DEPLOY.md)**。
 
@@ -53,7 +57,8 @@ zhijiang-ledger/
 │   ├── auto_reviewer.py            # 纯代码自动审校与去重引擎
 │   ├── updater.py                  # 一键增量更新流水线与全库健康巡检
 │   ├── live_corpus.py              # 与《枝江数据库》只读实时字幕联动层
-│   ├── cloud_ops.py                # 本地后端一键推送上云模块
+│   ├── sync_delta.py               # 增量热同步引擎（内容签名比对 + gzip 补丁 + WAL 热写入）
+│   ├── cloud_ops.py                # 本地后端一键增量热同步上云模块
 │   └── cli.py                      # 统一命令行入口
 ├── backend/
 │   ├── app.py                      # FastAPI（public_app 云端只读 / local_app 本地运维）

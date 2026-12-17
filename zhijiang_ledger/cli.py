@@ -15,6 +15,7 @@ from .llm_extractor import extract_candidates_via_llm
 from .local_extractor import extract_candidates_locally
 from .matcher import match_fulfillments_from_corpus
 from .miner import mine_candidates
+from .sync_delta import apply_delta, build_manifest, export_delta
 from .updater import audit_ledger_health, backfill_missing_contexts, run_one_click_update
 
 
@@ -140,8 +141,50 @@ def cmd_export_static(args: argparse.Namespace) -> None:
     cfg = load_config()
     db = LedgerDB(cfg.ledger_db_path)
     out = Path(args.output) if args.output else (cfg.project_root / "frontend" / "data" / "ledger_snapshot.json")
-    snap = db.export_public_snapshot(out, cfg.meta)
+    snap = db.export_public_snapshot(out, cfg.meta, project_root=cfg.project_root)
     print(f"[OK] 已导出公开静态快照 ({snap['total']} 条公开欠账) -> {out}")
+
+
+def cmd_sync_manifest(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    manifest = build_manifest(db)
+    print(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")))
+
+
+def cmd_export_delta(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    remote_manifest = {}
+    if args.remote_manifest:
+        mpath = Path(args.remote_manifest)
+        if mpath.exists():
+            raw = mpath.read_text(encoding="utf-8").strip()
+            if raw:
+                remote_manifest = json.loads(raw)
+    res = export_delta(
+        db,
+        remote_manifest,
+        Path(args.out),
+        include_deletes=not args.no_deletes,
+        max_items=args.max_items,
+    )
+    print(json.dumps(res, ensure_ascii=False))
+
+
+def cmd_apply_delta(args: argparse.Namespace) -> None:
+    cfg = load_config()
+    db = LedgerDB(cfg.ledger_db_path)
+    snap_path = cfg.project_root / "frontend" / "data" / "ledger_snapshot.json"
+    res = apply_delta(
+        db,
+        Path(args.delta_file),
+        refresh_static=not args.no_static,
+        meta=cfg.meta,
+        snapshot_path=snap_path,
+        project_root=cfg.project_root,
+    )
+    print(json.dumps(res, ensure_ascii=False))
 
 
 def cmd_update_all(args: argparse.Namespace) -> None:
@@ -251,6 +294,21 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("export-static", help="导出纯静态 JSON 快照（可直接托管到 Cloudflare Pages / GitHub Pages）")
     sp.add_argument("--output", default=None, help="输出文件路径，默认 frontend/data/ledger_snapshot.json")
     sp.set_defaults(func=cmd_export_static)
+
+    sp = sub.add_parser("sync-manifest", help="导出当前账本的轻量内容签名清单（供增量热同步比对）")
+    sp.set_defaults(func=cmd_sync_manifest)
+
+    sp = sub.add_parser("export-delta", help="对比远端清单，导出新增/变动/删除账目的 gzip 增量补丁包")
+    sp.add_argument("--remote-manifest", default=None, help="远端 manifest JSON 文件路径（为空则导出全量账目补丁）")
+    sp.add_argument("--out", required=True, help="输出增量补丁路径（如 data/tmp_sync/ledger_delta.json.gz）")
+    sp.add_argument("--max-items", type=int, default=0, help="单批最多导出条目数（0=不限）")
+    sp.add_argument("--no-deletes", action="store_true", help="不包含本地已删除条目的删除指令")
+    sp.set_defaults(func=cmd_export_delta)
+
+    sp = sub.add_parser("apply-delta", help="在云端 WAL 模式下热应用增量补丁并自动刷新静态快照（零停服）")
+    sp.add_argument("delta_file", help="增量补丁 .json.gz 文件路径")
+    sp.add_argument("--no-static", action="store_true", help="跳过自动刷新 frontend/data/ledger_snapshot.json")
+    sp.set_defaults(func=cmd_apply_delta)
 
     sp = sub.add_parser("update-all", help="一键增量更新（零 AI：增量挖掘 + 本地规则提取 + 自动审校与还债匹配 + 刷新快照 + 健康巡检）")
     sp.add_argument("--full", action="store_true", help="全量重扫历史字幕（默认仅增量扫描新入库场次）")

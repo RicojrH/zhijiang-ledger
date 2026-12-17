@@ -123,13 +123,17 @@ server {
 
 ---
 
-## 三、本地更新后一键同步 `ledger.db` 上云
+## 三、本地更新后一键增量热同步上云（零停服）
 
-由于 `data/ledger.db` 体积通常只有几百 KB ~ 几 MB，平时在本地电脑完成 Gemini 导入与代码自动审校后，运行脚本 3 秒即可同步上云：
+与《枝江数据库》采用同款 **SQLite WAL 增量热同步** 机制：通过 `sync-manifest` / `export-delta` / `apply-delta` 仅传输有新增、修改或删除的账目补丁（通常仅几 KB，不传输本地 `candidates` 挖掘表），在云端 WAL 模式下热写入并自动刷新 `frontend/data/ledger_snapshot.json`，**无需重启服务、秒级生效**：
 
 ```powershell
-# 先复制 .cloud_sync.env.example 或直接传参
-.\scripts\sync_ledger_to_cloud.ps1 -Server "root@你的服务器IP" -RemoteDir "/opt/zhijiang-ledger"
+# 默认增量热同步（零停服）
+.\scripts\sync_ledger_to_cloud.ps1
+# 如需同步新代码，先 git push 再加 -IncludeCode
+.\scripts\sync_ledger_to_cloud.ps1 -IncludeCode
+# 如需兜底全量覆盖整库
+.\scripts\sync_ledger_to_cloud.ps1 -FullOverwrite
 ```
 
 ---

@@ -264,7 +264,7 @@ class AnnouncementsSaveRequest(BaseModel):
 class CloudPushReq(BaseModel):
     mode: str = Field(
         default="db_sync_only",
-        pattern="^(announcements_only|db_sync_only|code_only|code_and_db|full_sync)$",
+        pattern="^(announcements_only|db_sync_only|code_only|code_and_db|full_sync|full_overwrite)$",
     )
     ssh_password: Optional[str] = Field(default=None, description="未配置免密密钥时临时传入，绝不落盘")
 
@@ -793,10 +793,11 @@ def build_admin_router(db: LedgerDB, cfg: LedgerConfig) -> APIRouter:
         def _worker() -> None:
             mode_names = {
                 "announcements_only": "仅发布站点公告",
-                "db_sync_only": "仅推送账本数据",
+                "db_sync_only": "增量热同步账本数据",
                 "code_only": "仅拉取云端代码",
-                "code_and_db": "推送数据 + 拉取代码",
-                "full_sync": "一键增量更新并推送上云",
+                "code_and_db": "拉取代码 + 增量热同步数据",
+                "full_sync": "一键增量更新并增量同步上云",
+                "full_overwrite": "全量覆盖数据库并重启",
             }
             try:
                 res = sync_ledger_to_cloud(

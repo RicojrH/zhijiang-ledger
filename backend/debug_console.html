@@ -416,7 +416,7 @@
         <!-- 云端同步 -->
         <div class="panel">
           <h3>云端同步与发布</h3>
-          <p class="sub-desc">将本地审校好的 <code>ledger.db</code> 与 <code>ledger_snapshot.json</code> 一键推至线上并热重启只读服务。</p>
+          <p class="sub-desc">默认采用与《枝江数据库》一致的<b>增量 WAL 热同步</b>：仅传输新增/变动账目补丁（数 KB），云端零停服秒级生效并自动刷新静态快照。</p>
           <div class="form-grid">
             <div class="field"><label>服务器地址</label><input id="cloudHost" type="text" placeholder="root@47.xx.xx.xx" /></div>
             <div class="field"><label>远端目录</label><input id="cloudDir" type="text" placeholder="/opt/zhijiang-ledger" /></div>
@@ -426,11 +426,12 @@
           <div class="row" style="margin-bottom:10px;">
             <button type="button" class="btn sec sm" id="saveCloudBtn">保存云端配置</button>
             <select id="cloudMode">
-              <option value="db_sync_only">仅推送数据库与快照（推荐）</option>
-              <option value="announcements_only">仅发布站点公告</option>
-              <option value="code_and_db">拉取 GitHub 代码 + 推送数据</option>
-              <option value="code_only">仅拉取 GitHub 代码</option>
-              <option value="full_sync">全量同步并重启</option>
+              <option value="db_sync_only">增量热同步账本数据（推荐 · 零停服）</option>
+              <option value="announcements_only">仅发布站点公告（零停服）</option>
+              <option value="code_and_db">拉取 GitHub 代码 + 增量热同步</option>
+              <option value="code_only">仅拉取 GitHub 代码并重启</option>
+              <option value="full_sync">一键增量更新 + 拉取代码 + 增量同步</option>
+              <option value="full_overwrite">全量覆盖 ledger.db 并重启（兜底重建）</option>
             </select>
             <button type="button" class="btn" id="runCloudBtn">☁️ 开始云端同步</button>
           </div>

@@ -1193,10 +1193,19 @@ class LedgerDB:
                 cnt += 1
         return cnt
 
-    def export_public_snapshot(self, output_path: Path, meta: Dict[str, Any]) -> Dict[str, Any]:
+    def export_public_snapshot(
+        self,
+        output_path: Path,
+        meta: Dict[str, Any],
+        *,
+        project_root: Optional[Path] = None,
+    ) -> Dict[str, Any]:
+        import os
+
         from .announcements import load_announcements
         from .config import PROJECT_ROOT
 
+        root_dir = project_root or PROJECT_ROOT
         items, total = self.query_items(public_only=True, sort="newest", limit=50000, offset=0)
         stats = self.get_stats(include_admin=False)
         payload = {
@@ -1204,10 +1213,12 @@ class LedgerDB:
             "generated_at": now_iso(),
             "meta": meta,
             "stats": stats,
-            "announcements": load_announcements(PROJECT_ROOT),
+            "announcements": load_announcements(root_dir),
             "total": total,
             "items": items,
         }
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp_path = output_path.with_suffix(output_path.suffix + ".tmp")
+        tmp_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(tmp_path, output_path)
         return payload
