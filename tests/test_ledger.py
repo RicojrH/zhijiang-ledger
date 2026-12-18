@@ -1138,6 +1138,130 @@ def test_one_click_update_with_newly_mined_candidates(tmp_path: Path) -> None:
     assert any(isinstance(c.get("keywords"), list) and len(c["keywords"]) > 0 for c in inserted)
 
 
+def test_miner_and_llm_window_long_gap_and_incremental_threshold(tmp_path: Path, monkeypatch) -> None:
+    """回归测试：
+    1. 提问与答应相隔 ~53 秒（翻唱 -> 再唱 / 一定要唱 / 记得提醒我）应合并成同一候选并保留完整上下文；
+    2. 歌名在命中句前 10 行（能不能录 / 提前录）时，发给 LLM 的紧凑片段应保留歌名；
+    3. 增量一键更新直连 LLM 时，即使历史池有低分积压，本次新挖出的 70 分候选也应被 LLM 审核而不是静默跳过。
+    """
+    from zhijiang_ledger import llm_extractor
+    from zhijiang_ledger.updater import run_one_click_update
+
+    corpus_path = tmp_path / "xinyi_corpus.db"
+    ledger_path = tmp_path / "xinyi_ledger.db"
+    proj_root = tmp_path / "proj"
+    (proj_root / "frontend" / "data").mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(corpus_path))
+    conn.executescript(
+        """
+        CREATE TABLE videos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, bvid TEXT NOT NULL, page INTEGER NOT NULL DEFAULT 1,
+            up_name TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', part_title TEXT NOT NULL DEFAULT '',
+            pub_date TEXT NOT NULL, scene_type TEXT NOT NULL DEFAULT 'solo',
+            is_visible INTEGER NOT NULL DEFAULT 1, extra_meta TEXT NOT NULL DEFAULT '{}'
+        );
+        CREATE TABLE subtitles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, up_name TEXT NOT NULL, bvid TEXT NOT NULL,
+            page INTEGER NOT NULL DEFAULT 1, pub_date TEXT NOT NULL, start_sec REAL NOT NULL,
+            end_sec REAL NOT NULL, content TEXT NOT NULL, content_fts TEXT NOT NULL DEFAULT '',
+            scene_type TEXT NOT NULL DEFAULT 'solo', speaker_name TEXT NOT NULL DEFAULT '',
+            is_visible INTEGER NOT NULL DEFAULT 1
+        );
+        CREATE VIRTUAL TABLE subtitles_fts USING fts5(
+            content_fts, content='subtitles', content_rowid='id', tokenize='unicode61 remove_diacritics 0'
+        );
+        """
+    )
+    conn.executemany(
+        "INSERT INTO videos (bvid, page, up_name, title, pub_date) VALUES (?,?,?,?,?)",
+        [
+            ("BV1OLD000001", 1, "心宜", "老场次", "2026-12-01"),
+            ("BV1NEW000002", 1, "心宜", "新场次P1", "2026-12-18"),
+            ("BV1NEW000002", 2, "心宜", "新场次P2", "2026-12-18"),
+        ],
+    )
+    subs = [
+        # 老场次：1 条 70 分翻唱作为历史积压
+        ("心宜", "BV1OLD000001", 1, "2026-12-01", 100.0, 103.0, "随便聊聊翻唱", "心宜"),
+        # 新场次 P1：歌名在触发句前 10 行（能不能录 + 提前录）
+        ("心宜", "BV1NEW000002", 1, "2026-12-18", 1954.0, 1956.0, "Stranger Than Heaven", "心宜"),
+        ("心宜", "BV1NEW000002", 1, "2026-12-18", 1958.0, 1960.0, "哇", "心宜"),
+        ("心宜", "BV1NEW000002", 1, "2026-12-18", 1962.0, 1964.0, "哇真好听啊", "心宜"),
+        ("心宜", "BV1NEW000002", 1, "2026-12-18", 1964.0, 1966.0, "这首歌确实很好听", "心宜"),
+        ("心宜", "BV1NEW000002", 1, "2026-12-18", 1966.0, 1968.0, "哇呀哇呀", "心宜"),
+        ("心宜", "BV1NEW000002", 1, "2026-12-18", 1968.0, 1970.0, "欢迎前往各大音乐平台收听", "心宜"),
+        ("心宜", "BV1NEW000002", 1, "2026-12-18", 1970.0, 1972.0, "哎呀好听好听1", "心宜"),
+        ("心宜", "BV1NEW000002", 1, "2026-12-18", 1972.0, 1974.0, "哎呀好听好听2", "心宜"),
+        ("心宜", "BV1NEW000002", 1, "2026-12-18", 1974.0, 1976.0, "哎呀好听好听3", "心宜"),
+        ("心宜", "BV1NEW000002", 1, "2026-12-18", 1976.0, 1977.0, "哎呀好听好听4", "心宜"),
+        ("心宜", "BV1NEW000002", 1, "2026-12-18", 1977.0, 1979.0, "等下去问一下驼子能不能录啊", "心宜"),
+        ("心宜", "BV1NEW000002", 1, "2026-12-18", 1984.0, 1988.0, "只能提前录了看下下个月能不能混", "心宜"),
+        # 新场次 P1 另有一条纯 70 分候选，验证增量 LLM 会审到 70 分新候选
+        ("心宜", "BV1NEW000002", 1, "2026-12-18", 2700.0, 2703.0, "翻唱也算吧", "心宜"),
+        # 新场次 P2：翻唱与再唱相隔 53 秒 + 一定要唱 + 记得提醒我
+        ("心宜", "BV1NEW000002", 2, "2026-12-18", 2267.16, 2270.0, "宜宝能翻唱阿牛老师这首歌吗", "心宜"),
+        ("心宜", "BV1NEW000002", 2, "2026-12-18", 2320.27, 2324.0, "那我们等到牛年再唱happy new year你最牛", "心宜"),
+        ("心宜", "BV1NEW000002", 2, "2026-12-18", 2340.75, 2343.0, "那一定要唱哦好哦好哦", "心宜"),
+        ("心宜", "BV1NEW000002", 2, "2026-12-18", 2354.51, 2357.0, "记得提醒我哦我记性好差的", "心宜"),
+    ]
+    for up, bv, pg, dt, s, e, txt, spk in subs:
+        fts = tokenize_for_fts(txt)
+        cur = conn.execute(
+            "INSERT INTO subtitles (up_name, bvid, page, pub_date, start_sec, end_sec, content, content_fts, speaker_name) VALUES (?,?,?,?,?,?,?,?,?)",
+            (up, bv, pg, dt, s, e, txt, fts, spk),
+        )
+        conn.execute("INSERT INTO subtitles_fts(rowid, content_fts) VALUES (?, ?)", (cur.lastrowid, fts))
+    conn.commit()
+    conn.close()
+
+    db = LedgerDB(ledger_path)
+    # 先只挖老场次，制造历史 70 分 pending 积压
+    mine_candidates(corpus_path, db, target_videos=[("BV1OLD000001", 1)], min_priority=70)
+    old_cands, _ = db.list_candidates(status="pending", min_priority=70, limit=10)
+    assert len(old_cands) == 1
+    old_cid = old_cands[0]["id"]
+
+    seen_prompts: list[str] = []
+
+    def fake_chat(**kwargs):
+        seen_prompts.append(kwargs["user_prompt"])
+        return "[]"
+
+    monkeypatch.setattr(llm_extractor, "call_openai_compatible_chat", fake_chat)
+
+    cfg = LedgerConfig(
+        project_root=proj_root,
+        corpus_db_path=corpus_path,
+        ledger_db_path=ledger_path,
+        exports_dir=tmp_path / "exports",
+        imports_dir=tmp_path / "imports",
+        enable_admin=True,
+        llm_api_key="sk-test",
+        llm_model="deepseek-chat",
+        meta=load_config().meta,
+    )
+    res = run_one_click_update(
+        db,
+        cfg,
+        incremental=True,
+        min_priority=70,
+        run_export_batches=False,
+        run_export_static=False,
+    )
+    assert res["ok"] is True
+    assert res["mine"]["inserted"] == 3
+    # 本次增量新增的 3 条（含 70 分候选）都应送给 LLM，且不能把老场次历史 70 分积压夹带进来
+    assert res["local_extract"]["api_calls"] == 1
+    assert res["local_extract"]["scanned_pending"] == 3
+    assert len(seen_prompts) == 1
+    prompt_body = seen_prompts[0]
+    assert f"#{old_cid} |" not in prompt_body
+    assert "Stranger Than Heaven" in prompt_body
+    assert "记得提醒我哦" in prompt_body
+    assert "翻唱也算吧" in prompt_body
+
+
+
 
 
 

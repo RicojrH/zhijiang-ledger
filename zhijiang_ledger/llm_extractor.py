@@ -40,9 +40,18 @@ def _fmt_sec(sec: float) -> str:
 
 def _format_compact_candidate(cand: Dict[str, Any]) -> str:
     ctx: List[Dict[str, Any]] = cand.get("context") or []
-    hit_idx = next((i for i, c in enumerate(ctx) if c.get("is_hit")), len(ctx) // 2)
-    start = max(0, hit_idx - 7)
-    end = min(len(ctx), hit_idx + 6)
+    hit_indices = [i for i, c in enumerate(ctx) if c.get("is_hit")]
+    if hit_indices:
+        first_hit, last_hit = hit_indices[0], hit_indices[-1]
+    else:
+        first_hit = last_hit = len(ctx) // 2
+    start = max(0, first_hit - 12)
+    end = min(len(ctx), last_hit + 12)
+    max_lines = 40
+    if end - start > max_lines:
+        # 优先保留全部命中区间及其后的答复，再向前回溯上下文
+        end = min(len(ctx), max(last_hit + 8, start + max_lines))
+        start = max(0, end - max_lines)
     kws = ",".join(cand.get("trigger_keywords") or [])
     vtitle = (cand.get("video_title") or "")[:36]
     up = cand.get("up_name") or ""
@@ -108,11 +117,10 @@ def extract_candidates_via_llm(
     cands, total_pending = ledger_db.list_candidates(
         status="pending",
         min_priority=min_priority,
+        after_id=(int(min_candidate_id) - 1) if min_candidate_id is not None else None,
         limit=limit,
         offset=0,
     )
-    if min_candidate_id is not None:
-        cands = [c for c in cands if int(c["id"]) >= int(min_candidate_id)]
 
     if not cands:
         return {

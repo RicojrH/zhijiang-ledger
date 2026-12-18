@@ -505,12 +505,15 @@ def run_one_click_update(
             le_summary = "本次无新增候选，跳过提取"
         elif cfg.llm_api_key:
             try:
+                # 增量挖掘时仅审本次新增候选，与挖掘门槛（默认 70）保持对齐，避免 70~74 分新候选被静默跳过；
+                # 非增量/全量模式仍保持 >=75，避免误抽空历史低分积压池。
+                llm_min_prio = min_priority if (did_mine and incremental) else max(75, min_priority)
                 local_extract_res = extract_candidates_via_llm(
                     ledger_db,
                     api_key=cfg.llm_api_key,
                     base_url=cfg.llm_base_url,
                     model=cfg.llm_model,
-                    min_priority=max(75, min_priority),
+                    min_priority=llm_min_prio,
                     min_candidate_id=(max_cand_id_before + 1) if (did_mine and incremental) else None,
                     batch_size=30,
                     limit=300,

@@ -230,11 +230,10 @@ def extract_candidates_locally(
     cands, total_pending = ledger_db.list_candidates(
         status="pending",
         min_priority=min_priority,
+        after_id=(int(min_candidate_id) - 1) if min_candidate_id is not None else None,
         limit=limit,
         offset=0,
     )
-    if min_candidate_id is not None:
-        cands = [c for c in cands if int(c["id"]) >= int(min_candidate_id)]
 
     extracted_count = 0
     created_items = 0

@@ -72,6 +72,8 @@ TRIGGER_RULES: Tuple[TriggerRule, ...] = (
     TriggerRule("先记上", 84, "general", "tier1"),
     TriggerRule("记一下", 78, "general", "tier1"),
     TriggerRule("记下来", 75, "general", "tier1"),
+    TriggerRule("记得提醒我", 86, "general", "tier1"),
+    TriggerRule("提醒我", 62, "general", "tier1"),      # 仅在共现正向词/其他触发词时过线
     TriggerRule("答应你们", 86, "general", "tier1"),
     TriggerRule("答应过", 60, "general", "tier1"),
     TriggerRule("说好了", 56, "general", "tier1"),
@@ -82,7 +84,10 @@ TRIGGER_RULES: Tuple[TriggerRule, ...] = (
     TriggerRule("下次唱", 92, "song", "tier2"),
     TriggerRule("下次跳", 92, "dance", "tier2"),
     TriggerRule("一定会唱", 90, "song", "tier2"),
+    TriggerRule("一定要唱", 88, "song", "tier2"),
     TriggerRule("一定会跳", 90, "dance", "tier2"),
+    TriggerRule("一定要跳", 88, "dance", "tier2"),
+    TriggerRule("下次表演", 84, "general", "tier2"),
     TriggerRule("唱给你们听", 86, "song", "tier2"),
     TriggerRule("吹给你们听", 86, "stream_plan", "tier2"),
     TriggerRule("弹给你们听", 86, "song", "tier2"),
@@ -102,6 +107,8 @@ TRIGGER_RULES: Tuple[TriggerRule, ...] = (
     TriggerRule("双人曲", 60, "song", "tier2"),
     TriggerRule("再唱", 58, "song", "tier2"),           # 需共现2+正向词（如下次+和声+学）才过线
     TriggerRule("翻唱", 70, "song", "tier2"),
+    TriggerRule("能不能录", 76, "song", "tier2"),
+    TriggerRule("提前录", 72, "song", "tier2"),
     TriggerRule("写首歌", 82, "song", "tier2"),
     TriggerRule("练会了", 76, "general", "tier2"),
     TriggerRule("大功告成", 72, "general", "tier2"),
@@ -139,7 +146,7 @@ TRIGGER_RULES: Tuple[TriggerRule, ...] = (
 BOOST_WORDS = (
     "下次", "以后", "之后", "找时间", "改天", "等我", "将来",
     "一定", "答应", "保证", "说好", "正式", "可以哦", "收到",
-    "给你", "给你们", "安排", "记账", "还债", "还没", "没有拍",
+    "给你", "给你们", "安排", "记账", "还债", "还没", "没有拍", "提醒",
     "双人", "和声", "版本", "练习", "教学", "学", "练", "录", "出",
 )
 
@@ -187,10 +194,10 @@ def mine_candidates(
     target_videos: Optional[Sequence[Tuple[str, int]]] = None,
     members: Optional[Sequence[str]] = None,
     tiers: Sequence[str] = ("tier1", "tier2", "tier3"),
-    cluster_gap_sec: float = 50.0,
+    cluster_gap_sec: float = 65.0,
     before_sec: float = 45.0,
-    after_sec: float = 25.0,
-    max_context_lines: int = 45,
+    after_sec: float = 40.0,
+    max_context_lines: int = 50,
     min_priority: int = 65,
     limit_episodes: int = 0,
 ) -> Dict[str, Any]:
@@ -388,13 +395,18 @@ def mine_candidates(
                 }
                 for r in ctx_rows
             ]
-            # 若窗口过长，围绕命中句裁剪到 max_context_lines 条
+            # 若窗口过长，围绕命中区间中点裁剪到 max_context_lines 条，避免截断后半段承诺
             if len(ctx_list) > max_context_lines:
                 hit_indices = [i for i, c in enumerate(ctx_list) if c["is_hit"]]
-                center = hit_indices[0] if hit_indices else len(ctx_list) // 2
+                center = (
+                    (hit_indices[0] + hit_indices[-1]) // 2
+                    if hit_indices
+                    else len(ctx_list) // 2
+                )
                 half = max_context_lines // 2
                 start_i = max(0, center - half)
                 end_i = min(len(ctx_list), start_i + max_context_lines)
+                start_i = max(0, end_i - max_context_lines)
                 ctx_list = ctx_list[start_i:end_i]
             ep["context"] = ctx_list
 
