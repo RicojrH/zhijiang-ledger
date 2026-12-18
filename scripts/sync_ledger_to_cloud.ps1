@@ -57,6 +57,90 @@ if (-not (Test-Path $PyExe)) { $PyExe = "python" }
 
 Set-Location $ProjectRoot
 
+function Sync-LedgerCloudCode {
+    param(
+        [Parameter(Mandatory = $true)][string]$TargetServer,
+        [Parameter(Mandatory = $true)][string]$TargetDir,
+        [Parameter(Mandatory = $true)][string]$RootDir,
+        [switch]$ExportStaticAfter
+    )
+
+    $PullScript = @"
+set -e
+cd '$TargetDir'
+cp -f config/feedback.json /tmp/zj_ledger_feedback_bak.json 2>/dev/null || true
+git checkout -- frontend/data/ledger_snapshot.json 2>/dev/null || true
+git checkout -- config/announcements.json 2>/dev/null || true
+git checkout -- config/feedback.json 2>/dev/null || true
+if timeout 15 git pull --ff-only -q origin main >/dev/null 2>&1; then
+    PULL_OK=1
+else
+    PULL_OK=0
+fi
+if [ -f /tmp/zj_ledger_feedback_bak.json ]; then
+    mv -f /tmp/zj_ledger_feedback_bak.json config/feedback.json
+fi
+if [ "`$PULL_OK" = "1" ]; then
+    echo "PULL_OK"
+else
+    echo "PULL_FAIL"
+fi
+"@
+    $PullScript = $PullScript -replace "`r`n", "`n"
+    $PullResult = (& ssh $TargetServer $PullScript) -join "`n"
+    if ($LASTEXITCODE -ne 0) { throw "SSH 连接服务器拉取代码失败。" }
+
+    if ($PullResult -notmatch "PULL_OK") {
+        Write-Host "    [提示] 服务器直连 GitHub 超时或失败，改用本地仓库通过 SSH 推送代码..." -ForegroundColor Yellow
+        $LocalHead = (& git -C $RootDir rev-parse main 2>$null).Trim()
+        if ($LASTEXITCODE -ne 0 -or -not $LocalHead) { throw "无法获取本地 main 分支提交记录。" }
+        $RemoteHead = (& ssh $TargetServer "git -C '$TargetDir' rev-parse HEAD 2>/dev/null").Trim()
+        if ($RemoteHead -ne $LocalHead) {
+            $TmpDir = Join-Path $RootDir "data\tmp_sync"
+            New-Item -ItemType Directory -Force -Path $TmpDir | Out-Null
+            $BundleFile = Join-Path $TmpDir "ledger_code.bundle"
+            Remove-Item -Force -ErrorAction SilentlyContinue $BundleFile
+            try {
+                $UsedInc = $false
+                if ($RemoteHead) {
+                    & git -C $RootDir merge-base --is-ancestor $RemoteHead main 2>$null
+                    if ($LASTEXITCODE -eq 0) {
+                        & git -C $RootDir bundle create $BundleFile "${RemoteHead}..main" 2>$null
+                        if ($LASTEXITCODE -eq 0) { $UsedInc = $true }
+                    }
+                }
+                if (-not $UsedInc) {
+                    & git -C $RootDir bundle create $BundleFile main 2>$null
+                    if ($LASTEXITCODE -ne 0) { throw "本地生成 git bundle 失败。" }
+                }
+                & scp -q $BundleFile "${TargetServer}:/tmp/ledger_code.bundle"
+                if ($LASTEXITCODE -ne 0) { throw "SCP 上传代码包失败。" }
+                $ApplyCmd = @"
+set -e
+cd '$TargetDir'
+cp -f config/feedback.json /tmp/zj_ledger_feedback_bak.json 2>/dev/null || true
+git pull --ff-only -q /tmp/ledger_code.bundle main
+rm -f /tmp/ledger_code.bundle
+if [ -f /tmp/zj_ledger_feedback_bak.json ]; then
+    mv -f /tmp/zj_ledger_feedback_bak.json config/feedback.json
+fi
+"@
+                $ApplyCmd = $ApplyCmd -replace "`r`n", "`n"
+                & ssh $TargetServer $ApplyCmd
+                if ($LASTEXITCODE -ne 0) { throw "云端合并本地代码包失败。" }
+                Write-Host "    [OK] 已通过 SSH 兜底同步最新代码到云端。" -ForegroundColor Green
+            } finally {
+                Remove-Item -Force -ErrorAction SilentlyContinue $BundleFile
+            }
+        }
+    }
+
+    if ($ExportStaticAfter) {
+        & ssh $TargetServer "cd '$TargetDir' && if [ -f data/ledger.db ]; then .venv/bin/python run.py export-static >/dev/null; fi"
+        if ($LASTEXITCODE -ne 0) { throw "云端刷新静态快照失败。" }
+    }
+}
+
 if ($FullOverwrite) {
     Write-Host "[1/4] 兜底全量覆盖模式：执行 SQLite WAL checkpoint 并刷新静态快照..." -ForegroundColor Cyan
     & $PyExe -c "import sqlite3; c=sqlite3.connect(r'$LocalDb'); c.execute('PRAGMA wal_checkpoint(TRUNCATE);'); c.close(); print('WAL checkpoint OK')"
@@ -68,8 +152,8 @@ if ($FullOverwrite) {
     ssh $Server "mv -f '$RemoteDir/data/ledger.db.new' '$RemoteDir/data/ledger.db' && rm -f '$RemoteDir/data/ledger.db-wal' '$RemoteDir/data/ledger.db-shm'"
 
     if ($IncludeCode) {
-        Write-Host "[3/4] 正在拉取远端最新 GitHub 代码..." -ForegroundColor Cyan
-        ssh $Server "cd '$RemoteDir' && cp -f config/feedback.json /tmp/zj_ledger_feedback_bak.json 2>/dev/null || true && git checkout -- frontend/data/ledger_snapshot.json config/announcements.json config/feedback.json 2>/dev/null || true && git pull --ff-only origin main && if [ -f /tmp/zj_ledger_feedback_bak.json ]; then mv -f /tmp/zj_ledger_feedback_bak.json config/feedback.json; fi"
+        Write-Host "[3/4] 正在同步云端最新代码（GitHub 不通时自动通过 SSH 推送）..." -ForegroundColor Cyan
+        Sync-LedgerCloudCode -TargetServer $Server -TargetDir $RemoteDir -RootDir $ProjectRoot
     }
     scp (Join-Path $ProjectRoot "frontend\data\ledger_snapshot.json") "${Server}:${RemoteDir}/frontend/data/ledger_snapshot.json"
     $AnnFile = Join-Path $ProjectRoot "config\announcements.json"
@@ -102,9 +186,8 @@ try {
 & $PyExe run.py export-static | Out-Null
 
 if ($IncludeCode) {
-    Write-Host "`n==> 正在拉取云端最新 GitHub 代码..." -ForegroundColor Cyan
-    ssh $Server "set -e; cd '$RemoteDir'; cp -f config/feedback.json /tmp/zj_ledger_feedback_bak.json 2>/dev/null || true; git checkout -- frontend/data/ledger_snapshot.json config/announcements.json config/feedback.json 2>/dev/null || true; git pull --ff-only origin main; if [ -f /tmp/zj_ledger_feedback_bak.json ]; then mv -f /tmp/zj_ledger_feedback_bak.json config/feedback.json; fi; if [ -f data/ledger.db ]; then .venv/bin/python run.py export-static >/dev/null; fi"
-    if ($LASTEXITCODE -ne 0) { throw "云端 git pull 失败。" }
+    Write-Host "`n==> 正在同步云端最新代码（GitHub 不通时自动通过 SSH 推送）..." -ForegroundColor Cyan
+    Sync-LedgerCloudCode -TargetServer $Server -TargetDir $RemoteDir -RootDir $ProjectRoot -ExportStaticAfter
 }
 
 # 同步本地站点公告
