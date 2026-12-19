@@ -860,7 +860,7 @@
   }
 
   function syncModalBodyLock() {
-    const ids = ["detailModal", "qaModal", "aboutModal", "feedbackModal", "mobileFilterModal"];
+    const ids = ["detailModal", "qaModal", "changelogModal", "aboutModal", "feedbackModal", "mobileFilterModal"];
     const anyOpen = ids.some((id) => {
       const el = document.getElementById(id);
       return el && !el.classList.contains("hidden");
@@ -1180,7 +1180,25 @@
       openItemFeedbackModal(item);
     });
 
-    // Q&A 与关于作者弹窗（与《枝江字幕检索》同款交互）
+    // Q&A、更新日志与关于作者弹窗（与《枝江字幕检索》同款交互）
+    const changelogModal = document.getElementById("changelogModal");
+    const openChangelog = (e) => {
+      if (e) e.preventDefault();
+      changelogModal?.classList.remove("hidden");
+      syncModalBodyLock();
+    };
+    const closeChangelog = () => {
+      changelogModal?.classList.add("hidden");
+      syncModalBodyLock();
+    };
+    document.getElementById("changelogBtn")?.addEventListener("click", openChangelog);
+    document.getElementById("announcementChangelogBtn")?.addEventListener("click", openChangelog);
+    document.getElementById("footerChangelogBtn")?.addEventListener("click", openChangelog);
+    document.getElementById("closeChangelogModalBtn")?.addEventListener("click", closeChangelog);
+    changelogModal?.addEventListener("click", (e) => {
+      if (e.target === changelogModal) closeChangelog();
+    });
+
     document.getElementById("qaBtn")?.addEventListener("click", () => {
       qaModal?.classList.remove("hidden");
       syncModalBodyLock();
@@ -1230,6 +1248,7 @@
       if (e.key === "Escape") {
         if (feedbackModal && !feedbackModal.classList.contains("hidden")) closeFeedbackModal();
         else if (mfModal && !mfModal.classList.contains("hidden")) closeMfModal();
+        else if (changelogModal && !changelogModal.classList.contains("hidden")) closeChangelog();
         else if (qaModal && !qaModal.classList.contains("hidden")) { qaModal.classList.add("hidden"); syncModalBodyLock(); }
         else if (aboutModal && !aboutModal.classList.contains("hidden")) { aboutModal.classList.add("hidden"); syncModalBodyLock(); }
         else if (!modal.classList.contains("hidden")) closeModal();
