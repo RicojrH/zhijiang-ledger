@@ -257,6 +257,7 @@ body {
 .brand-sub { font-size: 12px; color: var(--ink-muted); display: block; }
 
 .header-nav { display: flex; align-items: center; gap: 8px; }
+.label-mobile { display: none; }
 .nav-btn {
   display: inline-flex;
   align-items: center;
@@ -2023,7 +2024,15 @@ body.modal-open {
   .ledger-grid, .boards-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
+@media (min-width: 641px) and (max-width: 1060px) {
+  .brand-sub { display: none; }
+  .header-nav { gap: 6px; }
+  .nav-btn { padding: 0 10px; font-size: 12.5px; }
+}
+
 @media (max-width: 640px) {
+  .label-desktop { display: none; }
+  .label-mobile { display: inline; }
   /* 1. 顶部导航栏：单行极简，永不折行 */
   .header-inner {
     padding: 8px 12px;
