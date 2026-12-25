@@ -1872,11 +1872,15 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   color: var(--ink);
   font-weight: 600;
 }
+.footer-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 .footer-inner a { color: var(--ink-secondary); text-decoration: none; font-weight: 600; }
 .footer-inner a:hover { color: var(--accent-ink); text-decoration: underline; }
+.footer-beian { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 14px; font-size: 12px; }
 .footer-inner a.footer-icp-link { color: var(--ink-muted); font-weight: 500; }
 .footer-inner a.footer-icp-link:hover { color: var(--accent-ink); }
+.footer-inner a.footer-mps-link { display: inline-flex; align-items: center; gap: 4px; }
+.footer-mps-icon { width: 14px; height: 14px; display: block; flex-shrink: 0; }
 
 /* 移动端专属控件（桌面端默认隐藏，零干扰） */
 .mobile-filter-btn,
@@ -2549,6 +2553,8 @@ body.modal-open {
 
   /* 页脚与悬浮按钮适配底部 Tab Bar */
   .footer-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .footer-right { align-items: flex-start; }
+  .footer-beian { justify-content: flex-start; }
   .footer-metrics { flex-wrap: wrap; line-height: 1.5; }
   .site-footer {
     padding: 16px 14px calc(78px + env(safe-area-inset-bottom, 0px));
