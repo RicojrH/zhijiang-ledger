@@ -75,6 +75,8 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
   --shadow-sm: 0 1px 2px rgba(26, 33, 48, 0.035);
   --shadow-md: 0 8px 24px rgba(26, 33, 48, 0.06);
   --shadow-modal: 0 24px 60px rgba(26, 33, 48, 0.18);
@@ -155,6 +157,16 @@ html {
   overflow-x: clip;
 }
 
+a,
+button,
+label,
+select,
+summary,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
 body {
   margin: 0;
   background: var(--bg-glow), var(--bg);
@@ -218,7 +230,9 @@ body {
   color: inherit;
   cursor: pointer;
   user-select: none;
+  transition: opacity 0.14s ease;
 }
+.brand:active { opacity: 0.78; }
 
 .brand-mark-ledger {
   width: 34px;
@@ -261,9 +275,10 @@ body {
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition: transform 0.12s var(--ease-out), border-color 0.16s, background 0.16s, color 0.16s;
 }
 .nav-btn:hover { border-color: var(--border-strong); background: var(--control-hover-bg); color: var(--ink); }
+.nav-btn:active { transform: scale(0.95); }
 .theme-btn, .qa-btn, .changelog-btn { padding: 0 13px; }
 .theme-icon, .nav-icon { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; flex-shrink: 0; }
 
@@ -309,9 +324,10 @@ body {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition: transform 0.12s var(--ease-out), background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 .status-tab:hover { background: var(--control-bg); color: var(--ink); }
+.status-tab:active { transform: scale(0.95); }
 .status-tab.active {
   background: var(--surface);
   color: var(--ink);
@@ -381,8 +397,10 @@ body {
   font-size: 16px;
   line-height: 1;
   padding: 2px 4px;
+  transition: transform 0.12s var(--ease-out), color 0.14s ease;
 }
 .search-clear:hover { color: var(--ink); }
+.search-clear:active { transform: scale(0.88); }
 .search-submit {
   position: absolute;
   right: 4px;
@@ -397,13 +415,14 @@ body {
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition: transform 0.12s var(--ease-out), background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 .search-submit:hover {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
 }
+.search-submit:active { transform: scale(0.94); }
 .search-submit:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
@@ -449,12 +468,13 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.14s ease;
+  transition: transform 0.12s var(--ease-out), border-color 0.16s, background 0.16s, color 0.16s;
 }
 .member-pill:hover {
   border-color: color-mix(in srgb, var(--m-color, var(--accent)) 55%, var(--border));
   color: var(--ink);
 }
+.member-pill:active { transform: scale(0.94); }
 .member-pill.active {
   background: var(--m-bg, var(--accent-bg));
   border-color: color-mix(in srgb, var(--m-color, var(--accent)) 65%, transparent);
@@ -477,7 +497,7 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-weight: 500;
   cursor: pointer;
   user-select: none;
-  transition: all 0.14s ease;
+  transition: transform 0.12s var(--ease-out), border-color 0.16s, background 0.16s, color 0.16s;
   flex-shrink: 0;
 }
 .more-members-check:hover {
@@ -485,6 +505,7 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   color: var(--ink-secondary);
   background: var(--surface);
 }
+.more-members-check:active { transform: scale(0.96); }
 .more-members-check input {
   accent-color: var(--accent);
   width: 14px;
@@ -518,9 +539,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease;
+  transition: transform 0.12s var(--ease-out), background 0.14s ease, color 0.14s ease;
 }
 .cat-pill:hover { color: var(--ink); }
+.cat-pill:active { transform: scale(0.94); }
 .cat-pill.active {
   background: var(--surface);
   color: var(--ink);
@@ -602,13 +624,14 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   line-height: 1.4;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  transition: transform 0.12s var(--ease-out), background 0.15s, border-color 0.15s, opacity 0.15s;
 }
 
 .announcement-changelog-btn:hover {
   border-color: color-mix(in srgb, var(--accent) 48%, transparent);
   opacity: 0.9;
 }
+.announcement-changelog-btn:active { transform: scale(0.95); }
 
 .announcement-list {
   list-style: none;
@@ -763,9 +786,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+  transition: transform 0.12s var(--ease-out), border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
 }
 .time-order-btn:hover { border-color: var(--border-strong); color: var(--ink); background: var(--control-bg); }
+.time-order-btn:active { transform: scale(0.95); }
 
 /* 2. 清爽双列账单卡片（去粗彩边、去套娃方框） */
 .ledger-grid {
@@ -785,6 +809,7 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-family: var(--font-mono);
   color: var(--ink-muted);
   letter-spacing: 0.02em;
+  animation: ctxReveal 0.16s var(--ease-out) both;
 }
 .time-group-header:first-child { margin-top: 0; }
 .time-group-header::after {
@@ -805,7 +830,9 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   flex-direction: column;
   gap: 10px;
   cursor: pointer;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s var(--ease-out), background 0.15s ease;
+  animation: cardEnter 0.18s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 16ms);
 }
 .ledger-card:hover {
   border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 45%, var(--border-strong));
@@ -946,9 +973,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.14s ease;
+  transition: transform 0.11s var(--ease-out), color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
 }
 .text-act:hover { color: var(--ink); text-decoration: underline; }
+.text-act:active { transform: scale(0.95); }
 .text-act.primary { color: var(--accent-ink); font-weight: 600; }
 .text-act.feedback-card-action {
   color: var(--accent-ink);
@@ -980,13 +1008,14 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
-  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+  transition: transform 0.12s var(--ease-out), color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
 }
 .feedback-inline-btn:hover {
   border-color: color-mix(in srgb, var(--accent) 62%, var(--border-strong));
   background: color-mix(in srgb, var(--accent-bg) 72%, var(--surface));
   color: var(--accent-ink);
 }
+.feedback-inline-btn:active { transform: scale(0.95); }
 
 /* 空状态 & 分页 */
 .empty-box {
@@ -1009,8 +1038,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: transform 0.12s var(--ease-out), background 0.14s ease, border-color 0.14s ease;
 }
 .empty-reset:hover { background: var(--control-bg); }
+.empty-reset:active { transform: scale(0.96); }
 
 .pager { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
 .pager:empty { display: none; }
@@ -1027,9 +1058,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.14s ease;
+  transition: transform 0.11s var(--ease-out), border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 .page-btn:hover:not(:disabled) { border-color: var(--border-strong); color: var(--ink); }
+.page-btn:active:not(:disabled) { transform: scale(0.94); }
 .page-btn.active {
   background: var(--ink);
   border-color: var(--ink);
@@ -1103,8 +1135,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
+  transition: transform 0.12s var(--ease-out), border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
 }
 .back-top-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+.back-top-btn:active { transform: scale(0.95); }
 
 .floating-back-top {
   position: fixed;
@@ -1126,22 +1160,22 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   box-shadow: var(--shadow-md);
   opacity: 0;
   pointer-events: none;
-  transform: translateY(10px);
-  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transform: translateY(10px) scale(0.88);
+  transition: opacity 0.2s var(--ease-out), transform 0.22s var(--ease-out), border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 .floating-back-top.is-visible {
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
 }
-.floating-back-top:hover {
+.floating-back-top.is-visible:hover {
   border-color: var(--accent);
   color: var(--accent);
   background: var(--surface);
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1);
 }
-.floating-back-top:active {
-  transform: translateY(0);
+.floating-back-top.is-visible:active {
+  transform: scale(0.91);
 }
 
 .overall-progress-card {
@@ -1240,8 +1274,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: transform 0.12s var(--ease-out), border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
 }
 .expand-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+.expand-btn:active { transform: scale(0.95); }
 
 .member-progress-grid {
   display: grid;
@@ -1262,12 +1298,15 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   display: flex;
   flex-direction: column;
   gap: 9px;
-  transition: border-color 0.15s ease, background 0.15s ease, transform 0.14s ease;
+  transition: transform 0.12s var(--ease-out), border-color 0.15s ease, background 0.15s ease;
 }
 .member-progress-card:hover {
   border-color: color-mix(in srgb, var(--m-color) 65%, var(--border));
   background: var(--m-bg);
   transform: translateY(-1px);
+}
+.member-progress-card:active {
+  transform: scale(0.98);
 }
 .member-progress-card.active {
   border-color: var(--m-color);
@@ -1331,9 +1370,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   padding: 8px 9px;
   border-radius: 9px;
   cursor: pointer;
-  transition: background 0.14s ease;
+  transition: transform 0.11s var(--ease-out), background 0.14s ease;
 }
 .oldest-item:hover { background: var(--surface-subtle); }
+.oldest-item:active { transform: scale(0.99); }
 .oldest-left { min-width: 0; flex: 1; display: flex; align-items: center; gap: 9px; }
 .rank-num {
   width: 22px;
@@ -1362,10 +1402,16 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   z-index: 60;
   background: var(--modal-backdrop);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
+  animation: backdropFadeIn 0.18s var(--ease-out) both;
+}
+.modal-backdrop.is-closing {
+  animation: backdropFadeOut 0.15s ease-in forwards;
+  pointer-events: none;
 }
 .modal-sheet {
   width: 100%;
@@ -1378,6 +1424,11 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  animation: modalPopIn 0.2s var(--ease-out) both;
+}
+.modal-backdrop.is-closing .modal-sheet,
+.modal-backdrop.is-closing .modal-card {
+  animation: modalPopOut 0.14s ease-in forwards;
 }
 .modal-head {
   padding: 18px 22px 14px;
@@ -1407,8 +1458,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
+  transition: transform 0.12s var(--ease-out), border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
 }
 .modal-action-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+.modal-action-btn:active { transform: scale(0.95); }
 .modal-action-btn.is-feedback {
   border-color: color-mix(in srgb, var(--accent) 36%, var(--border));
   background: var(--accent-bg);
@@ -1425,8 +1478,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-size: 18px;
   cursor: pointer;
   line-height: 1;
+  transition: transform 0.12s var(--ease-out), background 0.14s ease, border-color 0.14s ease;
 }
 .modal-close:hover { background: var(--control-hover-bg); }
+.modal-close:active { transform: scale(0.9); }
 .modal-body { padding: 18px 22px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
 .feedback-guide-sheet { max-width: 560px; }
 .feedback-guide-sheet .modal-body { gap: 14px; }
@@ -1466,11 +1521,13 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-family: inherit;
   font-size: 12px;
   cursor: pointer;
+  transition: transform 0.12s var(--ease-out), border-color 0.14s ease, color 0.14s ease;
 }
 .feedback-recopy-btn:hover:not(:disabled) {
   border-color: var(--border-strong);
   color: var(--ink);
 }
+.feedback-recopy-btn:active:not(:disabled) { transform: scale(0.95); }
 .feedback-recopy-btn:disabled { opacity: 0.55; cursor: wait; }
 .feedback-guide-text {
   margin: 0;
@@ -1496,8 +1553,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-family: inherit;
   font-size: 13px;
   cursor: pointer;
+  transition: transform 0.12s var(--ease-out), border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
 }
 .feedback-cancel-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+.feedback-cancel-btn:active { transform: scale(0.96); }
 .feedback-go-btn {
   min-height: 38px;
   padding: 0 17px;
@@ -1511,12 +1570,14 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
+  transition: transform 0.12s var(--ease-out), border-color 0.14s ease, filter 0.14s ease;
 }
 .feedback-go-btn:hover {
   border-color: color-mix(in srgb, var(--accent) 62%, transparent);
   filter: brightness(0.98);
   text-decoration: none;
 }
+.feedback-go-btn:active { transform: scale(0.96); }
 .feedback-guide-note {
   margin: 0;
   color: var(--ink-muted);
@@ -1547,6 +1608,7 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   overflow-y: auto;
   font-size: 12.5px;
   font-family: var(--font-mono);
+  animation: ctxReveal 0.17s var(--ease-out) both;
 }
 .ctx-line { padding: 2px 6px; border-radius: 5px; display: flex; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
 .ctx-line.is-hit { background: var(--st-owed-bg); font-weight: 600; }
@@ -1562,6 +1624,7 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   width: 100%;
   padding: 24px;
   box-shadow: var(--shadow-modal);
+  animation: modalPopIn 0.2s var(--ease-out) both;
 }
 .modal-card .modal-head {
   padding: 0;
@@ -1600,9 +1663,10 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   line-height: 1.4;
   cursor: pointer;
   flex-shrink: 0;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition: transform 0.12s var(--ease-out), border-color 0.15s, background 0.15s, color 0.15s;
 }
 .info-copy-btn:hover { border-color: var(--border-strong); background: var(--control-hover-bg); color: var(--ink); }
+.info-copy-btn:active { transform: scale(0.94); }
 .modal-note { font-size: 12.5px; line-height: 1.65; color: var(--ink-muted); margin: 0; }
 
 .qa-modal-card {
@@ -1773,6 +1837,11 @@ html[data-theme="dark"] .tool-select option { background: var(--surface); color:
   font-size: 13px;
   font-weight: 600;
   box-shadow: var(--shadow-md);
+  animation: toastPopIn 0.18s var(--ease-out) both;
+}
+.toast.is-closing {
+  animation: toastPopOut 0.14s ease-in forwards;
+  pointer-events: none;
 }
 
 .site-footer {
@@ -1865,8 +1934,9 @@ body.modal-open {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  transition: transform 0.12s var(--ease-out), background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
+.mf-chip:active { transform: scale(0.94); }
 .mf-chip.active {
   background: var(--accent-bg);
   border-color: color-mix(in srgb, var(--accent) 60%, transparent);
@@ -1889,7 +1959,10 @@ body.modal-open {
   font-size: 14.5px;
   font-weight: 700;
   cursor: pointer;
+  transition: transform 0.12s var(--ease-out), opacity 0.14s ease, background 0.14s ease;
 }
+.mf-reset-btn:active,
+.mf-done-btn:active { transform: scale(0.97); }
 .mf-reset-btn {
   border: 1px solid var(--border-strong);
   background: var(--control-bg);
@@ -1901,9 +1974,45 @@ body.modal-open {
   color: var(--surface);
 }
 
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes backdropFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes modalPopIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes modalPopOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
 @keyframes sheetSlideUp {
-  from { transform: translateY(28px); opacity: 0.6; }
-  to { transform: translateY(0); opacity: 1; }
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes sheetSlideDown {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ctxReveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes toastPopIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toastPopOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(6px) scale(0.96); }
 }
 
 @media (max-width: 960px) {
@@ -1948,6 +2057,7 @@ body.modal-open {
     margin-top: 2px;
     padding-top: 0;
     border-top: none;
+    animation: ctxReveal 0.18s var(--ease-out) both;
   }
   body[data-mobile-tab="boards"] #backTopBtn {
     display: none;
@@ -2058,7 +2168,9 @@ body.modal-open {
     flex-shrink: 0;
     cursor: pointer;
     box-shadow: var(--shadow-sm);
+    transition: transform 0.12s var(--ease-out), border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
   }
+  .mobile-filter-btn:active { transform: scale(0.96); }
   .mobile-filter-btn.has-active {
     border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
     background: var(--accent-bg);
@@ -2153,7 +2265,9 @@ body.modal-open {
     font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
+    transition: transform 0.11s var(--ease-out);
   }
+  .mobile-reset-inline:active { transform: scale(0.94); }
   .result-tip {
     display: inline;
     font-size: 11.5px;
@@ -2178,6 +2292,7 @@ body.modal-open {
   }
   .ledger-card:active {
     background: var(--surface-card-soft);
+    transform: scale(0.99);
   }
   .card-top {
     flex-wrap: nowrap;
@@ -2310,6 +2425,12 @@ body.modal-open {
   .modal-backdrop {
     align-items: flex-end;
     padding: 0;
+    overscroll-behavior: contain;
+    animation: backdropFadeIn 0.2s var(--ease-out) both;
+  }
+  .modal-backdrop.is-closing {
+    animation: backdropFadeOut 0.16s ease-in forwards;
+    pointer-events: none;
   }
   .modal-sheet,
   .modal-card {
@@ -2319,7 +2440,13 @@ body.modal-open {
     border-bottom: none;
     border-left: none;
     border-right: none;
-    animation: sheetSlideUp 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    overscroll-behavior: contain;
+    will-change: transform;
+    animation: sheetSlideUp 0.24s var(--ease-out) both;
+  }
+  .modal-backdrop.is-closing .modal-sheet,
+  .modal-backdrop.is-closing .modal-card {
+    animation: sheetSlideDown 0.16s ease-in forwards;
   }
   .sheet-handle {
     display: block;
@@ -2411,8 +2538,9 @@ body.modal-open {
     font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: color 0.15s ease, background 0.15s ease;
+    transition: transform 0.12s var(--ease-out), color 0.15s ease, background 0.15s ease;
   }
+  .mobile-tab-item:active { transform: scale(0.94); }
   .mobile-tab-item.active {
     color: var(--accent-ink);
     background: var(--accent-bg);
@@ -2437,5 +2565,15 @@ body.modal-open {
     right: 16px;
     bottom: calc(70px + env(safe-area-inset-bottom, 0px));
     text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

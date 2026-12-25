@@ -90,13 +90,161 @@
   const SHORT_CAT = { song: "歌曲", dance: "舞蹈", stream_plan: "企划", other: "其它" };
 
   let toastTimer = null;
+  let toastHideTimer = null;
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
   function showToast(msg) {
     const el = document.getElementById("toast");
     if (!el) return;
-    el.textContent = msg;
-    el.classList.remove("hidden");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    clearTimeout(toastHideTimer);
+    el.textContent = msg;
+    el.classList.remove("is-closing", "hidden");
+    toastTimer = setTimeout(() => {
+      if (prefersReducedMotion()) {
+        el.classList.add("hidden");
+        return;
+      }
+      el.classList.add("is-closing");
+      toastHideTimer = setTimeout(() => {
+        el.classList.remove("is-closing");
+        el.classList.add("hidden");
+      }, 150);
+    }, 2200);
+  }
+
+  function openModalAnimated(modalEl) {
+    if (!modalEl) return;
+    clearTimeout(modalEl._closeTimer);
+    modalEl.classList.remove("is-closing", "hidden");
+    const sheet = modalEl.querySelector(".modal-sheet, .modal-card");
+    if (sheet) {
+      sheet.style.transform = "";
+      sheet.style.transition = "";
+      sheet.style.animation = "";
+    }
+    modalEl.style.opacity = "";
+    modalEl.style.transition = "";
+    syncModalBodyLock();
+  }
+
+  function closeModalAnimated(modalEl, immediate, onClosed) {
+    if (!modalEl || modalEl.classList.contains("hidden")) {
+      if (typeof onClosed === "function") onClosed();
+      return;
+    }
+    if (modalEl.classList.contains("is-closing") && !immediate) return;
+    clearTimeout(modalEl._closeTimer);
+    if (immediate || prefersReducedMotion()) {
+      modalEl.classList.remove("is-closing");
+      modalEl.classList.add("hidden");
+      syncModalBodyLock();
+      if (typeof onClosed === "function") onClosed();
+      return;
+    }
+    modalEl.classList.add("is-closing");
+    syncModalBodyLock();
+    const delay = isMobileViewport() ? 165 : 155;
+    modalEl._closeTimer = setTimeout(() => {
+      modalEl.classList.remove("is-closing");
+      modalEl.classList.add("hidden");
+      syncModalBodyLock();
+      if (typeof onClosed === "function") onClosed();
+    }, delay);
+  }
+
+  function attachSheetSwipeDismiss(backdropEl, cardSelector, scrollSelector, onClose) {
+    if (!backdropEl) return;
+    const card = backdropEl.querySelector(cardSelector);
+    if (!card) return;
+    let startY = 0;
+    let startTime = 0;
+    let currentDy = 0;
+    let dragging = false;
+
+    const resetStyles = () => {
+      card.style.transform = "";
+      card.style.transition = "";
+      backdropEl.style.opacity = "";
+      backdropEl.style.transition = "";
+    };
+
+    card.addEventListener("touchstart", (e) => {
+      if (!isMobileViewport() || e.touches.length !== 1) return;
+      if (e.target.closest("input, select, textarea")) return;
+      const onHeader = Boolean(e.target.closest(".sheet-handle, .modal-head"));
+      const scrollEl = scrollSelector ? card.querySelector(scrollSelector) : card;
+      const atTop = !scrollEl || scrollEl.scrollTop <= 0;
+      if (!onHeader && !atTop) return;
+      startY = e.touches[0].clientY;
+      startTime = Date.now();
+      currentDy = 0;
+      dragging = true;
+    }, { passive: true });
+
+    card.addEventListener("touchmove", (e) => {
+      if (!dragging || e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy <= 0) {
+        if (currentDy > 0) {
+          currentDy = 0;
+          card.style.transform = "";
+          backdropEl.style.opacity = "";
+        }
+        return;
+      }
+      if (dy < 6 && currentDy === 0) return;
+      const scrollEl = scrollSelector ? card.querySelector(scrollSelector) : card;
+      if (scrollEl && scrollEl.scrollTop > 0 && currentDy === 0) {
+        dragging = false;
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+      currentDy = dy;
+      card.style.animation = "none";
+      card.style.transition = "none";
+      card.style.transform = `translateY(${dy}px)`;
+      const fade = Math.max(0.25, 1 - dy / 340);
+      backdropEl.style.transition = "none";
+      backdropEl.style.opacity = String(fade);
+    }, { passive: false });
+
+    const finishDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (currentDy <= 0) {
+        card.style.animation = "";
+        return;
+      }
+      const elapsed = Math.max(1, Date.now() - startTime);
+      const velocity = currentDy / elapsed;
+      if (currentDy > 78 || velocity > 0.55) {
+        card.style.transition = "transform 0.16s ease-in";
+        card.style.transform = "translateY(100%)";
+        backdropEl.style.transition = "opacity 0.16s ease-in";
+        backdropEl.style.opacity = "0";
+        setTimeout(() => {
+          card.style.animation = "";
+          resetStyles();
+          onClose(true);
+        }, 160);
+      } else {
+        card.style.transition = "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)";
+        card.style.transform = "translateY(0)";
+        backdropEl.style.transition = "opacity 0.2s ease";
+        backdropEl.style.opacity = "1";
+        setTimeout(() => {
+          card.style.animation = "";
+          resetStyles();
+        }, 210);
+      }
+      currentDy = 0;
+    };
+
+    card.addEventListener("touchend", finishDrag, { passive: true });
+    card.addEventListener("touchcancel", finishDrag, { passive: true });
   }
 
   async function copyRawText(text) {
@@ -248,8 +396,7 @@
   function openFeedbackModal(draft) {
     feedbackDraft = draft;
     renderFeedbackGuide();
-    document.getElementById("feedbackModal")?.classList.remove("hidden");
-    syncModalBodyLock();
+    openModalAnimated(document.getElementById("feedbackModal"));
   }
 
   function openSupplementFeedbackModal() {
@@ -270,10 +417,10 @@
     });
   }
 
-  function closeFeedbackModal() {
-    document.getElementById("feedbackModal")?.classList.add("hidden");
-    feedbackDraft = null;
-    syncModalBodyLock();
+  function closeFeedbackModal(immediate) {
+    closeModalAnimated(document.getElementById("feedbackModal"), immediate === true, () => {
+      feedbackDraft = null;
+    });
   }
 
   function esc(s) {
@@ -634,6 +781,7 @@
   function renderMemberChips() {
     const el = document.getElementById("memberChips");
     if (!el) return;
+    const prevScroll = el.scrollLeft;
     const baseMembers = (STATE.meta?.members || []).map((m) => m.name);
     const members = (STATE.showMoreMembers
       ? baseMembers
@@ -653,6 +801,8 @@
         <input type="checkbox" class="more-members-toggle" ${STATE.showMoreMembers ? "checked" : ""} />
         <span>显示更多人物</span>
       </label>`;
+
+    el.scrollLeft = prevScroll;
 
     el.querySelectorAll("[data-member]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -863,7 +1013,7 @@
     const ids = ["detailModal", "qaModal", "changelogModal", "aboutModal", "feedbackModal", "mobileFilterModal"];
     const anyOpen = ids.some((id) => {
       const el = document.getElementById(id);
-      return el && !el.classList.contains("hidden");
+      return el && !el.classList.contains("hidden") && !el.classList.contains("is-closing");
     });
     document.body.classList.toggle("modal-open", anyOpen);
   }
@@ -1053,17 +1203,16 @@
     const mfModal = document.getElementById("mobileFilterModal");
     const openMfModal = () => {
       syncFilterUI();
-      mfModal?.classList.remove("hidden");
-      syncModalBodyLock();
+      openModalAnimated(mfModal);
     };
-    const closeMfModal = () => {
-      mfModal?.classList.add("hidden");
-      syncModalBodyLock();
+    const closeMfModal = (immediate) => {
+      closeModalAnimated(mfModal, immediate === true);
     };
     document.getElementById("mobileFilterBtn")?.addEventListener("click", openMfModal);
-    document.getElementById("closeMobileFilterBtn")?.addEventListener("click", closeMfModal);
-    document.getElementById("mfDoneBtn")?.addEventListener("click", closeMfModal);
+    document.getElementById("closeMobileFilterBtn")?.addEventListener("click", () => closeMfModal());
+    document.getElementById("mfDoneBtn")?.addEventListener("click", () => closeMfModal());
     mfModal?.addEventListener("click", (e) => { if (e.target === mfModal) closeMfModal(); });
+    attachSheetSwipeDismiss(mfModal, ".modal-sheet", ".mobile-filter-body", closeMfModal);
     document.getElementById("mfResetBtn")?.addEventListener("click", () => {
       resetAll();
       closeMfModal();
@@ -1158,25 +1307,22 @@
     const qaModal = document.getElementById("qaModal");
     const aboutModal = document.getElementById("aboutModal");
     const feedbackModal = document.getElementById("feedbackModal");
-    const closeModal = () => {
-      modal.classList.add("hidden");
+    const closeModal = (immediate) => {
       STATE.openItemId = null;
       STATE.detailItem = null;
       syncUrlFromFilters();
-      syncModalBodyLock();
+      closeModalAnimated(modal, immediate === true);
     };
-    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("closeModalBtn").addEventListener("click", () => closeModal());
     modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+    attachSheetSwipeDismiss(modal, ".modal-sheet", ".modal-body", closeModal);
     document.getElementById("modalShareBtn").addEventListener("click", () => {
       if (STATE.openItemId) copyText(buildItemShareUrl(STATE.openItemId), "已复制本条账目链接");
     });
     document.getElementById("modalFeedbackBtn")?.addEventListener("click", () => {
       const item = STATE.detailItem;
       if (!item || !feedbackEnabled()) return;
-      modal.classList.add("hidden");
-      STATE.openItemId = null;
-      STATE.detailItem = null;
-      syncUrlFromFilters();
+      closeModal(true);
       openItemFeedbackModal(item);
     });
 
@@ -1184,61 +1330,49 @@
     const changelogModal = document.getElementById("changelogModal");
     const openChangelog = (e) => {
       if (e) e.preventDefault();
-      changelogModal?.classList.remove("hidden");
-      syncModalBodyLock();
+      openModalAnimated(changelogModal);
     };
-    const closeChangelog = () => {
-      changelogModal?.classList.add("hidden");
-      syncModalBodyLock();
+    const closeChangelog = (immediate) => {
+      closeModalAnimated(changelogModal, immediate === true);
     };
     document.getElementById("changelogBtn")?.addEventListener("click", openChangelog);
     document.getElementById("announcementChangelogBtn")?.addEventListener("click", openChangelog);
     document.getElementById("footerChangelogBtn")?.addEventListener("click", openChangelog);
-    document.getElementById("closeChangelogModalBtn")?.addEventListener("click", closeChangelog);
+    document.getElementById("closeChangelogModalBtn")?.addEventListener("click", () => closeChangelog());
     changelogModal?.addEventListener("click", (e) => {
       if (e.target === changelogModal) closeChangelog();
     });
+    attachSheetSwipeDismiss(changelogModal, ".modal-card", ".changelog-timeline", closeChangelog);
 
-    document.getElementById("qaBtn")?.addEventListener("click", () => {
-      qaModal?.classList.remove("hidden");
-      syncModalBodyLock();
-    });
-    document.getElementById("closeQaModalBtn")?.addEventListener("click", () => {
-      qaModal?.classList.add("hidden");
-      syncModalBodyLock();
-    });
+    const closeQaModal = (immediate) => closeModalAnimated(qaModal, immediate === true);
+    document.getElementById("qaBtn")?.addEventListener("click", () => openModalAnimated(qaModal));
+    document.getElementById("closeQaModalBtn")?.addEventListener("click", () => closeQaModal());
     qaModal?.addEventListener("click", (e) => {
-      if (e.target === qaModal) {
-        qaModal.classList.add("hidden");
-        syncModalBodyLock();
-      }
+      if (e.target === qaModal) closeQaModal();
     });
+    attachSheetSwipeDismiss(qaModal, ".modal-card", ".qa-list", closeQaModal);
 
+    const closeAboutModal = (immediate) => closeModalAnimated(aboutModal, immediate === true);
     const openAbout = (e) => {
       if (e) e.preventDefault();
-      qaModal?.classList.add("hidden");
-      aboutModal?.classList.remove("hidden");
-      syncModalBodyLock();
+      closeQaModal(true);
+      openModalAnimated(aboutModal);
     };
     document.getElementById("aboutBtn")?.addEventListener("click", openAbout);
     document.getElementById("footerAboutBtn")?.addEventListener("click", openAbout);
     document.getElementById("qaToAboutBtn")?.addEventListener("click", openAbout);
     document.getElementById("noticeFeedbackBtn")?.addEventListener("click", openSupplementFeedbackModal);
     document.getElementById("supplementFeedbackBtn")?.addEventListener("click", openSupplementFeedbackModal);
-    document.getElementById("closeFeedbackModalBtn")?.addEventListener("click", closeFeedbackModal);
+    document.getElementById("closeFeedbackModalBtn")?.addEventListener("click", () => closeFeedbackModal());
     feedbackModal?.addEventListener("click", (e) => {
       if (e.target === feedbackModal) closeFeedbackModal();
     });
-    document.getElementById("closeAboutModalBtn")?.addEventListener("click", () => {
-      aboutModal?.classList.add("hidden");
-      syncModalBodyLock();
-    });
+    attachSheetSwipeDismiss(feedbackModal, ".modal-sheet", ".modal-body", closeFeedbackModal);
+    document.getElementById("closeAboutModalBtn")?.addEventListener("click", () => closeAboutModal());
     aboutModal?.addEventListener("click", (e) => {
-      if (e.target === aboutModal) {
-        aboutModal.classList.add("hidden");
-        syncModalBodyLock();
-      }
+      if (e.target === aboutModal) closeAboutModal();
     });
+    attachSheetSwipeDismiss(aboutModal, ".modal-card", null, closeAboutModal);
     document.getElementById("copyEmailBtn")?.addEventListener("click", (e) => {
       const email = e.currentTarget.dataset.copy || "ricohejr@gmail.com";
       copyText(email, "已复制反馈邮箱");
@@ -1249,8 +1383,8 @@
         if (feedbackModal && !feedbackModal.classList.contains("hidden")) closeFeedbackModal();
         else if (mfModal && !mfModal.classList.contains("hidden")) closeMfModal();
         else if (changelogModal && !changelogModal.classList.contains("hidden")) closeChangelog();
-        else if (qaModal && !qaModal.classList.contains("hidden")) { qaModal.classList.add("hidden"); syncModalBodyLock(); }
-        else if (aboutModal && !aboutModal.classList.contains("hidden")) { aboutModal.classList.add("hidden"); syncModalBodyLock(); }
+        else if (qaModal && !qaModal.classList.contains("hidden")) closeQaModal();
+        else if (aboutModal && !aboutModal.classList.contains("hidden")) closeAboutModal();
         else if (!modal.classList.contains("hidden")) closeModal();
         else if (document.activeElement === searchEl) searchEl.blur();
       } else if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName || "")) {
@@ -1329,7 +1463,7 @@
     return label;
   }
 
-  function renderItemCard(it) {
+  function renderItemCard(it, idx) {
     const primary = it.members?.[0] || "全员";
     const cat = catInfo(it.category);
     const m0 = it.mentions?.[0];
@@ -1337,6 +1471,7 @@
     const verifiedFul = (it.fulfillments || []).filter((f) => f.verified);
     const strengthLabel = STRENGTH_LABEL[it.promise_strength] || "";
     const strengthTitle = STRENGTH_TITLE[it.promise_strength] || "";
+    const staggerIdx = Math.min(Number(idx) || 0, 6);
 
     const noteHtml =
       it.status === "in_progress" && it.note
@@ -1364,7 +1499,7 @@
       : "";
 
     return `
-      <article class="ledger-card ${it.status === "cancelled" ? "is-cancelled" : ""}" style="--card-accent:var(--c-${KNOWN_MEMBERS.has(primary) ? primary : "全员"})">
+      <article class="ledger-card ${it.status === "cancelled" ? "is-cancelled" : ""}" style="--card-accent:var(--c-${KNOWN_MEMBERS.has(primary) ? primary : "全员"});--i:${staggerIdx};">
         <div class="card-top">
           <div class="card-who">
             ${(it.members || []).map((m) => `<span class="member-tag" style="${memberVars(m)}"><span class="dot"></span>${esc(m)}</span>`).join(`<span class="meta-sep">+</span>`)}
@@ -1422,7 +1557,8 @@
     const useTimeGroups = STATE.filters.sort === "newest" || STATE.filters.sort === "oldest" || STATE.filters.sort === "recently_fulfilled";
     let lastYm = "";
     const parts = [];
-    for (const it of STATE.items) {
+    for (let idx = 0; idx < STATE.items.length; idx++) {
+      const it = STATE.items[idx];
       if (useTimeGroups) {
         const rawDate = STATE.filters.sort === "recently_fulfilled" ? (it.fulfilled_date || it.first_promised_date || "") : (it.first_promised_date || "");
         const ym = rawDate.length >= 7 ? `${rawDate.slice(0, 4)} 年 ${rawDate.slice(5, 7)} 月` : "时间待定";
@@ -1431,7 +1567,7 @@
           parts.push(`<div class="time-group-header">${esc(ym)}</div>`);
         }
       }
-      parts.push(renderItemCard(it));
+      parts.push(renderItemCard(it, idx));
     }
     grid.innerHTML = parts.join("");
 
@@ -1605,8 +1741,7 @@
 
     if (item) {
       renderDetailModalContent(item, { loadingContext: STATE.mode === "api" });
-      document.getElementById("detailModal").classList.remove("hidden");
-      syncModalBodyLock();
+      openModalAnimated(document.getElementById("detailModal"));
     }
 
     if (STATE.mode === "api") {
@@ -1616,8 +1751,10 @@
           const fresh = await res.json();
           if (STATE.openItemId === itemId) {
             renderDetailModalContent(fresh, { loadingContext: false });
-            document.getElementById("detailModal").classList.remove("hidden");
-            syncModalBodyLock();
+            const detailModalEl = document.getElementById("detailModal");
+            if (detailModalEl && detailModalEl.classList.contains("hidden")) {
+              openModalAnimated(detailModalEl);
+            }
           }
           return;
         }
